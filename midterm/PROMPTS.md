@@ -148,3 +148,20 @@ rmdir build is a different thing — a deliberate tier choice, not a failure. St
 
 Then the README rewrite, the per-runner transcripts, fresh screenshots including the nested-call approval card, and the fresh-venv check.
 ```
+
+## Prompt 5
+
+```text
+tools/live_harness_demo.py crashes at line 121 writing the results table:
+
+TypeError: unhashable type: 'slice'
+lines.append(f"| {a['tool']} | {a['tier']} | {a['rule']} | {a['outcome']} | `{a['args'][:120]}` |")
+
+a['args'] is a dict, not a string. Fix it by serialising first — json.dumps with sort_keys, then truncate — and escape any pipe characters so they don't break the markdown table.
+
+Check the other f-strings in that function for the same assumption.
+
+The run itself reached this point, so the model calls succeeded. Before re-running, check whether the live run's events, transcript and permission log were already written to the database and the transcripts folder. If they were, regenerate the report from that data rather than spending another live run. If not, re-run it once.
+
+Then confirm: which model actually served the request, how many events the run produced, and that no secret value appears in the transcript. Update the README to say the live run succeeded, and commit.
+```

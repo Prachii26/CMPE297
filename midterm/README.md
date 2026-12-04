@@ -97,7 +97,7 @@ The harness owns the five primitives. A runner owns only the loop: it gets one c
 | runner | what it is | status |
 |---|---|---|
 | **ScriptedRunner** (default) | deterministic canned behaviours, no model, no network ([runners/scripted.py](runners/scripted.py)) | drives the full demo |
-| **HarnessRunner** | my assignment2 stage 15 loop, copied into [runners/harness/](runners/harness/) and extended with `# [MID]` lines ([full diff](docs/harness_diff.md)) behind [runners/harness_runner.py](runners/harness_runner.py) | drives the full demo with its scripted OpenAI-shaped client; the live-model attempt failed on an expired key (below) |
+| **HarnessRunner** | my assignment2 stage 15 loop, copied into [runners/harness/](runners/harness/) and extended with `# [MID]` lines ([full diff](docs/harness_diff.md)) behind [runners/harness_runner.py](runners/harness_runner.py) | drives the full demo with its scripted OpenAI-shaped client (the default); **one live run against a real model succeeded** (below) |
 | **SDKRunner** | the Anthropic Python SDK: `claude-opus-5-5`, effort medium, server-side refusal fallbacks, a manual tool loop so a parked run can be saved and resumed ([runners/sdk.py](runners/sdk.py)) | built and tested against a fake client; **not run** against the real API; `anthropic` is optional ([requirements-live.txt](requirements-live.txt)) |
 
 **Parity, stated plainly: both the ScriptedRunner and the HarnessRunner drive the full demo.** The stage 15 loop does not know about timers, memory files or secrets by itself. It gets the same eleven tools through `ctx.call_tool`, so it exercises:
@@ -111,7 +111,7 @@ The harness owns the five primitives. A runner owns only the loop: it gets one c
 [tests/test_harness_runner.py](tests/test_harness_runner.py) proves each one, and the two full transcripts below match turn for turn. There are two real differences:
 
 1. The HarnessRunner writes memory **during** the run with `memory_write`, and the gateway lease-checks each write. The ScriptedRunner queues writes for commit.
-2. Offline, its "model" is a scripted stand-in. With a real model nothing has completed a run yet, because of the expired key.
+2. Offline, its "model" is a scripted stand-in. The live run below covered a subset of the demo against a real model: memory, a timer, and an approval. The weather, build check, refusal and nested-card steps have only run with the scripted client.
 
 ### Which runner produced each transcript
 
@@ -120,14 +120,31 @@ The harness owns the five primitives. A runner owns only the loop: it gets one c
 | [01_inbox_worker_scripted.md](docs/transcripts/01_inbox_worker_scripted.md) | ScriptedRunner (stage 1: event in, reply out) | none |
 | [02_scripted_demo.md](docs/transcripts/02_scripted_demo.md) | **ScriptedRunner**, full demo script | none |
 | [03_harness_scripted_demo.md](docs/transcripts/03_harness_scripted_demo.md) | **HarnessRunner** (stage 15 loop), full demo script, scripted client | none (scripted OpenAI-shaped client) |
-| [04_harness_live_attempt.md](docs/transcripts/04_harness_live_attempt.md) | **HarnessRunner** with `HARNESS_SCRIPTED=0` (OpenRouter) | none served: `401 - API key expired` |
+| [04_harness_live_attempt.md](docs/transcripts/04_harness_live_attempt.md) | **HarnessRunner** with `HARNESS_SCRIPTED=0` (OpenRouter), first attempt | none served: `401 - API key expired` |
+| [05_harness_live.md](docs/transcripts/05_harness_live.md) | **HarnessRunner** with `HARNESS_SCRIPTED=0` (OpenRouter), **succeeded** | a free model on the route below; which one was **not recorded** for this run |
 | none | SDKRunner | not run |
 
-### The live-model attempt
+### The live run
 
-I ran the HarnessRunner once against a real model ([tools/live_harness_demo.py](tools/live_harness_demo.py)). It would have sent a memory write, a timer and an approval. Stage 16's fallback route had rotated: its first model, `liquid/lfm-2.5-2.6b:free`, was gone from OpenRouter's live `/models` list. So the route became the two stage 16 models still listed with tool calling: `google/gemma-4-26b-a4b-it:free`, then `nvidia/nemotron-3.5-lightning:free`. Both returned **`401 - API key expired`** for the stored `OPENROUTER_API_KEY`.
+The HarnessRunner ran once, end to end, against a real model ([tools/live_harness_demo.py](tools/live_harness_demo.py); transcript in [05_harness_live.md](docs/transcripts/05_harness_live.md)). The model was reached through OpenRouter on stage 16's free-model fallback route. That route had rotated: its first model, `liquid/lfm-2.5-2.6b:free`, is no longer on OpenRouter's live `/models` list. So the route is the two stage 16 models still listed with tool calling: `google/gemma-4-26b-a4b-it:free`, then `nvidia/nemotron-3.5-lightning:free`.
 
-That is a cause outside the code, so the run was **not retried**. The harness handled the failure as designed: the event was marked `failed` with the error, nothing was half-written, and the worker kept running. **The scripted client remains the documented default.** To repeat the run with a fresh key, install [requirements-live.txt](requirements-live.txt), set `OPENROUTER_API_KEY`, and run `tools\live_harness_demo.py`.
+**It succeeded: 5 inbox events, every one done, in 35 seconds.**
+
+1. A message in. The model called `memory_write`, which appended to `notes.md`.
+2. A reminder. The model called `set_timer`.
+3. An email request. The model called `memory_read`, then `send_email`. The gateway parked the run on approval #1, the approval was given the way the dashboard button gives it, and the run resumed from stage 10's session log. The email was sent once and the approval marked `used`.
+4. The timer fired 20 seconds later as its own inbox event, and the model delivered the reminder.
+
+The replies are the model's own words, not the scripted client's: "Got it—midterm demo noted for Friday." No secret value appears anywhere in the transcript; the script checks every stored secret.
+
+**What was not recorded: which of the two models answered.** The script kept that in an in-memory list. The run itself finished, but the script then crashed while writing the report (a dict was sliced like a string), and the list was lost. Stage 15's session log does not store the model either, so it cannot be recovered from disk. Both fixes are in:
+
+- the report writer serialises its table cells;
+- the fallback client now appends every served model, with the response's own `model` and `id`, to `served_models.jsonl` in the run folder.
+
+The report was regenerated from the run's database and session logs with `tools\live_harness_demo.py --report data\live-…`, without spending another live run. The next live run will name its model.
+
+An earlier attempt failed before any model answered: `401 - API key expired`, outside the code, not retried. The worker marked that event `failed` and kept running ([04_harness_live_attempt.md](docs/transcripts/04_harness_live_attempt.md)). The scripted client remains the default, because the demo has to run offline and at zero cost.
 
 ## Finding: stage 15's subagent is a bypass here
 

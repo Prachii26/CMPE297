@@ -12,6 +12,7 @@ receives in Anthropic format.
 """
 from __future__ import annotations
 
+import json                                                        # [MID]
 import os
 import threading
 
@@ -68,6 +69,11 @@ class FallbackClient:                                              # [MID]
                     last = RuntimeError(f"{name} returned no choices: {getattr(resp, 'error', '')}")  # [MID]
                     continue                                       # [MID]
                 SERVED.append(name)                                # [MID]
+                log = os.environ.get("MID_SERVED_LOG")             # [MID] persist it: an in-memory list dies with the process
+                if log:                                            # [MID]
+                    with open(log, "a", encoding="utf-8") as f:    # [MID]
+                        f.write(json.dumps({"model": name, "response_model": getattr(resp, "model", None),  # [MID]
+                                            "id": getattr(resp, "id", None)}) + "\n")  # [MID]
                 return resp                                        # [MID]
             except Exception as exc:                               # [MID] rate limit / outage / no tools: next
                 last = exc                                         # [MID]
