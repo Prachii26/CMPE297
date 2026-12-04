@@ -25,3 +25,7 @@ _reference/
 
 # Midterm runtime state (database, per-run sessions)
 midterm/data/
+
+# Midterm agent runtime: memory files and workspace are created on first run
+midterm/agent/memory/
+midterm/agent/workspace/

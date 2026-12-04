@@ -191,7 +191,9 @@ def evaluate(tool: str, args: dict, _nested: bool = False) -> Verdict:
         return Verdict("deny", "unknown-tool", f"no tool named {tool!r}")
 
     # secret references are only legal in http_get headers
-    refs_anywhere = secrets_store.references(args)
+    # a timer's nested action is judged on its own (below), with its own slot rules
+    scope = {k: v for k, v in args.items() if not (tool == "set_timer" and k == "action")}
+    refs_anywhere = secrets_store.references(scope)
     if refs_anywhere:
         in_slot = secrets_store.references(args.get("headers", {})) if tool == "http_get" else []
         if len(in_slot) != len(refs_anywhere):

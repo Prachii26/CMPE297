@@ -136,3 +136,17 @@ def test_approval_cannot_be_decided_twice(conn):
     assert approvals.decide(conn, aid, "approved") is not None
     assert approvals.decide(conn, aid, "denied") is None
     assert approvals.get(conn, aid)["status"] == "approved"
+
+
+def test_timer_action_may_carry_a_secret_reference_in_its_http_headers():
+    """The build check: a schedule whose action calls a local service with a secret by reference."""
+    action = {"tool": "http_get", "args": {"url": "http://127.0.0.1:8900/mock/build",
+                                           "headers": {"Authorization": "Bearer {{secret:CI_TOKEN}}"}}}
+    assert permissions.evaluate("set_timer", {"kind": "schedule", "cron": "@every 30s", "text": "build check",
+                                              "action": action}).tier == "allow"
+    # but a secret anywhere else in the timer, or in a non-header slot of the action, is still refused
+    assert permissions.evaluate("set_timer", {"kind": "followup", "delay_seconds": 5,
+                                              "text": "{{secret:CI_TOKEN}}"}).rule == "secret-outside-slot"
+    bad = {"tool": "http_get", "args": {"url": "http://127.0.0.1:8900/mock/build?k={{secret:CI_TOKEN}}"}}
+    v = permissions.evaluate("set_timer", {"kind": "followup", "delay_seconds": 5, "text": "x", "action": bad})
+    assert v.tier == "deny" and "secret" in v.reason

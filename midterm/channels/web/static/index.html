@@ -18,7 +18,7 @@
   header .meta { color: #c6d3ea; font-size: 12px; }
   header .dot { width: 8px; height: 8px; border-radius: 50%; background: #3ecf8e; display: inline-block; margin-right: 6px; }
   main { display: grid; gap: 10px; padding: 10px; height: calc(100% - 38px);
-    grid-template-columns: 1.05fr 1.25fr 1.1fr; grid-template-rows: 1fr 1fr; }
+    grid-template-columns: 1.05fr 1.25fr 1.1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
   section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; display: flex;
     flex-direction: column; min-height: 0; overflow: hidden; }
   section > h2 { margin: 0; padding: 7px 10px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em;
@@ -27,8 +27,8 @@
   .body { overflow: auto; flex: 1; min-height: 0; }
   #chat { grid-row: 1 / span 2; }
   #inbox { grid-column: 2; grid-row: 1; } #outbox { grid-column: 2; grid-row: 2; }
-  #right-top { grid-column: 3; grid-row: 1; display: grid; grid-template-rows: auto 1fr; gap: 10px; background: none; border: none; }
-  #right-bottom { grid-column: 3; grid-row: 2; display: grid; grid-template-rows: 1fr 1fr; gap: 10px; background: none; border: none; }
+  #right-top { grid-column: 3; grid-row: 1; display: grid; grid-template-rows: minmax(0, auto) minmax(0, 1fr); gap: 10px; min-height: 0; }
+  #right-bottom { grid-column: 3; grid-row: 2; display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; min-height: 0; }
   /* chat */
   .msgs { padding: 10px; display: flex; flex-direction: column; gap: 6px; }
   .msg { max-width: 88%; padding: 6px 9px; border-radius: 8px; white-space: pre-wrap; word-wrap: break-word; }
@@ -52,12 +52,12 @@
   tr.fresh td { animation: flash 1.2s ease-out; }
   @keyframes flash { from { background: #fff6c8; } to { background: transparent; } }
   /* approvals */
-  #approvals .body { padding: 8px; display: flex; flex-direction: column; gap: 8px; }
+  #approvals .body { max-height: 260px; padding: 8px; display: flex; flex-direction: column; gap: 8px; }
   .card { border: 2px solid var(--orange); background: var(--orange-t); border-radius: 8px; padding: 8px 10px; }
   .card h3 { margin: 0 0 4px; font-size: 13px; }
   .card pre { margin: 4px 0; padding: 6px; background: #fff; border-radius: 5px; font: 12px Consolas, monospace; white-space: pre-wrap; }
   .card .row { display: flex; gap: 6px; margin-top: 6px; }
-  .card .approve { background: var(--green); } .card .deny { background: var(--red); }
+  .card .btn-approve { background: var(--green); color: #fff; } .card .btn-deny { background: var(--red); color: #fff; }
   .empty { color: var(--muted); padding: 8px 10px; font-style: italic; }
   .countdown { font-family: Consolas, monospace; font-weight: 600; }
   /* memory */
@@ -163,8 +163,8 @@ function render(s) {
       <div>rule: <b>${esc(a.rule)}</b> · run #${a.run_id}</div>
       <pre>${esc(JSON.stringify(a.args, null, 2))}</pre>
       <div style="font:11px Consolas,monospace;color:#626770">sha256 ${esc(a.args_hash.slice(0, 16))}…</div>
-      <div class="row"><button class="approve" onclick="decide(${a.id},'approved')">Approve</button>
-      <button class="deny" onclick="decide(${a.id},'denied')">Deny</button></div></div>`).join("")
+      <div class="row"><button class="btn-approve" onclick="decide(${a.id},'approved')">Approve</button>
+      <button class="btn-deny" onclick="decide(${a.id},'denied')">Deny</button></div></div>`).join("")
     : `<div class="empty">No pending approvals. ${s.approvals.length ? "Last: #" + s.approvals[0].id + " " + s.approvals[0].status : ""}</div>`;
 
   renderTimers();

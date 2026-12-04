@@ -22,7 +22,7 @@ import re
 from pathlib import Path
 
 SEED = {
-    "profile.md": "# Profile\n\nNothing known about the user yet.\n",
+    "profile.md": "# Profile\n\n",
     "notes.md": "# Notes\n\n",
     "topics/README.md": "# Topics\n\nOne file per topic. The agent creates them as topics come up.\n",
 }
