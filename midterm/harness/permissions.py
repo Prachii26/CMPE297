@@ -28,7 +28,7 @@ import re
 from dataclasses import dataclass
 from typing import Callable
 
-from harness import config, secrets_store
+from harness import config, secrets_store, tool_schemas
 
 TIERS = ("allow", "ask", "deny")
 RANK = {"allow": 0, "ask": 1, "deny": 2}
@@ -95,7 +95,8 @@ def _escapes_memory(rel: str) -> bool:
 
 
 # ------------------------------------------------------------------- bash
-SHELL_SPLIT = re.compile(r"&&|\|\||;|\||\r?\n")
+SHELL_SPLIT = re.compile(r"&&|\|\||;|\||&|\r?\n")          # cmd.exe also chains with a single &
+WRAPPER = re.compile(r"^\s*(cmd(\.exe)?\s+/[ck]|powershell(\.exe)?\s+(-c|-command)|pwsh\s+(-c|-command))\s+(.*)$", re.I)
 DENY_COMMANDS = [
     (re.compile(r"^\s*(rm|rmdir|del|erase|rd)\b.*(-r|-rf|/s|/q|-fr)", re.I), "recursive delete"),
     (re.compile(r"^\s*(format|diskpart|shutdown|reg\s+delete|bcdedit)\b", re.I), "system-level command"),
@@ -107,13 +108,24 @@ DENY_COMMANDS = [
 ALLOW_COMMANDS = re.compile(r"^\s*(echo|dir|ls|pwd|cd|date|whoami|type|cat|findstr|grep|wc|sort)\b(?!.*[<>])", re.I)
 
 
-def classify_shell(command: str) -> tuple[str, str]:
+def _normalise(command: str) -> str:
+    """Undo the cheap disguises: cmd's ^ escapes and quotes around words."""
+    return re.sub(r"[\"'^]", "", command or "")
+
+
+def classify_shell(command: str, _depth: int = 0) -> tuple[str, str]:
     """Strictest verdict over every piece of a compound command."""
     worst, why = "allow", "read-only command"
-    pieces = [p.strip() for p in SHELL_SPLIT.split(command or "") if p.strip()]
+    pieces = [p.strip() for p in SHELL_SPLIT.split(_normalise(command)) if p.strip()]
     if not pieces:
         return "deny", "empty command"
     for piece in pieces:
+        wrapped = WRAPPER.match(piece)
+        if wrapped and _depth < 3:                      # cmd /c X, powershell -c X: judge X itself
+            tier, reason = classify_shell(wrapped.group(6), _depth + 1)
+            if RANK[tier] > RANK[worst]:
+                worst, why = tier, reason
+            continue
         tier, reason = "ask", f"unrecognised command {piece.split()[0]!r} needs approval"
         for pattern, label in DENY_COMMANDS:
             if pattern.search(piece):
@@ -145,8 +157,7 @@ def _nested_action_verdict(args: dict) -> Verdict | None:
     return evaluate(str(action.get("tool", "")), dict(action.get("args") or {}), _nested=True)
 
 
-KNOWN_TOOLS = {"read_file", "write_file", "memory_read", "memory_write", "bash",
-               "set_timer", "cancel_timer", "list_timers", "http_get", "send_email", "list_secrets"}
+KNOWN_TOOLS = set(tool_schemas.TOOLS)
 
 RULES: list[Rule] = [
     # -- the rule table, the harness and the secrets store are never writable
@@ -189,6 +200,9 @@ def evaluate(tool: str, args: dict, _nested: bool = False) -> Verdict:
     args = args or {}
     if tool not in KNOWN_TOOLS:
         return Verdict("deny", "unknown-tool", f"no tool named {tool!r}")
+    malformed = tool_schemas.validate(tool, args)
+    if malformed:                                   # an ignored key is where a hidden payload rides
+        return Verdict("deny", "malformed-call", malformed)
 
     # secret references are only legal in http_get headers
     # a timer's nested action is judged on its own (below), with its own slot rules
@@ -213,6 +227,10 @@ def evaluate(tool: str, args: dict, _nested: bool = False) -> Verdict:
         if nested and nested.tier == "deny":
             return Verdict("deny", "timer-deferred-deny",
                            f"the timer's action would be denied when it fires: {nested.reason}")
+        if nested and nested.tier == "ask":
+            return Verdict("ask", "timer-runs-ask-action",
+                           f"the timer will run an ask-tier action ({nested.rule}); approving the schedule "
+                           "does not approve the action, which asks again when it fires")
 
     for rule in RULES:
         if rule.tool in (tool, "*") and rule.when(args):

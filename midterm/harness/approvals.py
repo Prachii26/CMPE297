@@ -28,10 +28,20 @@ def call_hash(tool: str, args: dict) -> str:
 
 
 def create(conn: sqlite3.Connection, run_id: int, tool: str, args: dict, rule: str) -> int:
+    """`calls` lists every call the approved call will cause (a timer's nested action
+    included), with each one's own tier, and the dashboard card renders every entry.
+    The hash covers the full arguments, nested calls and all, so nothing can be
+    added after the card was shown."""
+    from harness import permissions, tool_schemas
+    calls = []
+    for i, c in enumerate(tool_schemas.expand_calls(tool, args)):
+        v = None if i == 0 else permissions.evaluate(c["tool"], c["args"])
+        calls.append({**c, "tier": v.tier if v else "ask", "rule": v.rule if v else rule,
+                      "when": "now" if i == 0 else "when the timer fires"})
     cur = conn.execute(
-        "INSERT INTO approvals (run_id, tool, args, args_hash, rule, status, created_at) "
-        "VALUES (?, ?, ?, ?, ?, 'pending', ?)",
-        (run_id, tool, dumps(args), call_hash(tool, args), rule, now()),
+        "INSERT INTO approvals (run_id, tool, args, args_hash, rule, calls, status, created_at) "
+        "VALUES (?, ?, ?, ?, ?, ?, 'pending', ?)",
+        (run_id, tool, dumps(args), call_hash(tool, args), rule, dumps(calls), now()),
     )
     return cur.lastrowid
 

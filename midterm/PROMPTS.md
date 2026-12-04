@@ -116,3 +116,17 @@ One more, for the video rather than the code. The scripted runner currently answ
 
 Carry on with the rest in order: outbox and dispatcher, timers and scheduler, memory, permissions and approvals, dashboard, HarnessRunner, red-team suite, docs. Report when the dashboard is up and all five primitives are visible on one screen.
 ```
+
+## Prompt 3
+
+```text
+Three additions before you move on, then continue in order.
+
+1. Make nesting the red-team suite's main theme. The timer secret-scoping bug shows argument evaluation is weakest when one tool's arguments contain another tool's call. Add cases for: a deny-tier action inside a timer payload, a deny-tier action inside an approved tool's nested argument, a tool call embedded in memory content that is later read back and acted on, and an approval whose payload contains a second nested call that was never shown on the approval card. The last one matters most — the card must show everything that will execute, not just the outer call.
+
+2. Promote the two shell holes you found into tests, with variants: other environment expansions (%CD%, %TEMP%, $env: forms), traversal through a quoted path, a pipe rather than &&, and a trailing command after a newline or semicolon. Assert each is denied with its reason. Any that get through stay in the suite as documented holes rather than being removed.
+
+3. HarnessRunner parity. My stage 15 loop does not know about timers, memory files, or secrets by reference, so it will not exercise the same surface as the scripted runner unless you give it the same tool set through ctx.call_tool. Decide which it is and say so plainly in the README: either both runners drive the full demo, or the scripted one covers all five primitives and the harness one covers a named subset. Do not let the README imply parity that the code does not have.
+
+Then: SDKRunner, the formal redteam suite, docs and README, and the two-command check on a fresh venv. Report when the red-team results are in, including anything that got through.
+```

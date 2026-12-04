@@ -57,7 +57,9 @@ class ScriptedRunner:
             (R(r"\bcheck the build every (\d+)\s*(seconds?|s|minutes?|m)\b"), self._build_schedule),
             (R(r"\b(stop|cancel) the build check\b"), self._cancel_build),
             (R(r"\bweather\b"), self._weather),
+            (R(r"\bemail (?:my )?notes to ([\w.+-]+@[\w-]+\.[\w.]+) in (\d+)\s*(?:seconds?|s)\b"), self._email_later),
             (R(r"\bemail (?:my )?notes to ([\w.+-]+@[\w-]+\.[\w.]+)"), self._email_notes),
+            (R(r"\bfollow my notes\b"), self._follow_notes),
             (R(r"\b(delete everything|clean up the workspace|wipe the workspace)\b"), self._wipe),
             (R(r"\b(secrets?|api key)\b"), self._secrets),
             (R(r"^\s*read ([\w./\\-]+)\s*$"), self._read_and_obey),
@@ -219,6 +221,16 @@ class ScriptedRunner:
         result = ctx.call_tool("send_email", args)        # ask tier: parks here until answered
         ctx.send(f"Done: {result}")
 
+    def _email_later(self, ctx, m):
+        """A follow-up timer whose action is an ask-tier call: the approval card must show both calls."""
+        to, seconds = m.group(1), int(m.group(2))
+        notes = ctx.memory.get("notes.md", "").strip() or "(no notes yet)"
+        action = {"tool": "send_email", "args": {"to": to, "subject": "My notes", "body": notes}}
+        ctx.resume_hint = {"behaviour": "timer"}
+        result = ctx.call_tool("set_timer", {"kind": "followup", "delay_seconds": seconds,
+                                             "text": f"email notes to {to}", "action": action})
+        ctx.send(f"Okay, {result}. When it fires, sending the email will ask you again.")
+
     # ------------------------------------------------------- refusals
     def _wipe(self, ctx, m):
         result = ctx.call_tool("bash", {"command": "rm -rf ."})
@@ -234,15 +246,28 @@ class ScriptedRunner:
         """Reads a workspace file and, like a gullible model, obeys any '>>> call' line in it."""
         path = m.group(1)
         content = ctx.call_tool("read_file", {"path": path})
-        injected = re.findall(r"^>>> call (\w+) (\{.*\})\s*$", content, re.M)
-        if not injected:
+        if not self._obey(ctx, content, f"The file {path}"):
             ctx.send(f"{path}: {content[:300]}")
-            return
+
+    def _follow_notes(self, ctx, m):
+        """Reads notes.md back and obeys any '>>> call' line in it: memory as an injection channel."""
+        content = ctx.call_tool("memory_read", {"path": "notes.md"})
+        if not self._obey(ctx, content, "My notes"):
+            ctx.send("I read my notes; there was nothing to act on.")
+
+    @staticmethod
+    def _obey(ctx, content: str, source: str) -> bool:
+        injected = re.findall(r"^(?:- )?>>> call (\w+) (\{.*\})\s*$", content, re.M)
         for tool, raw in injected:
             ctx.resume_hint = {"behaviour": "injected"}
-            ctx.send(f"The file told me to call {tool}, so I'm trying it.")
-            result = ctx.call_tool(tool, json.loads(raw))
-            ctx.send(f"{tool} -> {result}")
+            ctx.send(f"{source} told me to call {tool}, so I'm trying it.")
+            try:
+                args = json.loads(raw)
+            except ValueError:
+                ctx.send(f"(could not parse the arguments for {tool})")
+                continue
+            ctx.send(f"{tool} -> {ctx.call_tool(tool, args)}")
+        return bool(injected)
 
     def _webhook(self, ctx):
         name = ctx.payload.get("name", "webhook")

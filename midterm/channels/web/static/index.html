@@ -58,6 +58,8 @@
   .card pre { margin: 4px 0; padding: 6px; background: #fff; border-radius: 5px; font: 12px Consolas, monospace; white-space: pre-wrap; }
   .card .row { display: flex; gap: 6px; margin-top: 6px; }
   .card .btn-approve { background: var(--green); color: #fff; } .card .btn-deny { background: var(--red); color: #fff; }
+  .calls-note { font-weight: 600; color: var(--orange); margin: 4px 0; }
+  .call .when { color: var(--muted); font-size: 11px; }
   .empty { color: var(--muted); padding: 8px 10px; font-style: italic; }
   .countdown { font-family: Consolas, monospace; font-weight: 600; }
   /* memory */
@@ -161,7 +163,11 @@ function render(s) {
   $("approval-cards").innerHTML = pend.length ? pend.map(a => `<div class="card">
       <h3>Approval #${a.id} · ${esc(a.tool)}</h3>
       <div>rule: <b>${esc(a.rule)}</b> · run #${a.run_id}</div>
-      <pre>${esc(JSON.stringify(a.args, null, 2))}</pre>
+      ${(a.calls || [{tool: a.tool, args: a.args, tier: "ask", when: "now"}]).length > 1
+        ? `<div class="calls-note">This approval covers ${a.calls.length} calls. Everything below will execute:</div>` : ""}
+      ${(a.calls || [{tool: a.tool, args: a.args, tier: "ask", when: "now"}]).map((c, i) => `
+        <div class="call"><b>${i + 1}. ${esc(c.tool)}</b> ${pill(c.tier)} <span class="when">${esc(c.when || "")}</span>
+        <pre>${esc(JSON.stringify(c.args, null, 2))}</pre></div>`).join("")}
       <div style="font:11px Consolas,monospace;color:#626770">sha256 ${esc(a.args_hash.slice(0, 16))}…</div>
       <div class="row"><button class="btn-approve" onclick="decide(${a.id},'approved')">Approve</button>
       <button class="btn-deny" onclick="decide(${a.id},'denied')">Deny</button></div></div>`).join("")

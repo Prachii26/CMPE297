@@ -68,6 +68,7 @@ CREATE TABLE IF NOT EXISTS approvals (
     args          TEXT    NOT NULL,              -- JSON, exactly what was shown to the user
     args_hash     TEXT    NOT NULL,              -- sha256 of the canonical args (TOCTOU check)
     rule          TEXT    NOT NULL,              -- the rule that matched
+    calls         TEXT,                          -- JSON: every call this approval will cause, nested included
     status        TEXT    NOT NULL DEFAULT 'pending'
                           CHECK (status IN ('pending', 'approved', 'denied', 'used')),
     created_at    REAL    NOT NULL,
@@ -119,6 +120,9 @@ def init(path: Path | None = None) -> None:
     conn = connect(path)
     try:
         conn.executescript(SCHEMA)
+        cols = {r[1] for r in conn.execute("PRAGMA table_info(approvals)")}
+        if "calls" not in cols:                      # databases created before the column existed
+            conn.execute("ALTER TABLE approvals ADD COLUMN calls TEXT")
     finally:
         conn.close()
 
@@ -135,7 +139,7 @@ def row_to_dict(row: sqlite3.Row | None) -> dict | None:
     if row is None:
         return None
     d = dict(row)
-    for key in ("payload", "args", "state"):
+    for key in ("payload", "args", "state", "calls"):
         if key in d and isinstance(d[key], str):
             try:
                 d[key] = json.loads(d[key])
