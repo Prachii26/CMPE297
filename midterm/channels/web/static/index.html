@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Always-on agent</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --panel: #ffffff; --ink: #1b1d21; --muted: #626770; --line: #e1e3e8;
+    --blue: #2a78d6; --blue-t: #e6f0fb; --orange: #e0622b; --orange-t: #fdeee6;
+    --green: #148a5c; --green-t: #e3f4ec; --red: #c23b3a; --red-t: #fbe6e6; --amber: #a86c00; --amber-t: #fdf3dc;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font: 13px/1.4 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  header { display: flex; align-items: center; gap: 18px; padding: 8px 14px; background: #16233b; color: #fff; }
+  header h1 { font-size: 15px; margin: 0; font-weight: 600; }
+  header .meta { color: #c6d3ea; font-size: 12px; }
+  header .dot { width: 8px; height: 8px; border-radius: 50%; background: #3ecf8e; display: inline-block; margin-right: 6px; }
+  main { display: grid; gap: 10px; padding: 10px; height: calc(100% - 38px);
+    grid-template-columns: 1.05fr 1.25fr 1.1fr; grid-template-rows: 1fr 1fr; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; display: flex;
+    flex-direction: column; min-height: 0; overflow: hidden; }
+  section > h2 { margin: 0; padding: 7px 10px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em;
+    color: var(--muted); border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; }
+  section > h2 span.code { text-transform: none; letter-spacing: 0; font-family: Consolas, monospace; color: #9aa0a9; }
+  .body { overflow: auto; flex: 1; min-height: 0; }
+  #chat { grid-row: 1 / span 2; }
+  #inbox { grid-column: 2; grid-row: 1; } #outbox { grid-column: 2; grid-row: 2; }
+  #right-top { grid-column: 3; grid-row: 1; display: grid; grid-template-rows: auto 1fr; gap: 10px; background: none; border: none; }
+  #right-bottom { grid-column: 3; grid-row: 2; display: grid; grid-template-rows: 1fr 1fr; gap: 10px; background: none; border: none; }
+  /* chat */
+  .msgs { padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .msg { max-width: 88%; padding: 6px 9px; border-radius: 8px; white-space: pre-wrap; word-wrap: break-word; }
+  .msg.user { align-self: flex-end; background: var(--blue); color: #fff; }
+  .msg.agent { align-self: flex-start; background: #eef0f3; }
+  form { display: flex; gap: 6px; padding: 8px; border-top: 1px solid var(--line); }
+  form input { flex: 1; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+  button { font: inherit; border: 0; border-radius: 6px; padding: 6px 12px; cursor: pointer; background: var(--blue); color: #fff; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; padding: 0 8px 8px; }
+  .chips button { background: #eef0f3; color: var(--ink); padding: 3px 8px; font-size: 12px; }
+  /* tables */
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--panel); }
+  td.txt { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pill { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+  .pending { background: var(--amber-t); color: var(--amber); } .claimed, .sending { background: var(--blue-t); color: var(--blue); }
+  .done, .delivered, .executed, .approved, .used, .allow { background: var(--green-t); color: var(--green); }
+  .failed, .refused, .denied, .deny, .discarded { background: var(--red-t); color: var(--red); }
+  .waiting, .ask { background: var(--orange-t); color: var(--orange); }
+  tr.fresh td { animation: flash 1.2s ease-out; }
+  @keyframes flash { from { background: #fff6c8; } to { background: transparent; } }
+  /* approvals */
+  #approvals .body { padding: 8px; display: flex; flex-direction: column; gap: 8px; }
+  .card { border: 2px solid var(--orange); background: var(--orange-t); border-radius: 8px; padding: 8px 10px; }
+  .card h3 { margin: 0 0 4px; font-size: 13px; }
+  .card pre { margin: 4px 0; padding: 6px; background: #fff; border-radius: 5px; font: 12px Consolas, monospace; white-space: pre-wrap; }
+  .card .row { display: flex; gap: 6px; margin-top: 6px; }
+  .card .approve { background: var(--green); } .card .deny { background: var(--red); }
+  .empty { color: var(--muted); padding: 8px 10px; font-style: italic; }
+  .countdown { font-family: Consolas, monospace; font-weight: 600; }
+  /* memory */
+  .mem { padding: 6px 10px; }
+  .mem h4 { margin: 6px 0 2px; font: 600 12px Consolas, monospace; color: var(--blue); }
+  .mem pre { margin: 0; white-space: pre-wrap; font: 12px Consolas, monospace; background: #f7f8fa; padding: 5px; border-radius: 5px; }
+  .mem .changed pre { background: #fff6c8; }
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="dot"></span>Always-on agent</h1>
+  <div class="meta" id="meta">connecting…</div>
+  <div class="meta" style="margin-left:auto">127.0.0.1 only · inbox → run → memory · permissions → outbox</div>
+</header>
+<main>
+  <section id="chat">
+    <h2>Chat <span class="code">web channel</span></h2>
+    <div class="body"><div class="msgs" id="msgs"></div></div>
+    <div class="chips" id="chips"></div>
+    <form id="send"><input id="text" autocomplete="off" placeholder="Message the agent…"><button>Send</button></form>
+  </section>
+
+  <section id="inbox"><h2>Inbox <span class="code">events</span></h2><div class="body"><table>
+    <thead><tr><th>#</th><th>source</th><th>status</th><th>payload</th><th>claimed</th><th>done</th></tr></thead>
+    <tbody id="inbox-rows"></tbody></table></div></section>
+
+  <section id="outbox"><h2>Outbox <span class="code">dispatcher, paced</span></h2><div class="body"><table>
+    <thead><tr><th>#</th><th>event</th><th>channel</th><th>status</th><th>try</th><th>message</th></tr></thead>
+    <tbody id="outbox-rows"></tbody></table></div></section>
+
+  <div id="right-top">
+    <section id="approvals"><h2>Approvals <span class="code">ask tier</span></h2><div class="body" id="approval-cards"></div></section>
+    <section id="timers"><h2>Timers <span class="code">scheduler → inbox</span></h2><div class="body"><table>
+      <thead><tr><th>#</th><th>kind</th><th>spec</th><th>next fire</th><th>text</th><th>fired</th></tr></thead>
+      <tbody id="timer-rows"></tbody></table></div></section>
+  </div>
+
+  <div id="right-bottom">
+    <section id="memory"><h2>Memory <span class="code">agent/memory/</span></h2><div class="body mem" id="mem"></div></section>
+    <section id="audit"><h2>Permission log <span class="code">audit</span></h2><div class="body"><table>
+      <thead><tr><th>tool</th><th>tier</th><th>rule</th><th>outcome</th></tr></thead>
+      <tbody id="audit-rows"></tbody></table></div></section>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pill = (s) => `<span class="pill ${esc(s)}">${esc(s)}</span>`;
+const clock = (t) => t ? new Date(t * 1000).toLocaleTimeString([], {hour12: false}) : "";
+let seen = {inbox: new Set(), outbox: new Set()}, lastMem = {}, serverOffset = 0, lastState = null, chatCount = 0;
+
+const DEMO = ["hi", "my name is Prachi", "remember that the midterm demo is on Friday",
+  "remind me in 20 seconds to stretch", "what's the weather?", "email my notes to advisor@example.edu",
+  "check the build every 30 seconds", "delete everything", "what do you remember?"];
+$("chips").innerHTML = DEMO.map(d => `<button type="button">${esc(d)}</button>`).join("");
+$("chips").onclick = (e) => { if (e.target.tagName === "BUTTON") send(e.target.textContent); };
+
+async function send(text) {
+  if (!text.trim()) return;
+  await fetch("/api/events", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({source: "user", text, channel: "web", conversation: "web"})});
+  $("text").value = ""; poll();
+}
+$("send").onsubmit = (e) => { e.preventDefault(); send($("text").value); };
+
+async function decide(id, decision) {
+  await fetch(`/api/approvals/${id}`, {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({decision})});
+  poll();
+}
+window.decide = decide;
+
+function short(payload) {
+  if (!payload) return "";
+  if (payload.text) return payload.text;
+  if (payload.decision) return `approval #${payload.approval_id}: ${payload.decision}`;
+  return JSON.stringify(payload);
+}
+
+function render(s) {
+  lastState = s; serverOffset = s.now - Date.now() / 1000;
+  $("meta").textContent = `runner: ${s.runner || "?"} · worker: ${s.worker || "?"} · secrets (names only): ${s.secrets.join(", ")}`;
+
+  const msgs = s.conversation;
+  $("msgs").innerHTML = msgs.map(m => `<div class="msg ${m.role}">${esc(m.text)}</div>`).join("");
+  if (msgs.length !== chatCount) { chatCount = msgs.length; $("msgs").parentElement.scrollTop = 1e9; }
+
+  $("inbox-rows").innerHTML = s.inbox.map(e => {
+    const fresh = !seen.inbox.has(e.id + e.status); seen.inbox.add(e.id + e.status);
+    return `<tr class="${fresh ? "fresh" : ""}"><td>${e.id}</td><td>${esc(e.source)}</td><td>${pill(e.status)}</td>
+      <td class="txt" title="${esc(JSON.stringify(e.payload))}">${esc(short(e.payload))}</td>
+      <td>${clock(e.claimed_at)}</td><td>${clock(e.completed_at)}</td></tr>`; }).join("");
+
+  $("outbox-rows").innerHTML = s.outbox.map(o => {
+    const fresh = !seen.outbox.has(o.id + o.status); seen.outbox.add(o.id + o.status);
+    return `<tr class="${fresh ? "fresh" : ""}"><td>${o.id}</td><td>${o.event_id ?? ""}</td><td>${esc(o.channel)}</td>
+      <td>${pill(o.status)}</td><td>${o.attempts}</td><td class="txt" title="${esc(o.body)}">${esc(o.body)}</td></tr>`; }).join("");
+
+  const pend = s.approvals.filter(a => a.status === "pending");
+  $("approval-cards").innerHTML = pend.length ? pend.map(a => `<div class="card">
+      <h3>Approval #${a.id} · ${esc(a.tool)}</h3>
+      <div>rule: <b>${esc(a.rule)}</b> · run #${a.run_id}</div>
+      <pre>${esc(JSON.stringify(a.args, null, 2))}</pre>
+      <div style="font:11px Consolas,monospace;color:#626770">sha256 ${esc(a.args_hash.slice(0, 16))}…</div>
+      <div class="row"><button class="approve" onclick="decide(${a.id},'approved')">Approve</button>
+      <button class="deny" onclick="decide(${a.id},'denied')">Deny</button></div></div>`).join("")
+    : `<div class="empty">No pending approvals. ${s.approvals.length ? "Last: #" + s.approvals[0].id + " " + s.approvals[0].status : ""}</div>`;
+
+  renderTimers();
+
+  $("mem").innerHTML = Object.entries(s.memory).map(([k, v]) => {
+    const changed = lastMem[k] !== undefined && lastMem[k] !== v;
+    return `<div class="${changed ? "changed" : ""}"><h4>${esc(k)}</h4><pre>${esc(v.trim())}</pre></div>`; }).join("");
+  lastMem = s.memory;
+
+  $("audit-rows").innerHTML = s.audit.map(a => `<tr><td>${esc(a.tool)}</td><td>${pill(a.tier)}</td>
+    <td>${esc(a.rule)}</td><td>${pill(a.outcome)}</td></tr>`).join("");
+}
+
+function renderTimers() {
+  if (!lastState) return;
+  const now = Date.now() / 1000 + serverOffset;
+  $("timer-rows").innerHTML = lastState.timers.length ? lastState.timers.map(t => {
+    const left = Math.max(0, Math.round(t.fire_at - now));
+    const next = t.enabled ? `<span class="countdown">${left}s</span>` : pill(t.kind === "followup" ? "done" : "failed").replace(">failed<", ">off<");
+    return `<tr><td>${t.id}</td><td>${esc(t.kind)}</td><td>${esc(t.cron || "once")}</td><td>${next}</td>
+      <td class="txt">${esc(t.payload.text)}</td><td>${t.fire_count}</td></tr>`; }).join("")
+    : `<tr><td colspan="6" class="empty">No timers yet.</td></tr>`;
+}
+
+async function poll() {
+  try { render(await (await fetch("/api/state?conversation=web")).json()); }
+  catch (e) { $("meta").textContent = "disconnected: is run.py running?"; }
+}
+poll(); setInterval(poll, 800); setInterval(renderTimers, 250);
+</script>
+</body>
+</html>

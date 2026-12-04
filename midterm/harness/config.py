@@ -13,6 +13,7 @@ AGENT_DIR = Path(os.environ.get("MID_AGENT_DIR", ROOT / "agent"))
 MEMORY_DIR = AGENT_DIR / "memory"
 WORKSPACE_DIR = Path(os.environ.get("MID_WORKSPACE_DIR", AGENT_DIR / "workspace"))
 SESSIONS_DIR = DATA_DIR / "sessions"
+SECRETS_PATH = Path(os.environ.get("MID_SECRETS_PATH", DATA_DIR / "secrets.json"))   # outside workspace and memory
 
 HOST = "127.0.0.1"                                       # never 0.0.0.0
 PORT = int(os.environ.get("MID_PORT", "8900"))

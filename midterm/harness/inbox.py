@@ -96,6 +96,26 @@ def acquire_lease(conn: sqlite3.Connection, worker_id: str, name: str = config.I
     return ok
 
 
+def owns(conn: sqlite3.Connection, worker_id: str, event_id: int, name: str = config.INBOX_NAME,
+         ttl: float = config.LEASE_SECONDS) -> bool:
+    """Does this worker still hold the lease AND the claim on this event?
+
+    Checked before every tool execution and again at commit, so a worker that
+    was slow enough to lose its lease cannot act or commit on stale ownership.
+    Outside a transaction it also renews the lease (activity keeps a live run
+    alive; a stuck one loses it). Inside the commit transaction the write lock
+    is already held, so nobody can take the lease between this check and COMMIT.
+    """
+    if conn.in_transaction:
+        row = conn.execute("SELECT holder, expires_at FROM leases WHERE name = ?", (name,)).fetchone()
+        if row is None or row["holder"] != worker_id or row["expires_at"] < now():
+            return False
+    elif not acquire_lease(conn, worker_id, name, ttl):
+        return False
+    ev = conn.execute("SELECT worker_id, status FROM events WHERE id = ?", (event_id,)).fetchone()
+    return ev is not None and ev["worker_id"] == worker_id and ev["status"] == "claimed"
+
+
 def release_lease(conn: sqlite3.Connection, worker_id: str, name: str = config.INBOX_NAME) -> None:
     conn.execute("DELETE FROM leases WHERE name = ? AND holder = ?", (name, worker_id))
 

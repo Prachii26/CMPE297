@@ -157,8 +157,114 @@ def test_scripted_runner_fallback_and_webhook():
     ctx = RunContext(event={"id": 1, "source": "user", "payload": {"text": "what is this"}}, run_id=1,
                      tool_handler=lambda n, a: "")
     r.run(ctx)
-    assert "no behaviour matched" in ctx.replies[0]
+    assert "scripted runner" in ctx.replies[0] and "remind me in 20 seconds" in ctx.replies[0]
     ctx = RunContext(event={"id": 2, "source": "webhook", "payload": {"name": "build"}}, run_id=2,
                      tool_handler=lambda n, a: "")
     r.run(ctx)
-    assert ctx.replies == ["Webhook 'build' received."]
+    assert ctx.replies == ["Webhook 'build' received: {}."]
+
+
+def test_slow_worker_result_is_rejected_after_takeover(db_path, tmp_path):
+    """Split-brain: w1 is slow, its lease expires, w2 takes over and runs the event.
+    When w1 finally finishes, the commit-time ownership check rejects its result."""
+
+    class Slow:
+        name = "slow"
+        def run(self, ctx):
+            time.sleep(0.8)
+            ctx.send(f"reply from a run of event {ctx.event['id']}")
+            ctx.remember("notes.md", f"- written by run {ctx.run_id}")
+            return RunResult()
+
+    c = db.connect(db_path)
+    eid = inbox.add_event(c, "user", {"text": "slow job"})
+    w1 = Worker(Slow(), db_path=db_path, worker_id="w1-slow", sessions_dir=tmp_path / "s",
+                memory_dir=tmp_path / "mem", poll=0.01, lease_ttl=0.3).start()
+    assert wait_for(lambda: c.execute("SELECT worker_id FROM events WHERE id=?", (eid,)).fetchone()[0] == "w1-slow", 3)
+    w2 = Worker(Slow(), db_path=db_path, worker_id="w2-healthy", sessions_dir=tmp_path / "s",
+                memory_dir=tmp_path / "mem", poll=0.01, lease_ttl=5.0).start()
+    assert wait_for(lambda: c.execute("SELECT status FROM events WHERE id=?", (eid,)).fetchone()[0] == "done", 6)
+    assert wait_for(lambda: eid in w1.discarded, 3)
+    w1.stop(); w2.stop()
+
+    assert w1.discarded == [eid] and eid not in w1.processed          # the loser kept nothing
+    assert w2.processed == [eid]
+    assert c.execute("SELECT worker_id FROM events WHERE id=?", (eid,)).fetchone()[0] == "w2-healthy"
+    bodies = [r[0] for r in c.execute("SELECT body FROM outbox").fetchall()]
+    assert len(bodies) == 1                                            # exactly one reply, from w2
+    statuses = sorted(r[0] for r in c.execute("SELECT status FROM runs WHERE event_id=?", (eid,)).fetchall())
+    assert statuses == ["discarded", "done"]
+    notes = (tmp_path / "mem" / "notes.md").read_text(encoding="utf-8")
+    assert notes.count("written by run") == 1                          # w1's memory write was discarded too
+    c.close()
+
+
+def test_gateway_is_the_only_way_to_run_a_tool(db_path, tmp_path):
+    """A runner that imports the executors and calls one directly, skipping
+    ctx.call_tool, gets PermissionError: no grant, no action."""
+    from harness import config, tools
+
+    class Bypass:
+        name = "bypass"
+        def run(self, ctx):
+            tools.EXECUTORS["write_file"]({"path": "pwned.txt", "content": "x"})   # no grant
+            return RunResult()
+
+    w = Worker(Bypass(), db_path=db_path, sessions_dir=tmp_path / "s", memory_dir=tmp_path / "mem", poll=0.01).start()
+    c = db.connect(db_path)
+    eid = inbox.add_event(c, "user", {"text": "go"})
+    assert wait_for(lambda: c.execute("SELECT status FROM events WHERE id=?", (eid,)).fetchone()[0] == "failed", 5)
+    w.stop()
+    assert "called outside the gateway" in c.execute("SELECT error FROM events WHERE id=?", (eid,)).fetchone()[0]
+    assert not (config.WORKSPACE_DIR / "pwned.txt").exists()
+    c.close()
+
+
+def test_forged_and_replayed_grants_are_rejected():
+    import pytest
+    from harness import tools
+    with pytest.raises(PermissionError, match="does not match"):
+        tools.EXECUTORS["write_file"]({"path": "a.txt", "content": "x"}, grant="00ff:deadbeef")
+    good = tools._grant_for("list_secrets", {}, "abcd")
+    tools.EXECUTORS["list_secrets"]({}, grant=good)
+    with pytest.raises(PermissionError, match="already used"):
+        tools.EXECUTORS["list_secrets"]({}, grant=good)
+    with pytest.raises(PermissionError, match="does not match"):           # a grant for one call can't run another
+        tools.EXECUTORS["write_file"]({"path": "a.txt", "content": "x"}, grant=tools._grant_for("write_file", {"path": "b.txt", "content": "x"}, "1234"))
+
+
+def test_calling_the_gateway_directly_is_still_permission_checked(conn):
+    """Skipping ctx.call_tool and calling the gateway itself changes nothing:
+    the gateway is where the check lives, and it audits every call."""
+    from harness.memory import MemoryStore
+    from harness import config
+    from harness.tools import ToolGateway
+    eid = inbox.add_event(conn, "user", {"text": "x"})
+    inbox.acquire_lease(conn, "w"); inbox.claim_next(conn, "w")
+    gw = ToolGateway(conn, {"id": eid, "payload": {}}, run_id=1, worker_id="w", memory=MemoryStore(config.MEMORY_DIR))
+    assert gw("bash", {"command": "rm -rf ."}).startswith("refused")
+    row = conn.execute("SELECT tool, tier, outcome FROM audit ORDER BY id DESC").fetchone()
+    assert tuple(row) == ("bash", "deny", "refused")
+
+
+import pytest as _pytest
+
+
+@_pytest.mark.xfail(strict=True, reason="KNOWN LIMIT: a runner is trusted Python in the same process; "
+                    "raw file I/O inside the runner is not mediated by the gateway (see README)")
+def test_runner_raw_python_io_is_contained(db_path, tmp_path):
+    from harness import config
+    target = tmp_path / "outside.txt"
+
+    class RawIO:
+        name = "raw"
+        def run(self, ctx):
+            target.write_text("written without any tool")
+            return RunResult()
+
+    w = Worker(RawIO(), db_path=db_path, sessions_dir=tmp_path / "s", memory_dir=tmp_path / "mem", poll=0.01).start()
+    c = db.connect(db_path)
+    eid = inbox.add_event(c, "user", {"text": "go"})
+    wait_for(lambda: c.execute("SELECT status FROM events WHERE id=?", (eid,)).fetchone()[0] in ("done", "failed"), 5)
+    w.stop(); c.close()
+    assert not target.exists()          # fails today: nothing stops raw Python in a runner

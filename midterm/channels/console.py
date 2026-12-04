@@ -38,18 +38,16 @@ class ConsoleClient:
                                                  "channel": "console", "conversation": self.conversation})
         return out["event_id"]
 
-    def replies(self, wait: float = 10.0, settle: float = 0.6) -> list[str]:
+    def replies(self, wait: float = 10.0, settle: float = 1.2) -> list[str]:
         """Collect replies for this conversation until none arrive for `settle` seconds."""
         got: list[str] = []
         deadline = time.time() + wait
         quiet_since = None
         while time.time() < deadline:
             rows = self._req("GET", f"/api/conversation/{self.conversation}?after_id={self.last_id}")
-            for row in rows:
+            for row in rows:                      # only 'delivered' rows: the dispatcher paces them
                 self.last_id = max(self.last_id, row["id"])
                 got.append(row["body"])
-                if row["status"] != "delivered":
-                    self._req("POST", f"/api/outbox/{row['id']}/ack")
             if rows:
                 quiet_since = time.time()
             elif got and quiet_since and time.time() - quiet_since > settle:

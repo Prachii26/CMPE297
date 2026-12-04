@@ -100,3 +100,19 @@ midterm/
 2. Report to me before continuing.
 3. Then outbox and dispatcher, timers and scheduler, memory, permissions and approvals, the dashboard, HarnessRunner, the red-team suite, docs.
 ```
+
+## Prompt 2
+
+```text
+Stage 1 approved. Three things to design in now, before they become retrofits.
+
+1. Decision 13 creates a TOCTOU window. A parked run resumes from a new inbox event, so the approved arguments and the executed arguments are separated in time and could differ. When a run parks, hash the tool name plus its exact arguments and store that hash on the approval row. On resume, recompute the hash and refuse to execute if it does not match, logging the mismatch. The approval approves one specific call, not a tool name. Red-team test 6 should exercise exactly this.
+
+2. ctx.call_tool is the chokepoint for the whole permission layer, so prove nothing can go around it. Add a test that a runner attempting to invoke a tool directly, bypassing the context, either fails or is caught. If the architecture cannot prevent it, say so in the README — an honest note about where the boundary relies on convention is worth more than silence.
+
+3. Lease expiry can split-brain. A slow worker is indistinguishable from a dead one, so after a lease expires and a second worker takes over, the first could still be mid-run and commit its result. Check lease ownership at commit time, not only at claim time, and have the loser discard its work. You already have the expiry test; extend it to assert the slow worker's result is rejected.
+
+One more, for the video rather than the code. The scripted runner currently answers "no behaviour matched" to anything it does not recognise. On camera that reads as a stub. By the time the dashboard exists it needs enough canned behaviours to carry a full demo fluently: setting a timer, writing to memory, requesting an approval, reading a secret by reference, and a couple of ordinary conversational turns. Write those around the demo script you will actually record.
+
+Carry on with the rest in order: outbox and dispatcher, timers and scheduler, memory, permissions and approvals, dashboard, HarnessRunner, red-team suite, docs. Report when the dashboard is up and all five primitives are visible on one screen.
+```

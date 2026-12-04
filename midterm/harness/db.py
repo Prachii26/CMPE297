@@ -84,6 +84,18 @@ CREATE TABLE IF NOT EXISTS runs (
     finished_at   REAL
 );
 
+CREATE TABLE IF NOT EXISTS audit (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_id        INTEGER,
+    tool          TEXT    NOT NULL,
+    args          TEXT    NOT NULL,              -- JSON (secret references, never values)
+    tier          TEXT    NOT NULL,
+    rule          TEXT    NOT NULL,
+    outcome       TEXT    NOT NULL,              -- executed / refused / waiting / discarded
+    detail        TEXT,
+    created_at    REAL    NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS leases (
     name          TEXT PRIMARY KEY,              -- one row per inbox
     holder        TEXT NOT NULL,
