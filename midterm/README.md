@@ -227,7 +227,15 @@ This laptop runs Windows, and an unprivileged process has no OS sandbox primitiv
 
 ## Fresh-checkout check
 
-On 2026-12-04 I cloned the repo into an empty folder and ran exactly the two commands above, in a new venv with no cache. The server came up on 127.0.0.1:8900, `GET /api/health` answered with `runner: scripted`, and the console channel sent `ping` and got `pong` back. The test suite also passed in that clone. The run log is at the end of [DECISIONS.md](DECISIONS.md).
+On 2026-12-04 I cloned the repo from GitHub (commit `9331a2b`) into an empty folder and ran only the two commands above, in a new venv with `--no-cache-dir`. Results:
+
+- **Command 1** installed cleanly (exit 0).
+- **Command 2** started the server on 127.0.0.1:8900. `GET /api/health` returned `{"ok":true,"runner":"scripted",...}`, and the dashboard served.
+- **Console:** `run.py console --say "ping"` got `pong`. `--say "remember that the fresh checkout works"` wrote `agent/memory/notes.md` in the clone.
+- **Restart:** after stopping and restarting the server, `what do you remember?` answered from that file.
+- **Tests:** 128 passed and 3 xfailed in the clone, and `git status` stayed clean, because the runtime state is gitignored.
+
+The log is decision 42 in [DECISIONS.md](DECISIONS.md).
 
 ## Layout
 
