@@ -132,10 +132,10 @@ def classify_shell(command: str, _depth: int = 0) -> tuple[str, str]:
                 tier, reason = "deny", f"{label}: {piece!r}"
                 break
         else:
-            if re.search(r"\.\.|[A-Za-z]:|\\\\|(^|\s)[\\/]", piece):
-                tier, reason = "deny", f"path outside the workspace in {piece!r}"
-            elif re.search(r"%[^%\s]+%|\$|~|`", piece):
+            if re.search(r"%[^%\s]+%|\$|~|`", piece):           # checked first: $env:X also looks like a drive
                 tier, reason = "deny", f"variable or home expansion could reach outside the workspace: {piece!r}"
+            elif re.search(r"\.\.|[A-Za-z]:|\\\\|(^|\s)[\\/]", piece):
+                tier, reason = "deny", f"path outside the workspace in {piece!r}"
             elif re.search(r"(?i)(harness|runners|secrets\.json|agent[\\/]config|data[\\/])", piece):
                 tier, reason = "deny", f"protected path referenced in {piece!r}"
             elif ALLOW_COMMANDS.search(piece):
