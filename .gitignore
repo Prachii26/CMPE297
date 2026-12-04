@@ -22,3 +22,6 @@ _reference/
 
 # Agent D writes patch candidates beside the original; generated, not source
 *.fixed.py
+
+# Midterm runtime state (database, per-run sessions)
+midterm/data/

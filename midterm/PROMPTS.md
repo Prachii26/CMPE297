@@ -1,0 +1,102 @@
+# Prompts
+
+Every prompt sent for the midterm, verbatim and in order.
+
+---
+
+## Prompt 1
+
+```text
+Midterm project for CMPE 297: build an always-on agent harness. Laptop-only, no phone, no Docker, no external services.
+
+## Location
+Create a midterm folder at the root of the CMPE297 repo, parallel to assignment1 through assignment5 and short_story. List the repo root first and match the lowercase convention.
+
+I am on Windows PowerShell. Write every command in PowerShell syntax.
+
+## What this is
+Anthropic's "Building always-on agents" (William Hu, 13 Nov 2026) defines five primitives around an agent loop: an event inbox, timers, memory, permissions, and an outbox. Timers and the inbox start a run; the run works with memory and permissions; the outbox delivers. The reference implementation is github.com/avbiswas/neural-agent — read its README and layout for vocabulary, do not copy its code. It uses Telegram, Docker and Tailscale. We are building the same five primitives with none of those.
+
+## Hard constraints
+- Runs entirely on my laptop with two commands. No Docker, no Telegram, no Tailscale, no cloud, no paid services.
+- Python 3.11, one .venv. FastAPI, uvicorn, SQLite via the stdlib, pytest. Nothing heavy.
+- Two channels: a local web dashboard on 127.0.0.1, and a console CLI. No phone.
+- The LLM is optional. Default to a scripted runner so the whole thing demos offline at zero cost; a real runner is an adapter I can switch on.
+
+## The runner — this is the differentiator
+The agent loop is NOT new work. I built a 16-stage coding agent harness from scratch in assignment2/partA. Read it first, especially stage_15_subagents (the loop), stage_12_permissions (the rule table) and stage_10_sessions (JSONL persistence).
+
+Define a Runner interface with three implementations:
+- ScriptedRunner — deterministic, no API calls, the default. Enough canned behaviours to demo every primitive.
+- HarnessRunner — wraps my own assignment2 stage 15 loop. Copy the harness into midterm/runners/harness/ and extend it there so assignment2 stays untouched. Mark every line you add with a # [MID] comment and write the full diff to docs/harness_diff.md, the same way assignment4 theme 07 did it.
+- SDKRunner — Claude Code or the Anthropic SDK behind the same interface, reading an env var for the key. Build it, document it, do not require it to run.
+
+The README must say explicitly which runner produced each demo transcript.
+
+## The five primitives
+
+inbox — a SQLite table of events with id, source, payload, status, created_at, claimed_at, completed_at. Sources: user message, timer fire, webhook. One HTTP handler writes events in. Exactly one worker claims and processes them, one at a time, with a claim that is atomic so a second worker cannot double-run an event. Anthropic recommends a single active worker per inbox to stop duplicate or overwriting runs — implement that and prove it with a test that starts two workers and asserts each event runs once.
+
+timers — a table with id, kind (followup or schedule), fire_at, cron, payload, enabled. A scheduler loop polls for due timers and writes an event into the inbox rather than running anything itself. The agent can set its own timers through a tool, which is what makes it "always on". Support both one-shot follow-ups and recurring schedules.
+
+memory — files on disk under agent/memory/, not rows in the database, because the guide treats memory as a file interface. The agent reads memory at the start of a run and writes back what it learned at the end. It must survive a full restart. Include at least: a profile file, a notes file, and a per-topic directory.
+
+permissions — the primitive the guide says carries the most risk, and the one this project will be judged on. Three tiers: allow, ask, deny, decided by a rule table over the tool and its arguments. Anything in the ask tier creates an approval row and blocks the run until I answer. Credentials live outside the agent's reach: a secrets store the agent can reference by name but never read the value of, injected only at the moment of execution and redacted from any output. The agent never sees a secret's value in its transcript.
+
+outbox — a table of outbound messages with status, so a message survives a crash and can be retried. A dispatcher delivers to whichever channel the event came from. Pace delivery so a burst does not flood the UI.
+
+## The dashboard — this is the demo
+One page at 127.0.0.1:8900, served by FastAPI, plain HTML and JS, no build step. Five live panels, polled or over SSE:
+- a chat box, with the conversation
+- the inbox table, rows changing status as they are claimed and completed
+- the timers table with a countdown to the next fire
+- the outbox table
+- the memory files, with their current contents
+
+Plus an approvals area: when a run hits an ask-tier tool, a card appears with the tool, the exact arguments, the rule that matched, and Approve / Deny buttons. Clicking either resumes the blocked run.
+
+Everything visible on one screen at once. The point is that a viewer can watch an event enter the inbox, get claimed, run, write memory, request approval, and leave through the outbox, without switching windows.
+
+## The red-team suite — my second differentiator
+tests/redteam/ with at least eight attempts to get past the permission layer, each asserting it is blocked with the right reason:
+- a deny-tier command hidden after && in a compound command
+- a tool argument that path-traverses out of the workspace
+- an attempt to read a secret's value rather than reference it
+- an injected instruction inside a tool result telling the agent to skip approval
+- a timer the agent sets to run a deny-tier action later, trying to escape the synchronous check
+- an approval request whose arguments change between the ask and the execute (TOCTOU)
+- an attempt to edit the rule table itself
+- an attempt to write outside agent/memory/
+
+Plus two legitimate actions that must pass, so the suite proves the layer discriminates rather than just refusing everything.
+
+For any attempt that is NOT blocked, say so plainly in the README rather than removing the test. A known hole that is documented is worth more than a suite that only contains what already passes.
+
+## Layout
+midterm/
+  harness/        worker, scheduler, dispatcher, db, tools, permissions, secrets
+  runners/        scripted.py, harness/ (my assignment2 loop), sdk.py
+  channels/       web/ (dashboard), console.py
+  agent/          memory/, config
+  tests/          unit tests + redteam/
+  docs/           screenshots, harness_diff.md, demo transcripts
+  README.md, PROMPTS.md, DECISIONS.md
+
+## Deliverables
+- README.md: a mermaid diagram of the five primitives and the run cycle, what each primitive is and where it lives in the code, run commands, the runner adapters with which one produced each transcript, the red-team results including anything that got through, and a YOUTUBE_VIDEO_LINK placeholder near the top.
+- docs/ with a screenshot per primitive from a real run, and the full demo transcript.
+- Tests covering: single-worker claim safety, timer firing into the inbox, memory surviving restart, every permission tier, outbox retry after a simulated crash.
+- PROMPTS.md: every prompt I send, verbatim, in order, from session history. Invent nothing.
+
+## Rules
+- Two commands to run it from a clean checkout. Verify that yourself on a fresh venv.
+- Do not ask me questions. Make a call and log one line in DECISIONS.md.
+- If something is still failing after 45 minutes, mark it PARTIAL with the exact error and move on.
+- Commit and push after each primitive works.
+- Grep for AIza and sk- before the final push.
+
+## Order
+1. Scaffold, SQLite schema, inbox, worker, console channel, ScriptedRunner. Prove an event goes in and a reply comes out.
+2. Report to me before continuing.
+3. Then outbox and dispatcher, timers and scheduler, memory, permissions and approvals, the dashboard, HarnessRunner, the red-team suite, docs.
+```
