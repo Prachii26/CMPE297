@@ -55,6 +55,11 @@ class HarnessRunner:
         system = ("You are an always-on personal agent running inside a local harness. Use tools for "
                   "anything that touches memory, timers, files, the network or email. Credentials go "
                   "only in http_get headers as {{secret:NAME}}.\n"
+                  "How to use the tools: to remember a fact, call memory_write with path notes.md and the fact "
+                  "as content. To remind the user later, call set_timer with kind followup, delay_seconds and "
+                  "text. To email the user's notes, call memory_read on notes.md, then send_email with those "
+                  "notes as the body; the harness asks the user to approve it. When a message starts with "
+                  "[timer #N fired], just tell the user the reminder in one short sentence. Keep replies short.\n"
                   f"Secret names you may reference: {', '.join(secrets_store.names())}\n\n"
                   f"Your memory files (agent/memory/):\n{memory}")
         p, src = ctx.payload, ctx.event.get("source")

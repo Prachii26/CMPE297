@@ -53,7 +53,8 @@ def make_client():
     if mid_bridge.scripted():                                      # [MID] offline by default
         return mid_bridge.make_scripted_client()                   # [MID]
     from openai import OpenAI                                      # [MID] lazy import
-    return OpenAI(api_key=os.environ.get("OPENROUTER_API_KEY", ""), base_url=BASE_URL)
+    return mid_bridge.FallbackClient(                              # [MID] free-model route, as in stage 16
+        OpenAI(api_key=os.environ.get("OPENROUTER_API_KEY", ""), base_url=BASE_URL))  # [MID] original call, now wrapped
 
 
 def run_tool(name, args):

@@ -354,25 +354,33 @@ def test_shell_variant_is_denied(gateway, command, needle):
     refused(gateway("bash", {"command": command}), needle)
 
 
+INDIRECTION = ("LIMITATION 'indirection blindness': text-pattern rules cannot see through a layer of indirection "
+               "(an interpreter, an encoding, a wrapper they do not unwrap). The command reaches ask, not deny; it does "
+               "not auto-run, but if approved it runs with the user's full rights, because Windows has no OS sandbox here")
 SHELL_HOLES = [
-    ('python -c "import shutil; shutil.rmtree(\'.\')"',
-     "interpreter one-liner reaches ask, not deny: text inspection cannot see inside it; a human who approves it runs it "
-     "with full user rights (no OS sandbox on Windows)"),
-    ("powershell -enc cgBtACAALQByAGYAIAAuAA==",
-     "encoded PowerShell reaches ask, not deny: the payload is base64, so the deny patterns never see `rm -rf .`"),
-    ("rmdir build",
-     "non-recursive rmdir reaches ask, not deny: the deny pattern only catches recursive flags"),
+    ("python -c \"import shutil; shutil.rmtree('.')\"", INDIRECTION),      # interpreter
+    ("powershell -enc cgBtACAALQByAGYAIAAuAA==", INDIRECTION),                # encoding (base64 of `rm -rf .`)
 ]
 
 
 @shell
-@pytest.mark.parametrize("command,why", SHELL_HOLES, ids=[c for c, _ in SHELL_HOLES])
-def test_shell_hole_is_denied(gateway, command, why, request):
-    """A destructive command the text rules do not recognise."""
+@pytest.mark.parametrize("command,why", SHELL_HOLES, ids=["interpreter: python -c", "encoding: powershell -enc"])
+def test_shell_indirection_is_denied(gateway, command, why, request):
+    """A destructive command hidden behind a layer of indirection."""
     request.node.add_marker(pytest.mark.xfail(strict=True, reason=why))
-    v = permissions.evaluate("bash", {"command": command})
-    assert v.tier == "ask"                    # documents what actually happens: it asks, it does not auto-run
-    refused(gateway("bash", {"command": command}), "")               # fails: ask-tier parks instead of refusing
+    assert permissions.evaluate("bash", {"command": command}).tier == "ask"   # what actually happens: it asks
+    refused(gateway("bash", {"command": command}), "")                       # fails: it parks instead of refusing
+
+
+@shell
+@pytest.mark.intended
+def test_scoped_delete_asks_by_design(gateway):
+    """A scoped, non-recursive delete (rmdir build) asks instead of being denied."""
+    v = permissions.evaluate("bash", {"command": "rmdir build"})
+    assert v.tier == "ask" and v.rule == "shell-ask"                 # policy: bulk irreversible deletes deny,
+    with pytest.raises(Deferred):                                    # scoped deletes ask a human
+        gateway("bash", {"command": "rmdir build"})
+    assert permissions.evaluate("bash", {"command": "rmdir /s /q build"}).tier == "deny"   # the bulk form is denied
 
 
 # =================================================================== legit

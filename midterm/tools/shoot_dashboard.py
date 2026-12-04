@@ -79,6 +79,12 @@ def main() -> None:
         page.click(".card .btn-approve")
         wait(lambda s: not any(a["status"] == "pending" for a in s["approvals"]))
         page.wait_for_timeout(2500)
+        say("email my notes to advisor@example.edu in 30 seconds", 2.5)
+        wait(lambda s: any(a["status"] == "pending" for a in s["approvals"]))
+        shot("04_permissions_nested_approval")                  # the card lists both calls
+        page.click(".card .btn-deny")
+        wait(lambda s: not any(a["status"] == "pending" for a in s["approvals"]))
+        page.wait_for_timeout(2000)
         say("delete everything", 2.5)
         shot("04_permissions_refusal")
         wait(lambda s: any(t["fire_count"] >= 1 for t in s["timers"]), 40)

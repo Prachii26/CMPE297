@@ -130,3 +130,21 @@ Three additions before you move on, then continue in order.
 
 Then: SDKRunner, the formal redteam suite, docs and README, and the two-command check on a fresh venv. Report when the red-team results are in, including anything that got through.
 ```
+
+## Prompt 4
+
+```text
+Three things before the docs.
+
+1. Run HarnessRunner against a real model, once, end to end. My OpenRouter key is in the environment from assignment2 and that harness already has a free-model fallback route. Drive one full demo path live: a message in, a memory write, a timer set and fired, and an approval that parks and resumes. Capture the transcript to docs/transcripts/ and name the model served. If the free models have rotated again, query the live /models endpoint and pick a current one with tool calling, the same way assignment2 stage 16 does.
+
+If it fails for a reason outside the code, stop after one attempt, say so in the README, and keep the scripted stand-in as the documented default.
+
+2. Restructure the holes section. The three are not equivalent. python -c and powershell -enc are one finding with one root cause: text-pattern rules cannot see through a layer of indirection, whether that is an interpreter, an encoding or a wrapper. State that as a single named limitation, and say why the mitigation is approval plus an OS sandbox rather than more patterns, and that there is no OS sandbox on Windows so an approved command runs with my full user rights.
+
+rmdir build is a different thing — a deliberate tier choice, not a failure. State the policy intent (irreversible bulk deletes deny, scoped deletes ask) and classify it as intended behaviour.
+
+3. Give the subagent decision its own short section in the README. Turning off stage 15's task tool because its inner loop would call tools around the permission gateway is a finding about my own earlier work, and it is the clearest example in this project of a capability that is useful in one context and a bypass in another.
+
+Then the README rewrite, the per-runner transcripts, fresh screenshots including the nested-call approval card, and the fresh-venv check.
+```

@@ -1,0 +1,3 @@
+# Optional: only for the live runners. Not needed for the default (scripted) demo.
+openai==3.63.0      # HarnessRunner with HARNESS_SCRIPTED=0 (OpenRouter)
+anthropic           # SDKRunner (not installed or run for the midterm)
