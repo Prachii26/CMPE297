@@ -90,7 +90,7 @@ class Worker:
             return False
         if not had:
             inbox.requeue_stale(conn, self.worker_id)
-        event = inbox.claim_next(conn, self.worker_id)
+        event = inbox.claim_next(conn, self.worker_id, min_age=config.SLOW_PENDING if config.DEMO_SLOW else 0.0)
         if event is None:
             return False
         self.process(conn, event)
@@ -98,6 +98,8 @@ class Worker:
 
     # -------------------------------------------------------------- a run
     def process(self, conn, event: dict) -> None:
+        if config.DEMO_SLOW:                         # recording pace: let "claimed" be seen
+            time.sleep(config.SLOW_CLAIMED)
         if event["source"] == "approval":
             return self._resume(conn, event)
         run_id = conn.execute(

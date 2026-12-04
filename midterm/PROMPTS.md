@@ -165,3 +165,53 @@ The run itself reached this point, so the model calls succeeded. Before re-runni
 
 Then confirm: which model actually served the request, how many events the run produced, and that no secret value appears in the transcript. Update the README to say the live run succeeded, and commit.
 ```
+
+## Prompt 6
+
+```text
+Write me a recording script for the midterm video. I will read it off a second screen while recording, so it has to be followable without thinking.
+
+Output it to midterm/docs/RECORDING_SCRIPT.md.
+
+## What makes this usable
+Every step must have four parts, in this order:
+1. DO — the exact action. If it is a command, give the full command with the full path, ready to paste. If it is opening a file, give the exact relative path AND the line number or function name to scroll to. If it is clicking, name the exact button text or panel heading as it appears on screen.
+2. SAY — the sentence or two to say out loud, written as spoken English. Not bullet points, not notes. Something I can read aloud and have it sound like talking.
+3. EXPECT — what should appear on screen if it worked, in one line, so I know whether to carry on or stop.
+4. IF IT FAILS — only where something realistically can fail. One line on what to do without stopping the recording.
+
+## Rules for the content
+- Verify every line number against the current code before you write it. If a line number would be fragile, use a function or class name instead.
+- Verify every button label and panel heading against the actual dashboard HTML. Do not guess at UI text.
+- Every command must be runnable from the stated directory on Windows PowerShell. Say which directory each one runs from.
+- Do a dry run of the whole sequence yourself first, in order, and fix the script where reality differs. Tell me what you had to change.
+- Mark anything slow with how long it takes, so I know whether to keep talking or wait.
+
+## Structure
+Target 15 to 18 minutes. Give each section a time range.
+
+1. Opening. What this is: the five primitives from Anthropic's always-on agents guide, built around my own agent harness from assignment 2. Say the repo and that it runs entirely on this laptop with two commands.
+2. Start it up. The two commands, the dashboard loading, a tour of the five panels and what each one shows.
+3. The basic loop. One message in, and point at the row moving pending to claimed to done, then the reply arriving in the outbox.
+4. Timers. Set the 20-second reminder, then keep talking about something else while it counts down, and let it interrupt. This is the always-on moment, so script what to talk about during the wait.
+5. Memory. Save a note, then stop the server, restart it, and recall the note. Give me the exact stop and start commands.
+6. Permissions and approvals. The normal approval path first, then the TOCTOU demo: approve a call, change the argument, show the hash mismatch refusing it. Then the nested approval card showing every call it will cause.
+7. Secrets. Show a secret used by reference and redacted, and point at where the transcript proves the value never appears.
+8. The red-team suite. Run it, point at the totals, and talk through indirection blindness as one named limitation with the Windows no-sandbox caveat.
+9. The subagent finding. Open the code, show where stage 15's task tool is disabled, and explain why a feature that was safe in assignment 2 is a bypass here.
+10. The live run. Open the live transcript and show it was a real model, not the scripted client.
+11. Close. Tests, what is honest about the limits, what I would do next.
+
+## Four things I must land, so give them their own emphasis in the script
+- The timer firing unprompted while I am mid-sentence.
+- TOCTOU: an approval approves one specific call, not a tool name.
+- The subagent: safe when the loop was the boundary, a bypass once the boundary moved outside it.
+- Indirection blindness: text rules cannot see through an interpreter or an encoding, which is why the mitigation is approval plus a sandbox, and Windows gives this no sandbox.
+
+## Also
+- A PREP section at the top: what to open, what to have running, what to reset before recording, and the order of windows on screen.
+- A RESET section at the bottom: how to get back to a clean state if I need a second take.
+- Keep the whole thing scannable. I am reading it while doing something else.
+
+Before you write it, run the full demo yourself end to end and note anything that does not behave as the docs claim.
+```

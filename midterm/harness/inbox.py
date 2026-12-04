@@ -33,19 +33,19 @@ def add_event(conn: sqlite3.Connection, source: str, payload: dict, dedupe_key: 
     return cur.lastrowid
 
 
-def claim_next(conn: sqlite3.Connection, worker_id: str) -> dict | None:
-    """Atomically take the oldest pending event, or return None."""
+def claim_next(conn: sqlite3.Connection, worker_id: str, min_age: float = 0.0) -> dict | None:
+    """Atomically take the oldest pending event (at least min_age seconds old), or return None."""
     conn.execute("BEGIN IMMEDIATE")
     try:
         row = conn.execute(
             """
             UPDATE events
                SET status = 'claimed', claimed_at = ?, worker_id = ?, attempts = attempts + 1
-             WHERE id = (SELECT id FROM events WHERE status = 'pending' ORDER BY id LIMIT 1)
+             WHERE id = (SELECT id FROM events WHERE status = 'pending' AND created_at <= ? ORDER BY id LIMIT 1)
                AND status = 'pending'
          RETURNING *
             """,
-            (now(), worker_id),
+            (now(), worker_id, now() - min_age),
         ).fetchone()
         conn.execute("COMMIT")
     except Exception:

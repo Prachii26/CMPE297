@@ -19,7 +19,7 @@ import time
 from pathlib import Path
 from typing import Protocol
 
-from harness import db
+from harness import config, db
 
 MAX_ATTEMPTS = 5
 PACE_SECONDS = 0.8
@@ -47,7 +47,9 @@ def claim_next(conn, ready_after: dict[str, float]) -> dict | None:
     """Atomically take the oldest pending row whose conversation is not being paced."""
     conn.execute("BEGIN IMMEDIATE")
     try:
-        rows = conn.execute("SELECT id, conversation FROM outbox WHERE status = 'pending' ORDER BY id").fetchall()
+        hold = config.SLOW_OUTBOX if config.DEMO_SLOW else 0.0    # recording pace: let "pending" be seen
+        rows = conn.execute("SELECT id, conversation FROM outbox WHERE status = 'pending' AND created_at <= ? "
+                            "ORDER BY id", (time.time() - hold,)).fetchall()
         t = time.time()
         pick = next((r["id"] for r in rows if ready_after.get(r["conversation"], 0) <= t), None)
         row = None

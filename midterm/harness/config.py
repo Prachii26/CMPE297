@@ -23,3 +23,10 @@ LEASE_SECONDS = 10.0         # a worker must renew its lease within this window
 WORKER_POLL_SECONDS = 0.25
 
 RUNNER = os.environ.get("MID_RUNNER", "scripted")        # scripted | harness | sdk
+
+# Demo pacing for recording (run.py --slow). A run takes ~10 ms and the dashboard polls every
+# 800 ms, so without this a viewer sees an event jump straight from pending to done.
+DEMO_SLOW = os.environ.get("MID_DEMO_SLOW") == "1"
+SLOW_PENDING = 1.0       # an event waits this long in the inbox before it is claimed
+SLOW_CLAIMED = 2.0       # and is held this long as 'claimed' before the run starts
+SLOW_OUTBOX = 1.5        # a reply waits this long as 'pending' before the dispatcher delivers it

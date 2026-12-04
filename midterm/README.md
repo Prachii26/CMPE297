@@ -28,6 +28,9 @@ Open http://127.0.0.1:8900. The chips under the chat box run the [demo script](d
 | red-team suite only | `.\.venv\Scripts\python.exe -m pytest tests/redteam` |
 | another runner | `.\.venv\Scripts\python.exe run.py --runner harness` (or `sdk`) |
 | record a demo transcript | `.\.venv\Scripts\python.exe tools\record_demo.py --runner scripted` (or `harness`) |
+| recording pace (each stage visible on camera) | `.\.venv\Scripts\python.exe run.py --slow` |
+| TOCTOU demo / secrets proof | `tools\toctou_demo.py` (while an approval card is showing), `tools\check_secrets.py` |
+| video script | [docs/RECORDING_SCRIPT.md](docs/RECORDING_SCRIPT.md) |
 
 I checked these two commands from a fresh clone into an empty folder; see [Fresh-checkout check](#fresh-checkout-check).
 

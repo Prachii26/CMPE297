@@ -4,7 +4,8 @@
     .\.venv\Scripts\python.exe run.py console    chat from the terminal (the harness must be running)
     .\.venv\Scripts\python.exe run.py console --say "ping"
 
-Options for the server: --runner scripted|harness|sdk (default scripted, or MID_RUNNER).
+Options for the server: --runner scripted|harness|sdk (default scripted, or MID_RUNNER);
+--slow paces each stage (pending ~1 s, claimed ~2 s, reply pending ~1.5 s) so a recording can show it.
 """
 from __future__ import annotations
 
@@ -19,13 +20,18 @@ def main(argv: list[str]) -> int:
         from channels.console import main as console_main
         return console_main(argv[1:])
 
+    import os
+
+    if "--slow" in argv:
+        os.environ["MID_DEMO_SLOW"] = "1"           # read by harness.config at import
     import uvicorn
 
     from channels.web.app import create_app
     from harness import config
 
     runner = argv[argv.index("--runner") + 1] if "--runner" in argv else config.RUNNER
-    print(f"always-on harness: http://{config.HOST}:{config.PORT}  runner={runner}")
+    print(f"always-on harness: http://{config.HOST}:{config.PORT}  runner={runner}"
+          + ("  (slow demo pacing)" if config.DEMO_SLOW else ""))
     uvicorn.run(create_app(runner_name=runner), host=config.HOST, port=config.PORT, log_level="warning")
     return 0
 
