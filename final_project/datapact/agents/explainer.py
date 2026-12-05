@@ -27,6 +27,23 @@ CAUSE = {
     "median_ratio": "The typical value has jumped by a large factor, the signature of a silent unit conversion.",
     "unique": "Records are repeated, which inflates counts and biases every average computed from this batch.",
 }
+# The type rule fails in two directions. The original template always blamed "numbers saved as text",
+# which is backwards for a text column that starts holding numbers (found while labelling the held-out
+# judge set; this fix postdates that evaluation, see results/judge_validation_locked.json).
+DTYPE_CAUSE = {
+    "numeric": "An upstream export changed how values are written, for example numbers saved as text.",
+    "text": "Values that should be text labels are arriving as numbers, which usually means codes were exported "
+            "in place of labels or another column's values landed here.",
+}
+
+
+def _cause(r: dict) -> str:
+    if r["kind"] == "dtype":
+        m = re.search(r"holds (\w+) values", str(r.get("expected", "")))
+        return DTYPE_CAUSE["text" if m and m.group(1) == "str" else "numeric"]
+    return CAUSE[r["kind"]]
+
+
 TYPE_WORDS = {"type_drift": "a change in value format or type", "null_burst": "a rise in missing values",
               "unit_change": "a silent change of units", "range_violation": "values outside the documented bounds",
               "cardinality_collapse": "lost categories", "distribution_shift": "a shift in the distribution",
@@ -73,7 +90,7 @@ class Explainer:
             obs_txt = f"a PSI of {obs:.2f}"
         col = r["attributed_to"]
         text = (f"Column '{col}' failed the check that {r['expected']}. In this batch the measured value is {obs_txt}. "
-                f"{CAUSE[r['kind']]}")
+                f"{_cause(r)}")
         if cites:
             text += f" The data dictionary says: \"{cites[0]['quote']}\" (page {cites[0]['page']})."
         return {"finding": "rule_failure", "rule_id": r["rule_id"], "column": col, "kind": r["kind"],

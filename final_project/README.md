@@ -32,14 +32,32 @@ Per-type thresholds recover nothing for HGB (recall 0.767 to 0.767). Forcing 80%
 - **both signals:** precision 0.982.
 
 **Checking the checkers:**
-- **The explanation judge.** Its accuracy is measured on a second set of 28 hand-labelled explanations that it never saw while being corrected: accuracy 0.714, kappa 0.381. It handles column, number and citation, but misses wrong causes, direction errors and overclaims. The first set (27 items) is reported only as development, because the judge was fixed using it.
+- **The explanation judge is not trustworthy as built.** The keyword judge scores kappa 0.381 on 28 held-out labels. It passed 5 of 11 explanations that are wrong in meaning, including two that reverse the direction of the finding. So the auto-evaluation does not claim an explanation-quality number. The first labelled set (27 items) is reported only as development, because the judge was corrected using it. The judge numbers are frozen in [results/judge_validation_locked.json](results/judge_validation_locked.json). They describe the offline explainer before its reversed type-rule sentence was fixed.
 - **The grounding check.** On 34 citations built to fool it, it rejects every fabricated, number-altered, truncated and paraphrased quote and accepts all 9 genuine ones. It cannot tell a real quote that is irrelevant from one that is relevant, so relevance is left to the judge. Catching truncated quotes required a fix; the first version missed all five.
 
 The full story is in [report/report.md](report/report.md), section 5.
 
+## Live LLM run
+
+A single run against OpenRouter's free tier on 2026-12-05 ([datapact/live_eval.py](datapact/live_eval.py), [results/live_eval.json](results/live_eval.json)). The client picked `nvidia/nemotron-3-ultra-550b-a55b:free` from 14 free tool-calling models. The run used 49 requests and cost $0.
+
+| | offline stand-in | live LLM |
+|---|---|---|
+| contract precision / recall / false alarms (4,800 held-out column-batches) | 0.331 / 0.739 / 372 | 0.323 / 0.711 / 371 |
+| citations that exist on the cited page (50 paired explanations) | 100% | 76% |
+| keyword judge pass rate | 1.00 | 0.66 |
+| LLM judge pass rate | 50/50 | 38/38 |
+
+- **The contract.** The live draft is entirely LLM-written: 100 rules, no offline fallback. It loses recall only because it left out the upper bound on three numeric columns.
+  - The first two drafts produced no usable rules, because my tool schema gave `params` no properties, so the model could only send `{}`. The schema now lists every parameter.
+- **The explanations.** Live explanations are worse on citation existence. At least half of the rejected citations are table rows copied with a gloss my parser adds, which isn't printed on the page.
+  - Neither judge can show they are better. On a reading, they pick more fitting quotes.
+- **The LLM judge** scores kappa 0.691 on the held-out labels, against 0.381 for the keyword judge.
+
+Details and caveats are in the report, section 5.4.1.
+
 ## PARTIAL items
 
-- **Live LLM calls.** OPENROUTER_API_KEY is set in the Windows user environment, and the shell inherits that same value (checked 2026-12-05). OpenRouter's key endpoint rejects that exact key with `HTTP 401 API key expired.`, so the key itself is the problem, not a missing environment variable. Every agent result in this repo comes from the deterministic offline stand-in. Model selection did run against the live OpenRouter list ([results/llm_models.json](results/llm_models.json): 14 free tool-calling models, top-ranked `nvidia/nemotron-3-ultra-550b-a55b:free`). With a valid key, `python -m datapact.agents.pipeline` and `python -m datapact.evaluate` use it automatically.
 - **Fresh-Colab run.** The notebook was executed top to bottom locally with nbclient, with only the clone/install and TensorBoard cells skipped. It has not been run on a real Colab runtime from here.
 - **Hugging Face Space.** The Space folder is built by `tools\make_space.ps1`, but publishing needs a Hugging Face account, so the link above is a placeholder.
 

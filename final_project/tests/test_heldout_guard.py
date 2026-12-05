@@ -21,13 +21,14 @@ def test_test_split_refuses_tuning_purpose():
 
 def test_only_final_evaluation_code_reads_the_test_split():
     """Every call that names the test split must state final_evaluation, and only train.py
-    (model scores) and evaluate.py (contract and explanation scores) may make one."""
+    (model scores), evaluate.py (contract and explanation scores) and live_eval.py (the same
+    scores for the live LLM path) may make one."""
     hits = []
     for path in PKG.rglob("*.py"):
         for line in path.read_text(encoding="utf-8").splitlines():
             if re.search(r"dataset\.(load_split|iter_frames)\(\s*[\"']test[\"']", line):
                 hits.append((path.name, line))
-    assert {n for n, _ in hits} == {"train.py", "evaluate.py"}
+    assert {n for n, _ in hits} == {"train.py", "evaluate.py", "live_eval.py"}
     for name, line in hits:
         assert "final_evaluation" in line, (name, line)
 

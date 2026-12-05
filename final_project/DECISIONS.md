@@ -135,3 +135,15 @@ One line per call I made without asking. Newest part at the bottom.
 - I did not fix the offline explainer's wrong-way cause sentence for text columns that hold numbers. It is reported as a finding, because changing it now would change the explanations the judge was just scored against.
 - The headline is reported both with and without duplicate explosion. Only that type's positives are dropped; every clean column-batch stays.
 - The OpenRouter key was re-checked at user scope as well as in the session, and both hold the same value. OpenRouter rejects that value as expired, so the PARTIAL stays.
+
+## Follow-ups after the third review (live run)
+
+- The live run reads the User-scope key explicitly, because a shell opened earlier still held the expired one.
+- The live evaluation is its own module (datapact/live_eval.py), so the free tier's 50-requests-a-day cap could be budgeted. It explains 20 held-out batches, not 60, and is allow-listed in the held-out guard test as a final-evaluation reader.
+- Live and stand-in explanations explain the same findings, the offline contract's failures on the same batches, so the comparison is paired.
+- The tool schema now lists every rule parameter. The first two live drafts were rejected in full because `params` had no properties, so the model could only send {}. lift_params() also stays as a defensive parser for top-level or string parameters.
+- The live contract numbers come from the third draft. Both earlier attempts are kept in live_eval.json.
+- The overloaded `max` parameter was not renamed before writing up, because no free requests were left to re-test. It is named in the report as a possible cause of the missing upper bounds, not a proven one.
+- The grounding check was not loosened to accept the parser's table-row gloss after seeing live results. The recommended fix is in the prompt (show rows without the gloss), and the report gives the strict number.
+- The LLM judge was scored once on the held-out labels. It is a different judge from the frozen keyword judge, its prompt was not changed afterwards, and the set is now spent for both.
+- Judge numbers were frozen in results/judge_validation_locked.json before the explainer fix. auto_eval.json was not regenerated locally after the fix, so it still matches the frozen numbers.

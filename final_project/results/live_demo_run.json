@@ -1,0 +1,3560 @@
+{
+  "run_id": "20261205-130701-cc647d",
+  "llm": {
+    "provider": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "served_models": [
+      "nvidia/nemotron-3-ultra-550b-a55b:free"
+    ]
+  },
+  "n_rows": 2491,
+  "columns": [
+    "row_id",
+    "age",
+    "workclass",
+    "fnlwgt",
+    "education",
+    "education-num",
+    "marital-status",
+    "occupation",
+    "relationship",
+    "race",
+    "sex",
+    "capital-gain",
+    "capital-loss",
+    "hours-per-week",
+    "native-country",
+    "income"
+  ],
+  "profile": {
+    "agent": "profiler",
+    "n_rows": 2491,
+    "threshold": 0.8423381150261086,
+    "columns": [
+      {
+        "column": "row_id",
+        "position": 0,
+        "p_defect": 0.0006975321080491337,
+        "flagged": false,
+        "predicted_type": "duplicate_explosion",
+        "type_confidence": 0.6226826341789534,
+        "features": {
+          "null_rate": 0.0,
+          "d_null": 0.0,
+          "type_mismatch": 0.0,
+          "out_doc": 0.0,
+          "psi": 0.0,
+          "ks": 0.0,
+          "levels_missing": 0.0,
+          "unseen": 0.0,
+          "mean_z": -0.016077509143770412,
+          "batch_dup_rate": 0.0,
+          "name_in_ref": 1.0
+        }
+      },
+      {
+        "column": "age",
+        "position": 1,
+        "p_defect": 0.9999851496430198,
+        "flagged": true,
+        "predicted_type": "unit_change",
+        "type_confidence": 0.99992551688099,
+        "features": {
+          "null_rate": 0.0,
+          "d_null": 0.0,
+          "type_mismatch": 0.0,
+          "out_doc": 1.0,
+          "psi": 11.629357777707394,
+          "ks": 1.0,
+          "levels_missing": 0.0,
+          "unseen": 0.0,
+          "mean_z": 2867.730428447092,
+          "batch_dup_rate": 0.0,
+          "name_in_ref": 1.0
+        }
+      },
+      {
+        "column": "workclass",
+        "position": 2,
+        "p_defect": 0.026513725700483156,
+        "flagged": false,
+        "predicted_type": "distribution_shift",
+        "type_confidence": 0.9604819989075648,
+        "features": {
+          "null_rate": 0.052990766760337205,
+          "d_null": -0.00350923323966279,
+          "type_mismatch": 0.0,
+          "out_doc": 0.0,
+          "psi": 0.13205376745492203,
+          "ks": 0.0,
+          "levels_missing": 0.0,
+          "unseen": 0.0,
+          "mean_z": 0.0,
+          "batch_dup_rate": 0.0,
+          "name_in_ref": 1.0
+        }
+      },
+      {
+        "column": "fnlwgt",
+        "position": 3,
+        "p_defect": 0.011217919231661839,
+        "flagged": false,
+        "predicted_type": "unit_change",
+        "type_confidence": 0.6634553230896583,
+        "features": {
+          "null_rate": 0.0,
+          "d_null": 0.0,
+          "type_mismatch": 0.0,
+          "out_doc": 0.0,
+          "psi": 0.01067675025655874,
+          "ks": 0.02108015522547839,
+          "levels_missing": 0.0,
+          "unseen": 0.0,
+          "mean_z": -0.03253814889193448,
+          "batch_dup_rate": 0.0,
+          "name_in_ref": 1.0
+        }
+      },
+      {
+        "column": "education",
+        "position": 4,
+        "p_defect": 0.003092589191338204,
+        "flagged": false,
+        "predicted_type": "cardinality_collapse",
+        "type_confidence": 0.38156561250201554,
+        "features": {
+          "null_rate": 0.0,
+          "d_null": 0.0,
+          "type_mismatch": 0.0,
+          "out_doc": 0.0,
+          "psi": 0.005254670975880312,
+          "ks": 0.0,
+          "levels_missing": 0.0,
+          "unseen": 0.0,
+          "mean_z": 0.0,
+          "batch_dup_rate": 0.0,
+          "name_in_ref": 1.0
+        }
+      },
+      {
+        "column": "education-num",
+        "position": 5,
+        "p_defect": 0.001556741933301217,
+        "flagged": false,
+        "predicted_type": "distribution_shift",
+        "type_confidence": 0.36522851215695545,
+        "features": {
+          "null_rate": 0.0,
+          "d_null": 0.0,
+          "type_mismatch": 0.0,
+          "out_doc": 0.0,
+          "psi": 0.0009654667922005534,
+          "ks": 0.010361300682456845,
+          "levels_missing": 0.0,
+          "unseen": 0.0,
+          "mean_z": 0.0212320116596596,
+          "batch_dup_rate": 0.0,
+          "name_in_ref": 1.0
+        }
+      },
+      {
+        "column": "marital-status",
+        "position": 6,
+        "p_defect": 0.0011043256580394467,
+        "flagged": false,
+        "predicted_type": "distribution_shift",
+        "type_confidence": 0.3906347573762824,
+        "features": {
+          "null_rate": 0.0,
+          "d_null": 0.0,
+          "type_mismatch": 0.0,
+          "out_doc": 0.0,
+          "psi": 0.0022316915344800137,
+          "ks": 0.0,
+          "levels_missing": 0.0,
+          "unseen": 0.0,
+          "mean_z": 0.0,
+          "batch_dup_rate": 0.0,
+          "name_in_ref": 1.0
+        }
+      },
+      {
+        "column": "occupation",
+        "position": 7,
+        "p_defect": 0.9990230954324124,
+        "flagged": true,
+        "predicted_type": "null_burst",
+        "type_confidence": 0.999821998059587,
+        "features": {
+          "null_rate": 0.13769570453633084,
+          "d_null": 0.0810290378696642,
+          "type_mismatch": 0.0,
+          "out_doc": 0.0,
+          "psi": 0.023190445184281497,
+          "ks": 0.0,
+          "levels_missing": 0.0,
+          "unseen": 0.0,
+          "mean_z": 0.0,
+          "batch_dup_rate": 0.0,
+          "name_in_ref": 1.0
+        }
+      },
+      {
+        "column": "relationship",
+        "position": 8,
+        "p_defect": 0.0032456875282228736,
+        "flagged": false,
+        "predicted_type": "cardinality_collapse",
+        "type_confidence": 0.628122781938279,
+        "features": {
+          "null_rate": 0.0,
+          "d_null": 0.0,
+          "type_mismatch": 0.0,
+          "out_doc": 0.0,
+          "psi": 0.002527676006153382,
+          "ks": 0.0,
+          "levels_missing": 0.0,
+          "unseen": 0.0,
+          "mean_z": 0.0,
+          "batch_dup_rate": 0.0,
+          "name_in_ref": 1.0
+        }
+      },
+      {
+        "column": "race",
+        "position": 9,
+        "p_defect": 0.03473593752952141,
+        "flagged": false,
+        "predicted_type": "distribution_shift",
+        "type_confidence": 0.8939098059628175,
+        "features": {
+          "null_rate": 0.0,
+          "d_null": 0.0,
+          "type_mismatch": 0.0,
+          "out_doc": 0.0,
+          "psi": 0.006138271346023709,
+          "ks": 0.0,
+          "levels_missing": 0.0,
+          "unseen": 0.0,
+          "mean_z": 0.0,
+          "batch_dup_rate": 0.0,
+          "name_in_ref": 1.0
+        }
+      },
+      {
+        "column": "sex",
+        "position": 10,
+        "p_defect": 0.0008693031018276232,
+        "flagged": false,
+        "predicted_type": "cardinality_collapse",
+        "type_confidence": 0.6868074140860092,
+        "features": {
+          "null_rate": 0.0,
+          "d_null": 0.0,
+          "type_mismatch": 0.0,
+          "out_doc": 0.0,
+          "psi": 0.0020391082270868194,
+          "ks": 0.0,
+          "levels_missing": 0.0,
+          "unseen": 0.0,
+          "mean_z": 0.0,
+          "batch_dup_rate": 0.0,
+          "name_in_ref": 1.0
+        }
+      },
+      {
+        "column": "capital-gain",
+        "position": 11,
+        "p_defect": 0.001976887631449282,
+        "flagged": false,
+        "predicted_type": "distribution_shift",
+        "type_confidence": 0.2040191452830447,
+        "features": {
+          "null_rate": 0.0,
+          "d_null": 0.0,
+          "type_mismatch": 0.0,
+          "out_doc": 0.0,
+          "psi": 0.0,
+          "ks": 0.011708015522547839,
+          "levels_missing": 0.0,
+          "unseen": 0.0,
+          "mean_z": 0.04294757461483382,
+          "batch_dup_rate": 0.0,
+          "name_in_ref": 1.0
+        }
+      },
+      {
+        "column": "capital-loss",
+        "position": 12,
+        "p_defect": 0.016386835400773517,
+        "flagged": false,
+        "predicted_type": "unit_change",
+        "type_confidence": 0.41474353953243887,
+        "features": {
+          "null_rate": 0.0,
+          "d_null": 0.0,
+          "type_mismatch": 0.0,
+          "out_doc": 0.0,
+          "psi": 0.0,
+          "ks": 0.008914826709487489,
+          "levels_missing": 0.0,
+          "unseen": 0.0,
+          "mean_z": -0.038260517614074806,
+          "batch_dup_rate": 0.0,
+          "name_in_ref": 1.0
+        }
+      },
+      {
+        "column": "hours-per-week",
+        "position": 13,
+        "p_defect": 0.3884558125148491,
+        "flagged": false,
+        "predicted_type": "distribution_shift",
+        "type_confidence": 0.9945563028648252,
+        "features": {
+          "null_rate": 0.0,
+          "d_null": 0.0,
+          "type_mismatch": 0.0,
+          "out_doc": 0.0,
+          "psi": 0.020959275946173434,
+          "ks": 0.05511220393416299,
+          "levels_missing": 0.0,
+          "unseen": 0.0,
+          "mean_z": -0.14601453488007302,
+          "batch_dup_rate": 0.0,
+          "name_in_ref": 1.0
+        }
+      },
+      {
+        "column": "native-country",
+        "position": 14,
+        "p_defect": 0.008606791563636338,
+        "flagged": false,
+        "predicted_type": "cardinality_collapse",
+        "type_confidence": 0.7244084302637273,
+        "features": {
+          "null_rate": 0.01726214371738255,
+          "d_null": 0.0010954770507158873,
+          "type_mismatch": 0.0,
+          "out_doc": 0.0,
+          "psi": 0.03169187071509223,
+          "ks": 0.0,
+          "levels_missing": 0.0,
+          "unseen": 0.0016339869281045752,
+          "mean_z": 0.0,
+          "batch_dup_rate": 0.0,
+          "name_in_ref": 1.0
+        }
+      },
+      {
+        "column": "income",
+        "position": 15,
+        "p_defect": 0.0008803270372732972,
+        "flagged": false,
+        "predicted_type": "cardinality_collapse",
+        "type_confidence": 0.6725775953395887,
+        "features": {
+          "null_rate": 0.0,
+          "d_null": 0.0,
+          "type_mismatch": 0.0,
+          "out_doc": 0.0,
+          "psi": 0.000823027965508608,
+          "ks": 0.0,
+          "levels_missing": 0.0,
+          "unseen": 0.0,
+          "mean_z": 0.0,
+          "batch_dup_rate": 0.0,
+          "name_in_ref": 1.0
+        }
+      }
+    ],
+    "flagged": [
+      "age",
+      "occupation"
+    ],
+    "seconds": 1.06
+  },
+  "contract": {
+    "meta": {
+      "agent": "rule_drafter",
+      "llm": {
+        "provider": "openrouter",
+        "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "served_models": [
+          "nvidia/nemotron-3-ultra-550b-a55b:free"
+        ]
+      },
+      "dictionary": "adult_data_dictionary.pdf",
+      "columns": [
+        "row_id",
+        "age",
+        "workclass",
+        "fnlwgt",
+        "education",
+        "education-num",
+        "marital-status",
+        "occupation",
+        "relationship",
+        "race",
+        "sex",
+        "capital-gain",
+        "capital-loss",
+        "hours-per-week",
+        "native-country",
+        "income"
+      ],
+      "tolerances": {
+        "dtype": 0.01,
+        "null_hard": 0.02,
+        "null_soft": 0.03,
+        "range": 0.005,
+        "unit_high": 1.5,
+        "unit_low": 0.6666666666666667,
+        "level_unknown": 0.01,
+        "level_missing": 0.25,
+        "psi": 0.25,
+        "key": 0.005
+      },
+      "tolerances_found_in_text": {
+        "dtype": true,
+        "null_hard": true,
+        "null_soft": true,
+        "range": true,
+        "unit_high": true,
+        "unit_low": true,
+        "level_unknown": true,
+        "level_missing": true,
+        "psi": true,
+        "key": true
+      },
+      "llm_calls": [
+        {
+          "served_model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+          "seconds": 65.4,
+          "error": "",
+          "proposed": 52,
+          "invalid": [],
+          "dropped_citations": 0,
+          "raw_sample": "[{\"column\": \"row_id\", \"kind\": \"present\", \"params\": {\"position\": 0}, \"citations\": [\"p1-t0-r0\", \"p4-x16\"], \"rationale\": \"Column must exist under exact name at position 0 per schema rule.\"}, {\"column\": \"row_id\", \"kind\": \"dtype\", \"params\": {\"dtype\": \"int\", \"max_mismatch\": 0.01}, \"citations\": [\"p1-t0-r0\", \"p4-x10\"], \"rationale\": \"Numeric column must hold numbers; up to 1% legacy text tolerated.\"}, {\"column\": \"row_id\", \"kind\": \"max_null_rate\", \"params\": {\"max\": 0.02}, \"citations\": [\"p1-t0-r0\", \"p4-x11\"], \"rationale\": \"Non-nullable column; more than 2% blank indicates feed problem.\"}]",
+          "columns": [
+            "row_id",
+            "age",
+            "workclass",
+            "fnlwgt",
+            "education",
+            "education-num",
+            "marital-status",
+            "occupation"
+          ],
+          "accepted": 52
+        },
+        {
+          "served_model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+          "seconds": 59.3,
+          "error": "",
+          "proposed": 48,
+          "invalid": [],
+          "dropped_citations": 0,
+          "raw_sample": "[{\"column\": \"relationship\", \"kind\": \"present\", \"params\": {\"position\": 8}, \"citations\": [\"p1-t0-r8\", \"p4-x16\"], \"rationale\": \"Column must exist under exact name at position 8 per schema rule.\"}, {\"column\": \"relationship\", \"kind\": \"dtype\", \"params\": {\"dtype\": \"str\", \"max_mismatch\": 0.01}, \"citations\": [\"p1-t0-r8\", \"p4-x10\"], \"rationale\": \"Numeric columns must hold numbers; for string columns, up to 1% legacy text tolerated.\"}, {\"column\": \"relationship\", \"kind\": \"max_null_rate\", \"params\": {\"max\": 0.02}, \"citations\": [\"p1-t0-r8\", \"p4-x11\"], \"rationale\": \"Non-nullable column; more than 2% blank indicates feed problem.\"}]",
+          "columns": [
+            "relationship",
+            "race",
+            "sex",
+            "capital-gain",
+            "capital-loss",
+            "hours-per-week",
+            "native-country",
+            "income"
+          ],
+          "accepted": 48
+        }
+      ],
+      "fallback_columns": [],
+      "n_rules": 100,
+      "seconds": 124.78,
+      "dictionary_sha256_12": "9298db90a126"
+    },
+    "rules": [
+      {
+        "id": "row_id:present:0",
+        "column": "row_id",
+        "kind": "present",
+        "params": {
+          "position": 0
+        },
+        "citations": [
+          "p1-t0-r0",
+          "p4-x16"
+        ],
+        "rationale": "Column must exist under exact name at position 0 per schema rule.",
+        "source": "llm"
+      },
+      {
+        "id": "row_id:dtype:1",
+        "column": "row_id",
+        "kind": "dtype",
+        "params": {
+          "dtype": "int",
+          "max_mismatch": 0.01
+        },
+        "citations": [
+          "p1-t0-r0",
+          "p4-x10"
+        ],
+        "rationale": "Numeric column must hold numbers; up to 1% legacy text tolerated.",
+        "source": "llm"
+      },
+      {
+        "id": "row_id:max_null_rate:2",
+        "column": "row_id",
+        "kind": "max_null_rate",
+        "params": {
+          "max": 0.02
+        },
+        "citations": [
+          "p1-t0-r0",
+          "p4-x11"
+        ],
+        "rationale": "Non-nullable column; more than 2% blank indicates feed problem.",
+        "source": "llm"
+      },
+      {
+        "id": "row_id:range:3",
+        "column": "row_id",
+        "kind": "range",
+        "params": {
+          "min": 0.0,
+          "max": null,
+          "max_violation_rate": 0.005
+        },
+        "citations": [
+          "p1-t0-r0",
+          "p4-x12"
+        ],
+        "rationale": "Minimum documented as 0; up to 0.5% outside bounds tolerated.",
+        "source": "llm"
+      },
+      {
+        "id": "row_id:unique:4",
+        "column": "row_id",
+        "kind": "unique",
+        "params": {
+          "max_duplicate_rate": 0.005
+        },
+        "citations": [
+          "p2-x0",
+          "p4-x17"
+        ],
+        "rationale": "Key column must be unique; up to 0.5% duplicate rate tolerated for retries.",
+        "source": "llm"
+      },
+      {
+        "id": "row_id:median_ratio:5",
+        "column": "row_id",
+        "kind": "median_ratio",
+        "params": {
+          "low": 0.67,
+          "high": 1.5
+        },
+        "citations": [
+          "p2-x0",
+          "p4-x13"
+        ],
+        "rationale": "Median shift beyond 1.5x or below 0.67x suggests unit conversion.",
+        "source": "llm"
+      },
+      {
+        "id": "row_id:psi_max:6",
+        "column": "row_id",
+        "kind": "psi_max",
+        "params": {
+          "max": 0.25
+        },
+        "citations": [
+          "p4-x15"
+        ],
+        "rationale": "PSI above 0.25 indicates large distribution shift.",
+        "source": "llm"
+      },
+      {
+        "id": "age:present:7",
+        "column": "age",
+        "kind": "present",
+        "params": {
+          "position": 1
+        },
+        "citations": [
+          "p1-t0-r1",
+          "p4-x16"
+        ],
+        "rationale": "Column must exist under exact name at position 1 per schema rule.",
+        "source": "llm"
+      },
+      {
+        "id": "age:dtype:8",
+        "column": "age",
+        "kind": "dtype",
+        "params": {
+          "dtype": "int",
+          "max_mismatch": 0.01
+        },
+        "citations": [
+          "p1-t0-r1",
+          "p4-x10"
+        ],
+        "rationale": "Numeric column must hold numbers; up to 1% legacy text tolerated.",
+        "source": "llm"
+      },
+      {
+        "id": "age:max_null_rate:9",
+        "column": "age",
+        "kind": "max_null_rate",
+        "params": {
+          "max": 0.02
+        },
+        "citations": [
+          "p1-t0-r1",
+          "p4-x11"
+        ],
+        "rationale": "Non-nullable column; more than 2% blank indicates feed problem.",
+        "source": "llm"
+      },
+      {
+        "id": "age:range:10",
+        "column": "age",
+        "kind": "range",
+        "params": {
+          "min": 17.0,
+          "max": null,
+          "max_violation_rate": 0.005
+        },
+        "citations": [
+          "p1-t0-r1",
+          "p4-x12"
+        ],
+        "rationale": "Minimum documented as 17; up to 0.5% outside bounds tolerated.",
+        "source": "llm"
+      },
+      {
+        "id": "age:range:11",
+        "column": "age",
+        "kind": "range",
+        "params": {
+          "min": null,
+          "max": 90.0,
+          "max_violation_rate": 0.005
+        },
+        "citations": [
+          "p1-t0-r1",
+          "p4-x12"
+        ],
+        "rationale": "Maximum documented as 90; up to 0.5% outside bounds tolerated.",
+        "source": "llm"
+      },
+      {
+        "id": "age:median_ratio:12",
+        "column": "age",
+        "kind": "median_ratio",
+        "params": {
+          "low": 0.67,
+          "high": 1.5
+        },
+        "citations": [
+          "p2-x1",
+          "p4-x13"
+        ],
+        "rationale": "Median shift beyond 1.5x or below 0.67x suggests unit conversion (e.g., years to months).",
+        "source": "llm"
+      },
+      {
+        "id": "age:psi_max:13",
+        "column": "age",
+        "kind": "psi_max",
+        "params": {
+          "max": 0.25
+        },
+        "citations": [
+          "p4-x15"
+        ],
+        "rationale": "PSI above 0.25 indicates large distribution shift.",
+        "source": "llm"
+      },
+      {
+        "id": "workclass:present:14",
+        "column": "workclass",
+        "kind": "present",
+        "params": {
+          "position": 2
+        },
+        "citations": [
+          "p1-t0-r2",
+          "p4-x16"
+        ],
+        "rationale": "Column must exist under exact name at position 2 per schema rule.",
+        "source": "llm"
+      },
+      {
+        "id": "workclass:dtype:15",
+        "column": "workclass",
+        "kind": "dtype",
+        "params": {
+          "dtype": "str",
+          "max_mismatch": 0.01
+        },
+        "citations": [
+          "p1-t0-r2",
+          "p4-x10"
+        ],
+        "rationale": "Categorical column must hold strings; up to 1% type mismatches tolerated.",
+        "source": "llm"
+      },
+      {
+        "id": "workclass:max_null_rate:16",
+        "column": "workclass",
+        "kind": "max_null_rate",
+        "params": {
+          "max": 0.086
+        },
+        "citations": [
+          "p1-t0-r2",
+          "p4-x11"
+        ],
+        "rationale": "Nullable column; null share should stay within 3 percentage points of reference 0.056.",
+        "source": "llm"
+      },
+      {
+        "id": "workclass:allowed_levels:17",
+        "column": "workclass",
+        "kind": "allowed_levels",
+        "params": {
+          "levels": [
+            "Private",
+            "Self-emp-not-inc",
+            "Self-emp-inc",
+            "Federal-gov",
+            "Local-gov",
+            "State-gov",
+            "Without-pay",
+            "Never-worked"
+          ],
+          "max_unknown_rate": 0.01
+        },
+        "citations": [
+          "p4-t0-r0",
+          "p4-x14"
+        ],
+        "rationale": "Categorical column must only use allowed levels; at most 1% outside list.",
+        "source": "llm"
+      },
+      {
+        "id": "workclass:level_coverage:18",
+        "column": "workclass",
+        "kind": "level_coverage",
+        "params": {
+          "max_missing_common": 0.25
+        },
+        "citations": [
+          "p4-t0-r0",
+          "p4-x14"
+        ],
+        "rationale": "If more than 25% of common reference levels (>=1%) are missing, mapping step broken.",
+        "source": "llm"
+      },
+      {
+        "id": "workclass:psi_max:19",
+        "column": "workclass",
+        "kind": "psi_max",
+        "params": {
+          "max": 0.25
+        },
+        "citations": [
+          "p4-x15"
+        ],
+        "rationale": "PSI above 0.25 indicates large distribution shift.",
+        "source": "llm"
+      },
+      {
+        "id": "fnlwgt:present:20",
+        "column": "fnlwgt",
+        "kind": "present",
+        "params": {
+          "position": 3
+        },
+        "citations": [
+          "p1-t0-r3",
+          "p4-x16"
+        ],
+        "rationale": "Column must exist under exact name at position 3 per schema rule.",
+        "source": "llm"
+      },
+      {
+        "id": "fnlwgt:dtype:21",
+        "column": "fnlwgt",
+        "kind": "dtype",
+        "params": {
+          "dtype": "int",
+          "max_mismatch": 0.01
+        },
+        "citations": [
+          "p1-t0-r3",
+          "p4-x10"
+        ],
+        "rationale": "Numeric column must hold numbers; up to 1% legacy text tolerated.",
+        "source": "llm"
+      },
+      {
+        "id": "fnlwgt:max_null_rate:22",
+        "column": "fnlwgt",
+        "kind": "max_null_rate",
+        "params": {
+          "max": 0.02
+        },
+        "citations": [
+          "p1-t0-r3",
+          "p4-x11"
+        ],
+        "rationale": "Non-nullable column; more than 2% blank indicates feed problem.",
+        "source": "llm"
+      },
+      {
+        "id": "fnlwgt:range:23",
+        "column": "fnlwgt",
+        "kind": "range",
+        "params": {
+          "min": 10000.0,
+          "max": null,
+          "max_violation_rate": 0.005
+        },
+        "citations": [
+          "p1-t0-r3",
+          "p4-x12"
+        ],
+        "rationale": "Minimum documented as 10000; up to 0.5% outside bounds tolerated.",
+        "source": "llm"
+      },
+      {
+        "id": "fnlwgt:range:24",
+        "column": "fnlwgt",
+        "kind": "range",
+        "params": {
+          "min": null,
+          "max": 1500000.0,
+          "max_violation_rate": 0.005
+        },
+        "citations": [
+          "p1-t0-r3",
+          "p4-x12"
+        ],
+        "rationale": "Maximum documented as 1500000; up to 0.5% outside bounds tolerated.",
+        "source": "llm"
+      },
+      {
+        "id": "fnlwgt:median_ratio:25",
+        "column": "fnlwgt",
+        "kind": "median_ratio",
+        "params": {
+          "low": 0.67,
+          "high": 1.5
+        },
+        "citations": [
+          "p2-x3",
+          "p4-x13"
+        ],
+        "rationale": "Median shift beyond 1.5x or below 0.67x suggests unit conversion.",
+        "source": "llm"
+      },
+      {
+        "id": "fnlwgt:psi_max:26",
+        "column": "fnlwgt",
+        "kind": "psi_max",
+        "params": {
+          "max": 0.25
+        },
+        "citations": [
+          "p4-x15"
+        ],
+        "rationale": "PSI above 0.25 indicates large distribution shift.",
+        "source": "llm"
+      },
+      {
+        "id": "education:present:27",
+        "column": "education",
+        "kind": "present",
+        "params": {
+          "position": 4
+        },
+        "citations": [
+          "p1-t0-r4",
+          "p4-x16"
+        ],
+        "rationale": "Column must exist under exact name at position 4 per schema rule.",
+        "source": "llm"
+      },
+      {
+        "id": "education:dtype:28",
+        "column": "education",
+        "kind": "dtype",
+        "params": {
+          "dtype": "str",
+          "max_mismatch": 0.01
+        },
+        "citations": [
+          "p1-t0-r4",
+          "p4-x10"
+        ],
+        "rationale": "Categorical column must hold strings; up to 1% type mismatches tolerated.",
+        "source": "llm"
+      },
+      {
+        "id": "education:max_null_rate:29",
+        "column": "education",
+        "kind": "max_null_rate",
+        "params": {
+          "max": 0.02
+        },
+        "citations": [
+          "p1-t0-r4",
+          "p4-x11"
+        ],
+        "rationale": "Non-nullable column; more than 2% blank indicates feed problem.",
+        "source": "llm"
+      },
+      {
+        "id": "education:allowed_levels:30",
+        "column": "education",
+        "kind": "allowed_levels",
+        "params": {
+          "levels": [
+            "Bachelors",
+            "Some-college",
+            "11th",
+            "HS-grad",
+            "Prof-school",
+            "Assoc-acdm",
+            "Assoc-voc",
+            "9th",
+            "7th-8th",
+            "12th",
+            "Masters",
+            "1st-4th",
+            "10th",
+            "Doctorate",
+            "5th-6th",
+            "Preschool"
+          ],
+          "max_unknown_rate": 0.01
+        },
+        "citations": [
+          "p4-t0-r1",
+          "p4-x14"
+        ],
+        "rationale": "Categorical column must only use allowed levels; at most 1% outside list.",
+        "source": "llm"
+      },
+      {
+        "id": "education:level_coverage:31",
+        "column": "education",
+        "kind": "level_coverage",
+        "params": {
+          "max_missing_common": 0.25
+        },
+        "citations": [
+          "p4-t0-r1",
+          "p4-x14"
+        ],
+        "rationale": "If more than 25% of common reference levels (>=1%) are missing, mapping step broken.",
+        "source": "llm"
+      },
+      {
+        "id": "education:psi_max:32",
+        "column": "education",
+        "kind": "psi_max",
+        "params": {
+          "max": 0.25
+        },
+        "citations": [
+          "p4-x15"
+        ],
+        "rationale": "PSI above 0.25 indicates large distribution shift.",
+        "source": "llm"
+      },
+      {
+        "id": "education-num:present:33",
+        "column": "education-num",
+        "kind": "present",
+        "params": {
+          "position": 5
+        },
+        "citations": [
+          "p1-t0-r5",
+          "p4-x16"
+        ],
+        "rationale": "Column must exist under exact name at position 5 per schema rule.",
+        "source": "llm"
+      },
+      {
+        "id": "education-num:dtype:34",
+        "column": "education-num",
+        "kind": "dtype",
+        "params": {
+          "dtype": "int",
+          "max_mismatch": 0.01
+        },
+        "citations": [
+          "p1-t0-r5",
+          "p4-x10"
+        ],
+        "rationale": "Numeric column must hold numbers; up to 1% legacy text tolerated.",
+        "source": "llm"
+      },
+      {
+        "id": "education-num:max_null_rate:35",
+        "column": "education-num",
+        "kind": "max_null_rate",
+        "params": {
+          "max": 0.02
+        },
+        "citations": [
+          "p1-t0-r5",
+          "p4-x11"
+        ],
+        "rationale": "Non-nullable column; more than 2% blank indicates feed problem.",
+        "source": "llm"
+      },
+      {
+        "id": "education-num:range:36",
+        "column": "education-num",
+        "kind": "range",
+        "params": {
+          "min": 1.0,
+          "max": null,
+          "max_violation_rate": 0.005
+        },
+        "citations": [
+          "p1-t0-r5",
+          "p4-x12"
+        ],
+        "rationale": "Minimum documented as 1; up to 0.5% outside bounds tolerated.",
+        "source": "llm"
+      },
+      {
+        "id": "education-num:range:37",
+        "column": "education-num",
+        "kind": "range",
+        "params": {
+          "min": null,
+          "max": 16.0,
+          "max_violation_rate": 0.005
+        },
+        "citations": [
+          "p1-t0-r5",
+          "p4-x12"
+        ],
+        "rationale": "Maximum documented as 16; up to 0.5% outside bounds tolerated.",
+        "source": "llm"
+      },
+      {
+        "id": "education-num:median_ratio:38",
+        "column": "education-num",
+        "kind": "median_ratio",
+        "params": {
+          "low": 0.67,
+          "high": 1.5
+        },
+        "citations": [
+          "p2-x5",
+          "p4-x13"
+        ],
+        "rationale": "Median shift beyond 1.5x or below 0.67x suggests unit conversion (though this is a code, not a count).",
+        "source": "llm"
+      },
+      {
+        "id": "education-num:psi_max:39",
+        "column": "education-num",
+        "kind": "psi_max",
+        "params": {
+          "max": 0.25
+        },
+        "citations": [
+          "p4-x15"
+        ],
+        "rationale": "PSI above 0.25 indicates large distribution shift.",
+        "source": "llm"
+      },
+      {
+        "id": "marital-status:present:40",
+        "column": "marital-status",
+        "kind": "present",
+        "params": {
+          "position": 6
+        },
+        "citations": [
+          "p1-t0-r6",
+          "p4-x16"
+        ],
+        "rationale": "Column must exist under exact name at position 6 per schema rule.",
+        "source": "llm"
+      },
+      {
+        "id": "marital-status:dtype:41",
+        "column": "marital-status",
+        "kind": "dtype",
+        "params": {
+          "dtype": "str",
+          "max_mismatch": 0.01
+        },
+        "citations": [
+          "p1-t0-r6",
+          "p4-x10"
+        ],
+        "rationale": "Categorical column must hold strings; up to 1% type mismatches tolerated.",
+        "source": "llm"
+      },
+      {
+        "id": "marital-status:max_null_rate:42",
+        "column": "marital-status",
+        "kind": "max_null_rate",
+        "params": {
+          "max": 0.02
+        },
+        "citations": [
+          "p1-t0-r6",
+          "p4-x11"
+        ],
+        "rationale": "Non-nullable column; more than 2% blank indicates feed problem.",
+        "source": "llm"
+      },
+      {
+        "id": "marital-status:allowed_levels:43",
+        "column": "marital-status",
+        "kind": "allowed_levels",
+        "params": {
+          "levels": [
+            "Married-civ-spouse",
+            "Divorced",
+            "Never-married",
+            "Separated",
+            "Widowed",
+            "Married-spouse-absent",
+            "Married-AF-spouse"
+          ],
+          "max_unknown_rate": 0.01
+        },
+        "citations": [
+          "p4-t0-r2",
+          "p4-x14"
+        ],
+        "rationale": "Categorical column must only use allowed levels; at most 1% outside list.",
+        "source": "llm"
+      },
+      {
+        "id": "marital-status:level_coverage:44",
+        "column": "marital-status",
+        "kind": "level_coverage",
+        "params": {
+          "max_missing_common": 0.25
+        },
+        "citations": [
+          "p4-t0-r2",
+          "p4-x14"
+        ],
+        "rationale": "If more than 25% of common reference levels (>=1%) are missing, mapping step broken.",
+        "source": "llm"
+      },
+      {
+        "id": "marital-status:psi_max:45",
+        "column": "marital-status",
+        "kind": "psi_max",
+        "params": {
+          "max": 0.25
+        },
+        "citations": [
+          "p4-x15"
+        ],
+        "rationale": "PSI above 0.25 indicates large distribution shift.",
+        "source": "llm"
+      },
+      {
+        "id": "occupation:present:46",
+        "column": "occupation",
+        "kind": "present",
+        "params": {
+          "position": 7
+        },
+        "citations": [
+          "p1-t0-r7",
+          "p4-x16"
+        ],
+        "rationale": "Column must exist under exact name at position 7 per schema rule.",
+        "source": "llm"
+      },
+      {
+        "id": "occupation:dtype:47",
+        "column": "occupation",
+        "kind": "dtype",
+        "params": {
+          "dtype": "str",
+          "max_mismatch": 0.01
+        },
+        "citations": [
+          "p1-t0-r7",
+          "p4-x10"
+        ],
+        "rationale": "Categorical column must hold strings; up to 1% type mismatches tolerated.",
+        "source": "llm"
+      },
+      {
+        "id": "occupation:max_null_rate:48",
+        "column": "occupation",
+        "kind": "max_null_rate",
+        "params": {
+          "max": 0.087
+        },
+        "citations": [
+          "p1-t0-r7",
+          "p4-x11"
+        ],
+        "rationale": "Nullable column; null share should stay within 3 percentage points of reference 0.057.",
+        "source": "llm"
+      },
+      {
+        "id": "occupation:allowed_levels:49",
+        "column": "occupation",
+        "kind": "allowed_levels",
+        "params": {
+          "levels": [
+            "Tech-support",
+            "Craft-repair",
+            "Other-service",
+            "Sales",
+            "Exec-managerial",
+            "Prof-specialty",
+            "Handlers-cleaners",
+            "Machine-op-inspct",
+            "Adm-clerical",
+            "Farming-fishing",
+            "Transport-moving",
+            "Priv-house-serv",
+            "Protective-serv",
+            "Armed-Forces"
+          ],
+          "max_unknown_rate": 0.01
+        },
+        "citations": [
+          "p4-t0-r3",
+          "p4-x14"
+        ],
+        "rationale": "Categorical column must only use allowed levels; at most 1% outside list.",
+        "source": "llm"
+      },
+      {
+        "id": "occupation:level_coverage:50",
+        "column": "occupation",
+        "kind": "level_coverage",
+        "params": {
+          "max_missing_common": 0.25
+        },
+        "citations": [
+          "p4-t0-r3",
+          "p4-x14"
+        ],
+        "rationale": "If more than 25% of common reference levels (>=1%) are missing, mapping step broken.",
+        "source": "llm"
+      },
+      {
+        "id": "occupation:psi_max:51",
+        "column": "occupation",
+        "kind": "psi_max",
+        "params": {
+          "max": 0.25
+        },
+        "citations": [
+          "p4-x15"
+        ],
+        "rationale": "PSI above 0.25 indicates large distribution shift.",
+        "source": "llm"
+      },
+      {
+        "id": "relationship:present:0",
+        "column": "relationship",
+        "kind": "present",
+        "params": {
+          "position": 8
+        },
+        "citations": [
+          "p1-t0-r8",
+          "p4-x16"
+        ],
+        "rationale": "Column must exist under exact name at position 8 per schema rule.",
+        "source": "llm"
+      },
+      {
+        "id": "relationship:dtype:1",
+        "column": "relationship",
+        "kind": "dtype",
+        "params": {
+          "dtype": "str",
+          "max_mismatch": 0.01
+        },
+        "citations": [
+          "p1-t0-r8",
+          "p4-x10"
+        ],
+        "rationale": "Numeric columns must hold numbers; for string columns, up to 1% legacy text tolerated.",
+        "source": "llm"
+      },
+      {
+        "id": "relationship:max_null_rate:2",
+        "column": "relationship",
+        "kind": "max_null_rate",
+        "params": {
+          "max": 0.02
+        },
+        "citations": [
+          "p1-t0-r8",
+          "p4-x11"
+        ],
+        "rationale": "Non-nullable column; more than 2% blank indicates feed problem.",
+        "source": "llm"
+      },
+      {
+        "id": "relationship:allowed_levels:3",
+        "column": "relationship",
+        "kind": "allowed_levels",
+        "params": {
+          "levels": [
+            "Wife",
+            "Own-child",
+            "Husband",
+            "Not-in-family",
+            "Other-relative",
+            "Unmarried"
+          ],
+          "max_unknown_rate": 0.01
+        },
+        "citations": [
+          "p4-t0-r4",
+          "p4-x14"
+        ],
+        "rationale": "Categorical column must only use allowed levels; at most 1% outside list.",
+        "source": "llm"
+      },
+      {
+        "id": "relationship:level_coverage:4",
+        "column": "relationship",
+        "kind": "level_coverage",
+        "params": {
+          "max_missing_common": 0.25
+        },
+        "citations": [
+          "p4-t0-r4",
+          "p4-x14"
+        ],
+        "rationale": "If more than 25% of common reference levels (>=1%) are missing, mapping step broken.",
+        "source": "llm"
+      },
+      {
+        "id": "relationship:psi_max:5",
+        "column": "relationship",
+        "kind": "psi_max",
+        "params": {
+          "max": 0.25
+        },
+        "citations": [
+          "p4-x15"
+        ],
+        "rationale": "Population stability index above 0.25 indicates large distribution shift.",
+        "source": "llm"
+      },
+      {
+        "id": "race:present:6",
+        "column": "race",
+        "kind": "present",
+        "params": {
+          "position": 9
+        },
+        "citations": [
+          "p1-t0-r9",
+          "p4-x16"
+        ],
+        "rationale": "Column must exist under exact name at position 9 per schema rule.",
+        "source": "llm"
+      },
+      {
+        "id": "race:dtype:7",
+        "column": "race",
+        "kind": "dtype",
+        "params": {
+          "dtype": "str",
+          "max_mismatch": 0.01
+        },
+        "citations": [
+          "p1-t0-r9",
+          "p4-x10"
+        ],
+        "rationale": "String column; up to 1% legacy text tolerated.",
+        "source": "llm"
+      },
+      {
+        "id": "race:max_null_rate:8",
+        "column": "race",
+        "kind": "max_null_rate",
+        "params": {
+          "max": 0.02
+        },
+        "citations": [
+          "p1-t0-r9",
+          "p4-x11"
+        ],
+        "rationale": "Non-nullable column; more than 2% blank indicates feed problem.",
+        "source": "llm"
+      },
+      {
+        "id": "race:allowed_levels:9",
+        "column": "race",
+        "kind": "allowed_levels",
+        "params": {
+          "levels": [
+            "White",
+            "Asian-Pac-Islander",
+            "Amer-Indian-Eskimo",
+            "Other",
+            "Black"
+          ],
+          "max_unknown_rate": 0.01
+        },
+        "citations": [
+          "p4-t0-r5",
+          "p4-x14"
+        ],
+        "rationale": "Categorical column must only use allowed levels; at most 1% outside list.",
+        "source": "llm"
+      },
+      {
+        "id": "race:level_coverage:10",
+        "column": "race",
+        "kind": "level_coverage",
+        "params": {
+          "max_missing_common": 0.25
+        },
+        "citations": [
+          "p4-t0-r5",
+          "p4-x14"
+        ],
+        "rationale": "If more than 25% of common reference levels (>=1%) are missing, mapping step broken.",
+        "source": "llm"
+      },
+      {
+        "id": "race:psi_max:11",
+        "column": "race",
+        "kind": "psi_max",
+        "params": {
+          "max": 0.25
+        },
+        "citations": [
+          "p4-x15"
+        ],
+        "rationale": "Population stability index above 0.25 indicates large distribution shift.",
+        "source": "llm"
+      },
+      {
+        "id": "sex:present:12",
+        "column": "sex",
+        "kind": "present",
+        "params": {
+          "position": 10
+        },
+        "citations": [
+          "p1-t0-r10",
+          "p4-x16"
+        ],
+        "rationale": "Column must exist under exact name at position 10 per schema rule.",
+        "source": "llm"
+      },
+      {
+        "id": "sex:dtype:13",
+        "column": "sex",
+        "kind": "dtype",
+        "params": {
+          "dtype": "str",
+          "max_mismatch": 0.01
+        },
+        "citations": [
+          "p1-t0-r10",
+          "p4-x10"
+        ],
+        "rationale": "String column; up to 1% legacy text tolerated.",
+        "source": "llm"
+      },
+      {
+        "id": "sex:max_null_rate:14",
+        "column": "sex",
+        "kind": "max_null_rate",
+        "params": {
+          "max": 0.02
+        },
+        "citations": [
+          "p1-t0-r10",
+          "p4-x11"
+        ],
+        "rationale": "Non-nullable column; more than 2% blank indicates feed problem.",
+        "source": "llm"
+      },
+      {
+        "id": "sex:allowed_levels:15",
+        "column": "sex",
+        "kind": "allowed_levels",
+        "params": {
+          "levels": [
+            "Female",
+            "Male"
+          ],
+          "max_unknown_rate": 0.01
+        },
+        "citations": [
+          "p4-t0-r6",
+          "p4-x14"
+        ],
+        "rationale": "Categorical column must only use allowed levels; at most 1% outside list.",
+        "source": "llm"
+      },
+      {
+        "id": "sex:level_coverage:16",
+        "column": "sex",
+        "kind": "level_coverage",
+        "params": {
+          "max_missing_common": 0.25
+        },
+        "citations": [
+          "p4-t0-r6",
+          "p4-x14"
+        ],
+        "rationale": "If more than 25% of common reference levels (>=1%) are missing, mapping step broken.",
+        "source": "llm"
+      },
+      {
+        "id": "sex:psi_max:17",
+        "column": "sex",
+        "kind": "psi_max",
+        "params": {
+          "max": 0.25
+        },
+        "citations": [
+          "p4-x15"
+        ],
+        "rationale": "Population stability index above 0.25 indicates large distribution shift.",
+        "source": "llm"
+      },
+      {
+        "id": "capital-gain:present:18",
+        "column": "capital-gain",
+        "kind": "present",
+        "params": {
+          "position": 11
+        },
+        "citations": [
+          "p1-t0-r11",
+          "p4-x16"
+        ],
+        "rationale": "Column must exist under exact name at position 11 per schema rule.",
+        "source": "llm"
+      },
+      {
+        "id": "capital-gain:dtype:19",
+        "column": "capital-gain",
+        "kind": "dtype",
+        "params": {
+          "dtype": "int",
+          "max_mismatch": 0.01
+        },
+        "citations": [
+          "p1-t0-r11",
+          "p4-x10"
+        ],
+        "rationale": "Numeric column must hold numbers; up to 1% legacy text tolerated.",
+        "source": "llm"
+      },
+      {
+        "id": "capital-gain:max_null_rate:20",
+        "column": "capital-gain",
+        "kind": "max_null_rate",
+        "params": {
+          "max": 0.02
+        },
+        "citations": [
+          "p1-t0-r11",
+          "p4-x11"
+        ],
+        "rationale": "Non-nullable column; more than 2% blank indicates feed problem.",
+        "source": "llm"
+      },
+      {
+        "id": "capital-gain:range:21",
+        "column": "capital-gain",
+        "kind": "range",
+        "params": {
+          "min": 0.0,
+          "max": null,
+          "max_violation_rate": 0.005
+        },
+        "citations": [
+          "p1-t0-r11",
+          "p4-x12"
+        ],
+        "rationale": "Values must stay within documented min 0 and max 99999; up to 0.5% outside bounds tolerated.",
+        "source": "llm"
+      },
+      {
+        "id": "capital-gain:median_ratio:22",
+        "column": "capital-gain",
+        "kind": "median_ratio",
+        "params": {
+          "low": 0.67,
+          "high": 1.5
+        },
+        "citations": [
+          "p1-t0-r11",
+          "p3-x1",
+          "p4-x13"
+        ],
+        "rationale": "Median must not move more than half again (1.5x) or fall by a third (0.67x) vs reference median 0; unit conversion check.",
+        "source": "llm"
+      },
+      {
+        "id": "capital-gain:psi_max:23",
+        "column": "capital-gain",
+        "kind": "psi_max",
+        "params": {
+          "max": 0.25
+        },
+        "citations": [
+          "p4-x15"
+        ],
+        "rationale": "Population stability index above 0.25 indicates large distribution shift.",
+        "source": "llm"
+      },
+      {
+        "id": "capital-loss:present:24",
+        "column": "capital-loss",
+        "kind": "present",
+        "params": {
+          "position": 12
+        },
+        "citations": [
+          "p1-t0-r12",
+          "p4-x16"
+        ],
+        "rationale": "Column must exist under exact name at position 12 per schema rule.",
+        "source": "llm"
+      },
+      {
+        "id": "capital-loss:dtype:25",
+        "column": "capital-loss",
+        "kind": "dtype",
+        "params": {
+          "dtype": "int",
+          "max_mismatch": 0.01
+        },
+        "citations": [
+          "p1-t0-r12",
+          "p4-x10"
+        ],
+        "rationale": "Numeric column must hold numbers; up to 1% legacy text tolerated.",
+        "source": "llm"
+      },
+      {
+        "id": "capital-loss:max_null_rate:26",
+        "column": "capital-loss",
+        "kind": "max_null_rate",
+        "params": {
+          "max": 0.02
+        },
+        "citations": [
+          "p1-t0-r12",
+          "p4-x11"
+        ],
+        "rationale": "Non-nullable column; more than 2% blank indicates feed problem.",
+        "source": "llm"
+      },
+      {
+        "id": "capital-loss:range:27",
+        "column": "capital-loss",
+        "kind": "range",
+        "params": {
+          "min": 0.0,
+          "max": null,
+          "max_violation_rate": 0.005
+        },
+        "citations": [
+          "p1-t0-r12",
+          "p4-x12"
+        ],
+        "rationale": "Values must stay within documented min 0 and max 4356; up to 0.5% outside bounds tolerated.",
+        "source": "llm"
+      },
+      {
+        "id": "capital-loss:median_ratio:28",
+        "column": "capital-loss",
+        "kind": "median_ratio",
+        "params": {
+          "low": 0.67,
+          "high": 1.5
+        },
+        "citations": [
+          "p1-t0-r12",
+          "p3-x1",
+          "p4-x13"
+        ],
+        "rationale": "Median must not move more than half again (1.5x) or fall by a third (0.67x) vs reference median 0; unit conversion check.",
+        "source": "llm"
+      },
+      {
+        "id": "capital-loss:psi_max:29",
+        "column": "capital-loss",
+        "kind": "psi_max",
+        "params": {
+          "max": 0.25
+        },
+        "citations": [
+          "p4-x15"
+        ],
+        "rationale": "Population stability index above 0.25 indicates large distribution shift.",
+        "source": "llm"
+      },
+      {
+        "id": "hours-per-week:present:30",
+        "column": "hours-per-week",
+        "kind": "present",
+        "params": {
+          "position": 13
+        },
+        "citations": [
+          "p1-t0-r13",
+          "p4-x16"
+        ],
+        "rationale": "Column must exist under exact name at position 13 per schema rule.",
+        "source": "llm"
+      },
+      {
+        "id": "hours-per-week:dtype:31",
+        "column": "hours-per-week",
+        "kind": "dtype",
+        "params": {
+          "dtype": "int",
+          "max_mismatch": 0.01
+        },
+        "citations": [
+          "p1-t0-r13",
+          "p4-x10"
+        ],
+        "rationale": "Numeric column must hold numbers; up to 1% legacy text tolerated.",
+        "source": "llm"
+      },
+      {
+        "id": "hours-per-week:max_null_rate:32",
+        "column": "hours-per-week",
+        "kind": "max_null_rate",
+        "params": {
+          "max": 0.02
+        },
+        "citations": [
+          "p1-t0-r13",
+          "p4-x11"
+        ],
+        "rationale": "Non-nullable column; more than 2% blank indicates feed problem.",
+        "source": "llm"
+      },
+      {
+        "id": "hours-per-week:range:33",
+        "column": "hours-per-week",
+        "kind": "range",
+        "params": {
+          "min": 1.0,
+          "max": null,
+          "max_violation_rate": 0.005
+        },
+        "citations": [
+          "p1-t0-r13",
+          "p4-x12"
+        ],
+        "rationale": "Values must stay within documented min 1 and max 99; up to 0.5% outside bounds tolerated.",
+        "source": "llm"
+      },
+      {
+        "id": "hours-per-week:median_ratio:34",
+        "column": "hours-per-week",
+        "kind": "median_ratio",
+        "params": {
+          "low": 0.67,
+          "high": 1.5
+        },
+        "citations": [
+          "p1-t0-r13",
+          "p3-x2",
+          "p4-x13"
+        ],
+        "rationale": "Median must not move more than half again (1.5x) or fall by a third (0.67x) vs reference median 40; unit conversion check (e.g., hours to minutes).",
+        "source": "llm"
+      },
+      {
+        "id": "hours-per-week:psi_max:35",
+        "column": "hours-per-week",
+        "kind": "psi_max",
+        "params": {
+          "max": 0.25
+        },
+        "citations": [
+          "p4-x15"
+        ],
+        "rationale": "Population stability index above 0.25 indicates large distribution shift.",
+        "source": "llm"
+      },
+      {
+        "id": "native-country:present:36",
+        "column": "native-country",
+        "kind": "present",
+        "params": {
+          "position": 14
+        },
+        "citations": [
+          "p1-t0-r14",
+          "p4-x16"
+        ],
+        "rationale": "Column must exist under exact name at position 14 per schema rule.",
+        "source": "llm"
+      },
+      {
+        "id": "native-country:dtype:37",
+        "column": "native-country",
+        "kind": "dtype",
+        "params": {
+          "dtype": "str",
+          "max_mismatch": 0.01
+        },
+        "citations": [
+          "p1-t0-r14",
+          "p4-x10"
+        ],
+        "rationale": "String column; up to 1% legacy text tolerated.",
+        "source": "llm"
+      },
+      {
+        "id": "native-country:max_null_rate:38",
+        "column": "native-country",
+        "kind": "max_null_rate",
+        "params": {
+          "max": 0.046
+        },
+        "citations": [
+          "p1-t0-r14",
+          "p4-x11"
+        ],
+        "rationale": "Nullable column; null share should stay within 3 percentage points of reference share 0.016, so max 0.046.",
+        "source": "llm"
+      },
+      {
+        "id": "native-country:allowed_levels:39",
+        "column": "native-country",
+        "kind": "allowed_levels",
+        "params": {
+          "levels": [
+            "United-States",
+            "Cambodia",
+            "England",
+            "Puerto-Rico",
+            "Canada",
+            "Germany",
+            "Outlying-US(Guam-USVI-etc)",
+            "India",
+            "Japan",
+            "Greece",
+            "South",
+            "China",
+            "Cuba",
+            "Iran",
+            "Honduras",
+            "Philippines",
+            "Italy",
+            "Poland",
+            "Jamaica",
+            "Vietnam",
+            "Mexico",
+            "Portugal",
+            "Ireland",
+            "France",
+            "Dominican-Republic",
+            "Laos",
+            "Ecuador",
+            "Taiwan",
+            "Haiti",
+            "Columbia",
+            "Hungary",
+            "Guatemala",
+            "Nicaragua",
+            "Scotland",
+            "Thailand",
+            "Yugoslavia",
+            "El-Salvador",
+            "Trinadad&Tobago",
+            "Peru",
+            "Hong",
+            "Holand-Netherlands"
+          ],
+          "max_unknown_rate": 0.01
+        },
+        "citations": [
+          "p4-t0-r7",
+          "p4-x14"
+        ],
+        "rationale": "Categorical column must only use allowed levels; at most 1% outside list.",
+        "source": "llm"
+      },
+      {
+        "id": "native-country:level_coverage:40",
+        "column": "native-country",
+        "kind": "level_coverage",
+        "params": {
+          "max_missing_common": 0.25
+        },
+        "citations": [
+          "p4-t0-r7",
+          "p4-x14"
+        ],
+        "rationale": "If more than 25% of common reference levels (>=1%) are missing, mapping step broken.",
+        "source": "llm"
+      },
+      {
+        "id": "native-country:psi_max:41",
+        "column": "native-country",
+        "kind": "psi_max",
+        "params": {
+          "max": 0.25
+        },
+        "citations": [
+          "p4-x15"
+        ],
+        "rationale": "Population stability index above 0.25 indicates large distribution shift.",
+        "source": "llm"
+      },
+      {
+        "id": "income:present:42",
+        "column": "income",
+        "kind": "present",
+        "params": {
+          "position": 15
+        },
+        "citations": [
+          "p1-t0-r15",
+          "p4-x16"
+        ],
+        "rationale": "Column must exist under exact name at position 15 per schema rule.",
+        "source": "llm"
+      },
+      {
+        "id": "income:dtype:43",
+        "column": "income",
+        "kind": "dtype",
+        "params": {
+          "dtype": "str",
+          "max_mismatch": 0.01
+        },
+        "citations": [
+          "p1-t0-r15",
+          "p4-x10"
+        ],
+        "rationale": "String column; up to 1% legacy text tolerated.",
+        "source": "llm"
+      },
+      {
+        "id": "income:max_null_rate:44",
+        "column": "income",
+        "kind": "max_null_rate",
+        "params": {
+          "max": 0.02
+        },
+        "citations": [
+          "p1-t0-r15",
+          "p4-x11"
+        ],
+        "rationale": "Non-nullable column; more than 2% blank indicates feed problem.",
+        "source": "llm"
+      },
+      {
+        "id": "income:allowed_levels:45",
+        "column": "income",
+        "kind": "allowed_levels",
+        "params": {
+          "levels": [
+            "<=50K",
+            ">50K"
+          ],
+          "max_unknown_rate": 0.01
+        },
+        "citations": [
+          "p4-t0-r8",
+          "p4-x14"
+        ],
+        "rationale": "Categorical column must only use allowed levels; at most 1% outside list.",
+        "source": "llm"
+      },
+      {
+        "id": "income:level_coverage:46",
+        "column": "income",
+        "kind": "level_coverage",
+        "params": {
+          "max_missing_common": 0.25
+        },
+        "citations": [
+          "p4-t0-r8",
+          "p4-x14"
+        ],
+        "rationale": "If more than 25% of common reference levels (>=1%) are missing, mapping step broken.",
+        "source": "llm"
+      },
+      {
+        "id": "income:psi_max:47",
+        "column": "income",
+        "kind": "psi_max",
+        "params": {
+          "max": 0.25
+        },
+        "citations": [
+          "p4-x15"
+        ],
+        "rationale": "Population stability index above 0.25 indicates large distribution shift.",
+        "source": "llm"
+      }
+    ]
+  },
+  "tests": {
+    "agent": "tester",
+    "results": [
+      {
+        "rule_id": "row_id:present:0",
+        "column": "row_id",
+        "attributed_to": "row_id",
+        "kind": "present",
+        "passed": true,
+        "observed": "position 0",
+        "expected": "'row_id' is present at position 0",
+        "citations": [
+          "p1-t0-r0",
+          "p4-x16"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "row_id:dtype:1",
+        "column": "row_id",
+        "attributed_to": "row_id",
+        "kind": "dtype",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'row_id' holds int values (at most 1.0% of another type)",
+        "citations": [
+          "p1-t0-r0",
+          "p4-x10"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "row_id:max_null_rate:2",
+        "column": "row_id",
+        "attributed_to": "row_id",
+        "kind": "max_null_rate",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'row_id' is at most 2.0% null",
+        "citations": [
+          "p1-t0-r0",
+          "p4-x11"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "row_id:range:3",
+        "column": "row_id",
+        "attributed_to": "row_id",
+        "kind": "range",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'row_id' stays within [0.0, None] (at most 0.5% outside)",
+        "citations": [
+          "p1-t0-r0",
+          "p4-x12"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "row_id:unique:4",
+        "column": "row_id",
+        "attributed_to": "row_id",
+        "kind": "unique",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'row_id' repeats at most 0.5% of rows",
+        "citations": [
+          "p2-x0",
+          "p4-x17"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "row_id:median_ratio:5",
+        "column": "row_id",
+        "attributed_to": "row_id",
+        "kind": "median_ratio",
+        "passed": true,
+        "observed": 0.9882,
+        "expected": "'row_id' median stays within 0.67x-1.50x of the reference",
+        "citations": [
+          "p2-x0",
+          "p4-x13"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "row_id:psi_max:6",
+        "column": "row_id",
+        "attributed_to": "row_id",
+        "kind": "psi_max",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'row_id' has PSI at most 0.25 against the reference",
+        "citations": [
+          "p4-x15"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "age:present:7",
+        "column": "age",
+        "attributed_to": "age",
+        "kind": "present",
+        "passed": true,
+        "observed": "position 1",
+        "expected": "'age' is present at position 1",
+        "citations": [
+          "p1-t0-r1",
+          "p4-x16"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "age:dtype:8",
+        "column": "age",
+        "attributed_to": "age",
+        "kind": "dtype",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'age' holds int values (at most 1.0% of another type)",
+        "citations": [
+          "p1-t0-r1",
+          "p4-x10"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "age:max_null_rate:9",
+        "column": "age",
+        "attributed_to": "age",
+        "kind": "max_null_rate",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'age' is at most 2.0% null",
+        "citations": [
+          "p1-t0-r1",
+          "p4-x11"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "age:range:10",
+        "column": "age",
+        "attributed_to": "age",
+        "kind": "range",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'age' stays within [17.0, None] (at most 0.5% outside)",
+        "citations": [
+          "p1-t0-r1",
+          "p4-x12"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "age:range:11",
+        "column": "age",
+        "attributed_to": "age",
+        "kind": "range",
+        "passed": false,
+        "observed": 1.0,
+        "expected": "'age' stays within [None, 90.0] (at most 0.5% outside)",
+        "citations": [
+          "p1-t0-r1",
+          "p4-x12"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "age:median_ratio:12",
+        "column": "age",
+        "attributed_to": "age",
+        "kind": "median_ratio",
+        "passed": false,
+        "observed": 1027.02703,
+        "expected": "'age' median stays within 0.67x-1.50x of the reference",
+        "citations": [
+          "p2-x1",
+          "p4-x13"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "age:psi_max:13",
+        "column": "age",
+        "attributed_to": "age",
+        "kind": "psi_max",
+        "passed": false,
+        "observed": 11.62936,
+        "expected": "'age' has PSI at most 0.25 against the reference",
+        "citations": [
+          "p4-x15"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "workclass:present:14",
+        "column": "workclass",
+        "attributed_to": "workclass",
+        "kind": "present",
+        "passed": true,
+        "observed": "position 2",
+        "expected": "'workclass' is present at position 2",
+        "citations": [
+          "p1-t0-r2",
+          "p4-x16"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "workclass:dtype:15",
+        "column": "workclass",
+        "attributed_to": "workclass",
+        "kind": "dtype",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'workclass' holds str values (at most 1.0% of another type)",
+        "citations": [
+          "p1-t0-r2",
+          "p4-x10"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "workclass:max_null_rate:16",
+        "column": "workclass",
+        "attributed_to": "workclass",
+        "kind": "max_null_rate",
+        "passed": true,
+        "observed": 0.05299,
+        "expected": "'workclass' is at most 8.6% null",
+        "citations": [
+          "p1-t0-r2",
+          "p4-x11"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "workclass:allowed_levels:17",
+        "column": "workclass",
+        "attributed_to": "workclass",
+        "kind": "allowed_levels",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'workclass' uses only its 8 allowed levels (at most 1.0% other)",
+        "citations": [
+          "p4-t0-r0",
+          "p4-x14"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "workclass:level_coverage:18",
+        "column": "workclass",
+        "attributed_to": "workclass",
+        "kind": "level_coverage",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'workclass' keeps its common levels (at most 25% missing)",
+        "citations": [
+          "p4-t0-r0",
+          "p4-x14"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "workclass:psi_max:19",
+        "column": "workclass",
+        "attributed_to": "workclass",
+        "kind": "psi_max",
+        "passed": true,
+        "observed": 0.13205,
+        "expected": "'workclass' has PSI at most 0.25 against the reference",
+        "citations": [
+          "p4-x15"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "fnlwgt:present:20",
+        "column": "fnlwgt",
+        "attributed_to": "fnlwgt",
+        "kind": "present",
+        "passed": true,
+        "observed": "position 3",
+        "expected": "'fnlwgt' is present at position 3",
+        "citations": [
+          "p1-t0-r3",
+          "p4-x16"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "fnlwgt:dtype:21",
+        "column": "fnlwgt",
+        "attributed_to": "fnlwgt",
+        "kind": "dtype",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'fnlwgt' holds int values (at most 1.0% of another type)",
+        "citations": [
+          "p1-t0-r3",
+          "p4-x10"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "fnlwgt:max_null_rate:22",
+        "column": "fnlwgt",
+        "attributed_to": "fnlwgt",
+        "kind": "max_null_rate",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'fnlwgt' is at most 2.0% null",
+        "citations": [
+          "p1-t0-r3",
+          "p4-x11"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "fnlwgt:range:23",
+        "column": "fnlwgt",
+        "attributed_to": "fnlwgt",
+        "kind": "range",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'fnlwgt' stays within [10000.0, None] (at most 0.5% outside)",
+        "citations": [
+          "p1-t0-r3",
+          "p4-x12"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "fnlwgt:range:24",
+        "column": "fnlwgt",
+        "attributed_to": "fnlwgt",
+        "kind": "range",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'fnlwgt' stays within [None, 1500000.0] (at most 0.5% outside)",
+        "citations": [
+          "p1-t0-r3",
+          "p4-x12"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "fnlwgt:median_ratio:25",
+        "column": "fnlwgt",
+        "attributed_to": "fnlwgt",
+        "kind": "median_ratio",
+        "passed": true,
+        "observed": 0.9919,
+        "expected": "'fnlwgt' median stays within 0.67x-1.50x of the reference",
+        "citations": [
+          "p2-x3",
+          "p4-x13"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "fnlwgt:psi_max:26",
+        "column": "fnlwgt",
+        "attributed_to": "fnlwgt",
+        "kind": "psi_max",
+        "passed": true,
+        "observed": 0.01068,
+        "expected": "'fnlwgt' has PSI at most 0.25 against the reference",
+        "citations": [
+          "p4-x15"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "education:present:27",
+        "column": "education",
+        "attributed_to": "education",
+        "kind": "present",
+        "passed": true,
+        "observed": "position 4",
+        "expected": "'education' is present at position 4",
+        "citations": [
+          "p1-t0-r4",
+          "p4-x16"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "education:dtype:28",
+        "column": "education",
+        "attributed_to": "education",
+        "kind": "dtype",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'education' holds str values (at most 1.0% of another type)",
+        "citations": [
+          "p1-t0-r4",
+          "p4-x10"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "education:max_null_rate:29",
+        "column": "education",
+        "attributed_to": "education",
+        "kind": "max_null_rate",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'education' is at most 2.0% null",
+        "citations": [
+          "p1-t0-r4",
+          "p4-x11"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "education:allowed_levels:30",
+        "column": "education",
+        "attributed_to": "education",
+        "kind": "allowed_levels",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'education' uses only its 16 allowed levels (at most 1.0% other)",
+        "citations": [
+          "p4-t0-r1",
+          "p4-x14"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "education:level_coverage:31",
+        "column": "education",
+        "attributed_to": "education",
+        "kind": "level_coverage",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'education' keeps its common levels (at most 25% missing)",
+        "citations": [
+          "p4-t0-r1",
+          "p4-x14"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "education:psi_max:32",
+        "column": "education",
+        "attributed_to": "education",
+        "kind": "psi_max",
+        "passed": true,
+        "observed": 0.00525,
+        "expected": "'education' has PSI at most 0.25 against the reference",
+        "citations": [
+          "p4-x15"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "education-num:present:33",
+        "column": "education-num",
+        "attributed_to": "education-num",
+        "kind": "present",
+        "passed": true,
+        "observed": "position 5",
+        "expected": "'education-num' is present at position 5",
+        "citations": [
+          "p1-t0-r5",
+          "p4-x16"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "education-num:dtype:34",
+        "column": "education-num",
+        "attributed_to": "education-num",
+        "kind": "dtype",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'education-num' holds int values (at most 1.0% of another type)",
+        "citations": [
+          "p1-t0-r5",
+          "p4-x10"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "education-num:max_null_rate:35",
+        "column": "education-num",
+        "attributed_to": "education-num",
+        "kind": "max_null_rate",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'education-num' is at most 2.0% null",
+        "citations": [
+          "p1-t0-r5",
+          "p4-x11"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "education-num:range:36",
+        "column": "education-num",
+        "attributed_to": "education-num",
+        "kind": "range",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'education-num' stays within [1.0, None] (at most 0.5% outside)",
+        "citations": [
+          "p1-t0-r5",
+          "p4-x12"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "education-num:range:37",
+        "column": "education-num",
+        "attributed_to": "education-num",
+        "kind": "range",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'education-num' stays within [None, 16.0] (at most 0.5% outside)",
+        "citations": [
+          "p1-t0-r5",
+          "p4-x12"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "education-num:median_ratio:38",
+        "column": "education-num",
+        "attributed_to": "education-num",
+        "kind": "median_ratio",
+        "passed": true,
+        "observed": 1.0,
+        "expected": "'education-num' median stays within 0.67x-1.50x of the reference",
+        "citations": [
+          "p2-x5",
+          "p4-x13"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "education-num:psi_max:39",
+        "column": "education-num",
+        "attributed_to": "education-num",
+        "kind": "psi_max",
+        "passed": true,
+        "observed": 0.00097,
+        "expected": "'education-num' has PSI at most 0.25 against the reference",
+        "citations": [
+          "p4-x15"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "marital-status:present:40",
+        "column": "marital-status",
+        "attributed_to": "marital-status",
+        "kind": "present",
+        "passed": true,
+        "observed": "position 6",
+        "expected": "'marital-status' is present at position 6",
+        "citations": [
+          "p1-t0-r6",
+          "p4-x16"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "marital-status:dtype:41",
+        "column": "marital-status",
+        "attributed_to": "marital-status",
+        "kind": "dtype",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'marital-status' holds str values (at most 1.0% of another type)",
+        "citations": [
+          "p1-t0-r6",
+          "p4-x10"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "marital-status:max_null_rate:42",
+        "column": "marital-status",
+        "attributed_to": "marital-status",
+        "kind": "max_null_rate",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'marital-status' is at most 2.0% null",
+        "citations": [
+          "p1-t0-r6",
+          "p4-x11"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "marital-status:allowed_levels:43",
+        "column": "marital-status",
+        "attributed_to": "marital-status",
+        "kind": "allowed_levels",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'marital-status' uses only its 7 allowed levels (at most 1.0% other)",
+        "citations": [
+          "p4-t0-r2",
+          "p4-x14"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "marital-status:level_coverage:44",
+        "column": "marital-status",
+        "attributed_to": "marital-status",
+        "kind": "level_coverage",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'marital-status' keeps its common levels (at most 25% missing)",
+        "citations": [
+          "p4-t0-r2",
+          "p4-x14"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "marital-status:psi_max:45",
+        "column": "marital-status",
+        "attributed_to": "marital-status",
+        "kind": "psi_max",
+        "passed": true,
+        "observed": 0.00223,
+        "expected": "'marital-status' has PSI at most 0.25 against the reference",
+        "citations": [
+          "p4-x15"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "occupation:present:46",
+        "column": "occupation",
+        "attributed_to": "occupation",
+        "kind": "present",
+        "passed": true,
+        "observed": "position 7",
+        "expected": "'occupation' is present at position 7",
+        "citations": [
+          "p1-t0-r7",
+          "p4-x16"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "occupation:dtype:47",
+        "column": "occupation",
+        "attributed_to": "occupation",
+        "kind": "dtype",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'occupation' holds str values (at most 1.0% of another type)",
+        "citations": [
+          "p1-t0-r7",
+          "p4-x10"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "occupation:max_null_rate:48",
+        "column": "occupation",
+        "attributed_to": "occupation",
+        "kind": "max_null_rate",
+        "passed": false,
+        "observed": 0.1377,
+        "expected": "'occupation' is at most 8.7% null",
+        "citations": [
+          "p1-t0-r7",
+          "p4-x11"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "occupation:allowed_levels:49",
+        "column": "occupation",
+        "attributed_to": "occupation",
+        "kind": "allowed_levels",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'occupation' uses only its 14 allowed levels (at most 1.0% other)",
+        "citations": [
+          "p4-t0-r3",
+          "p4-x14"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "occupation:level_coverage:50",
+        "column": "occupation",
+        "attributed_to": "occupation",
+        "kind": "level_coverage",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'occupation' keeps its common levels (at most 25% missing)",
+        "citations": [
+          "p4-t0-r3",
+          "p4-x14"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "occupation:psi_max:51",
+        "column": "occupation",
+        "attributed_to": "occupation",
+        "kind": "psi_max",
+        "passed": true,
+        "observed": 0.02319,
+        "expected": "'occupation' has PSI at most 0.25 against the reference",
+        "citations": [
+          "p4-x15"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "relationship:present:0",
+        "column": "relationship",
+        "attributed_to": "relationship",
+        "kind": "present",
+        "passed": true,
+        "observed": "position 8",
+        "expected": "'relationship' is present at position 8",
+        "citations": [
+          "p1-t0-r8",
+          "p4-x16"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "relationship:dtype:1",
+        "column": "relationship",
+        "attributed_to": "relationship",
+        "kind": "dtype",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'relationship' holds str values (at most 1.0% of another type)",
+        "citations": [
+          "p1-t0-r8",
+          "p4-x10"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "relationship:max_null_rate:2",
+        "column": "relationship",
+        "attributed_to": "relationship",
+        "kind": "max_null_rate",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'relationship' is at most 2.0% null",
+        "citations": [
+          "p1-t0-r8",
+          "p4-x11"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "relationship:allowed_levels:3",
+        "column": "relationship",
+        "attributed_to": "relationship",
+        "kind": "allowed_levels",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'relationship' uses only its 6 allowed levels (at most 1.0% other)",
+        "citations": [
+          "p4-t0-r4",
+          "p4-x14"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "relationship:level_coverage:4",
+        "column": "relationship",
+        "attributed_to": "relationship",
+        "kind": "level_coverage",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'relationship' keeps its common levels (at most 25% missing)",
+        "citations": [
+          "p4-t0-r4",
+          "p4-x14"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "relationship:psi_max:5",
+        "column": "relationship",
+        "attributed_to": "relationship",
+        "kind": "psi_max",
+        "passed": true,
+        "observed": 0.00253,
+        "expected": "'relationship' has PSI at most 0.25 against the reference",
+        "citations": [
+          "p4-x15"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "race:present:6",
+        "column": "race",
+        "attributed_to": "race",
+        "kind": "present",
+        "passed": true,
+        "observed": "position 9",
+        "expected": "'race' is present at position 9",
+        "citations": [
+          "p1-t0-r9",
+          "p4-x16"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "race:dtype:7",
+        "column": "race",
+        "attributed_to": "race",
+        "kind": "dtype",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'race' holds str values (at most 1.0% of another type)",
+        "citations": [
+          "p1-t0-r9",
+          "p4-x10"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "race:max_null_rate:8",
+        "column": "race",
+        "attributed_to": "race",
+        "kind": "max_null_rate",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'race' is at most 2.0% null",
+        "citations": [
+          "p1-t0-r9",
+          "p4-x11"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "race:allowed_levels:9",
+        "column": "race",
+        "attributed_to": "race",
+        "kind": "allowed_levels",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'race' uses only its 5 allowed levels (at most 1.0% other)",
+        "citations": [
+          "p4-t0-r5",
+          "p4-x14"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "race:level_coverage:10",
+        "column": "race",
+        "attributed_to": "race",
+        "kind": "level_coverage",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'race' keeps its common levels (at most 25% missing)",
+        "citations": [
+          "p4-t0-r5",
+          "p4-x14"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "race:psi_max:11",
+        "column": "race",
+        "attributed_to": "race",
+        "kind": "psi_max",
+        "passed": true,
+        "observed": 0.00614,
+        "expected": "'race' has PSI at most 0.25 against the reference",
+        "citations": [
+          "p4-x15"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "sex:present:12",
+        "column": "sex",
+        "attributed_to": "sex",
+        "kind": "present",
+        "passed": true,
+        "observed": "position 10",
+        "expected": "'sex' is present at position 10",
+        "citations": [
+          "p1-t0-r10",
+          "p4-x16"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "sex:dtype:13",
+        "column": "sex",
+        "attributed_to": "sex",
+        "kind": "dtype",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'sex' holds str values (at most 1.0% of another type)",
+        "citations": [
+          "p1-t0-r10",
+          "p4-x10"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "sex:max_null_rate:14",
+        "column": "sex",
+        "attributed_to": "sex",
+        "kind": "max_null_rate",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'sex' is at most 2.0% null",
+        "citations": [
+          "p1-t0-r10",
+          "p4-x11"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "sex:allowed_levels:15",
+        "column": "sex",
+        "attributed_to": "sex",
+        "kind": "allowed_levels",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'sex' uses only its 2 allowed levels (at most 1.0% other)",
+        "citations": [
+          "p4-t0-r6",
+          "p4-x14"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "sex:level_coverage:16",
+        "column": "sex",
+        "attributed_to": "sex",
+        "kind": "level_coverage",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'sex' keeps its common levels (at most 25% missing)",
+        "citations": [
+          "p4-t0-r6",
+          "p4-x14"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "sex:psi_max:17",
+        "column": "sex",
+        "attributed_to": "sex",
+        "kind": "psi_max",
+        "passed": true,
+        "observed": 0.00204,
+        "expected": "'sex' has PSI at most 0.25 against the reference",
+        "citations": [
+          "p4-x15"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "capital-gain:present:18",
+        "column": "capital-gain",
+        "attributed_to": "capital-gain",
+        "kind": "present",
+        "passed": true,
+        "observed": "position 11",
+        "expected": "'capital-gain' is present at position 11",
+        "citations": [
+          "p1-t0-r11",
+          "p4-x16"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "capital-gain:dtype:19",
+        "column": "capital-gain",
+        "attributed_to": "capital-gain",
+        "kind": "dtype",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'capital-gain' holds int values (at most 1.0% of another type)",
+        "citations": [
+          "p1-t0-r11",
+          "p4-x10"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "capital-gain:max_null_rate:20",
+        "column": "capital-gain",
+        "attributed_to": "capital-gain",
+        "kind": "max_null_rate",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'capital-gain' is at most 2.0% null",
+        "citations": [
+          "p1-t0-r11",
+          "p4-x11"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "capital-gain:range:21",
+        "column": "capital-gain",
+        "attributed_to": "capital-gain",
+        "kind": "range",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'capital-gain' stays within [0.0, None] (at most 0.5% outside)",
+        "citations": [
+          "p1-t0-r11",
+          "p4-x12"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "capital-gain:median_ratio:22",
+        "column": "capital-gain",
+        "attributed_to": "capital-gain",
+        "kind": "median_ratio",
+        "passed": true,
+        "observed": 1.0,
+        "expected": "'capital-gain' median stays within 0.67x-1.50x of the reference",
+        "citations": [
+          "p1-t0-r11",
+          "p3-x1",
+          "p4-x13"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "capital-gain:psi_max:23",
+        "column": "capital-gain",
+        "attributed_to": "capital-gain",
+        "kind": "psi_max",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'capital-gain' has PSI at most 0.25 against the reference",
+        "citations": [
+          "p4-x15"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "capital-loss:present:24",
+        "column": "capital-loss",
+        "attributed_to": "capital-loss",
+        "kind": "present",
+        "passed": true,
+        "observed": "position 12",
+        "expected": "'capital-loss' is present at position 12",
+        "citations": [
+          "p1-t0-r12",
+          "p4-x16"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "capital-loss:dtype:25",
+        "column": "capital-loss",
+        "attributed_to": "capital-loss",
+        "kind": "dtype",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'capital-loss' holds int values (at most 1.0% of another type)",
+        "citations": [
+          "p1-t0-r12",
+          "p4-x10"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "capital-loss:max_null_rate:26",
+        "column": "capital-loss",
+        "attributed_to": "capital-loss",
+        "kind": "max_null_rate",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'capital-loss' is at most 2.0% null",
+        "citations": [
+          "p1-t0-r12",
+          "p4-x11"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "capital-loss:range:27",
+        "column": "capital-loss",
+        "attributed_to": "capital-loss",
+        "kind": "range",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'capital-loss' stays within [0.0, None] (at most 0.5% outside)",
+        "citations": [
+          "p1-t0-r12",
+          "p4-x12"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "capital-loss:median_ratio:28",
+        "column": "capital-loss",
+        "attributed_to": "capital-loss",
+        "kind": "median_ratio",
+        "passed": true,
+        "observed": 1.0,
+        "expected": "'capital-loss' median stays within 0.67x-1.50x of the reference",
+        "citations": [
+          "p1-t0-r12",
+          "p3-x1",
+          "p4-x13"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "capital-loss:psi_max:29",
+        "column": "capital-loss",
+        "attributed_to": "capital-loss",
+        "kind": "psi_max",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'capital-loss' has PSI at most 0.25 against the reference",
+        "citations": [
+          "p4-x15"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "hours-per-week:present:30",
+        "column": "hours-per-week",
+        "attributed_to": "hours-per-week",
+        "kind": "present",
+        "passed": true,
+        "observed": "position 13",
+        "expected": "'hours-per-week' is present at position 13",
+        "citations": [
+          "p1-t0-r13",
+          "p4-x16"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "hours-per-week:dtype:31",
+        "column": "hours-per-week",
+        "attributed_to": "hours-per-week",
+        "kind": "dtype",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'hours-per-week' holds int values (at most 1.0% of another type)",
+        "citations": [
+          "p1-t0-r13",
+          "p4-x10"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "hours-per-week:max_null_rate:32",
+        "column": "hours-per-week",
+        "attributed_to": "hours-per-week",
+        "kind": "max_null_rate",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'hours-per-week' is at most 2.0% null",
+        "citations": [
+          "p1-t0-r13",
+          "p4-x11"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "hours-per-week:range:33",
+        "column": "hours-per-week",
+        "attributed_to": "hours-per-week",
+        "kind": "range",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'hours-per-week' stays within [1.0, None] (at most 0.5% outside)",
+        "citations": [
+          "p1-t0-r13",
+          "p4-x12"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "hours-per-week:median_ratio:34",
+        "column": "hours-per-week",
+        "attributed_to": "hours-per-week",
+        "kind": "median_ratio",
+        "passed": true,
+        "observed": 1.0,
+        "expected": "'hours-per-week' median stays within 0.67x-1.50x of the reference",
+        "citations": [
+          "p1-t0-r13",
+          "p3-x2",
+          "p4-x13"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "hours-per-week:psi_max:35",
+        "column": "hours-per-week",
+        "attributed_to": "hours-per-week",
+        "kind": "psi_max",
+        "passed": true,
+        "observed": 0.02096,
+        "expected": "'hours-per-week' has PSI at most 0.25 against the reference",
+        "citations": [
+          "p4-x15"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "native-country:present:36",
+        "column": "native-country",
+        "attributed_to": "native-country",
+        "kind": "present",
+        "passed": true,
+        "observed": "position 14",
+        "expected": "'native-country' is present at position 14",
+        "citations": [
+          "p1-t0-r14",
+          "p4-x16"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "native-country:dtype:37",
+        "column": "native-country",
+        "attributed_to": "native-country",
+        "kind": "dtype",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'native-country' holds str values (at most 1.0% of another type)",
+        "citations": [
+          "p1-t0-r14",
+          "p4-x10"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "native-country:max_null_rate:38",
+        "column": "native-country",
+        "attributed_to": "native-country",
+        "kind": "max_null_rate",
+        "passed": true,
+        "observed": 0.01726,
+        "expected": "'native-country' is at most 4.6% null",
+        "citations": [
+          "p1-t0-r14",
+          "p4-x11"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "native-country:allowed_levels:39",
+        "column": "native-country",
+        "attributed_to": "native-country",
+        "kind": "allowed_levels",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'native-country' uses only its 41 allowed levels (at most 1.0% other)",
+        "citations": [
+          "p4-t0-r7",
+          "p4-x14"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "native-country:level_coverage:40",
+        "column": "native-country",
+        "attributed_to": "native-country",
+        "kind": "level_coverage",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'native-country' keeps its common levels (at most 25% missing)",
+        "citations": [
+          "p4-t0-r7",
+          "p4-x14"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "native-country:psi_max:41",
+        "column": "native-country",
+        "attributed_to": "native-country",
+        "kind": "psi_max",
+        "passed": true,
+        "observed": 0.03169,
+        "expected": "'native-country' has PSI at most 0.25 against the reference",
+        "citations": [
+          "p4-x15"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "income:present:42",
+        "column": "income",
+        "attributed_to": "income",
+        "kind": "present",
+        "passed": true,
+        "observed": "position 15",
+        "expected": "'income' is present at position 15",
+        "citations": [
+          "p1-t0-r15",
+          "p4-x16"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "income:dtype:43",
+        "column": "income",
+        "attributed_to": "income",
+        "kind": "dtype",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'income' holds str values (at most 1.0% of another type)",
+        "citations": [
+          "p1-t0-r15",
+          "p4-x10"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "income:max_null_rate:44",
+        "column": "income",
+        "attributed_to": "income",
+        "kind": "max_null_rate",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'income' is at most 2.0% null",
+        "citations": [
+          "p1-t0-r15",
+          "p4-x11"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "income:allowed_levels:45",
+        "column": "income",
+        "attributed_to": "income",
+        "kind": "allowed_levels",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'income' uses only its 2 allowed levels (at most 1.0% other)",
+        "citations": [
+          "p4-t0-r8",
+          "p4-x14"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "income:level_coverage:46",
+        "column": "income",
+        "attributed_to": "income",
+        "kind": "level_coverage",
+        "passed": true,
+        "observed": 0.0,
+        "expected": "'income' keeps its common levels (at most 25% missing)",
+        "citations": [
+          "p4-t0-r8",
+          "p4-x14"
+        ],
+        "source": "llm"
+      },
+      {
+        "rule_id": "income:psi_max:47",
+        "column": "income",
+        "attributed_to": "income",
+        "kind": "psi_max",
+        "passed": true,
+        "observed": 0.00082,
+        "expected": "'income' has PSI at most 0.25 against the reference",
+        "citations": [
+          "p4-x15"
+        ],
+        "source": "llm"
+      }
+    ],
+    "n_rules": 100,
+    "n_failed": 4,
+    "failed_columns": [
+      "age",
+      "occupation"
+    ],
+    "unexpected_columns": [],
+    "seconds": 0.37
+  },
+  "explanations": {
+    "agent": "explainer",
+    "llm": {
+      "provider": "openrouter",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "served_models": [
+        "nvidia/nemotron-3-ultra-550b-a55b:free"
+      ]
+    },
+    "llm_call": {
+      "served_model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "seconds": 32.2,
+      "error": ""
+    },
+    "explanations": [
+      {
+        "finding": "rule_failure",
+        "rule_id": "age:range:11",
+        "column": "age",
+        "kind": "range",
+        "explanation": "The age column has values exceeding the documented maximum of 90 years. The observed 1.0% of records fall outside the allowed range, which is double the 0.5% tolerance threshold. This suggests some records contain ages above 90, likely due to data entry errors or a stale reference dictionary.",
+        "citations": [
+          {
+            "chunk_id": "p1-t0-r1",
+            "page": 1,
+            "quote": "age | numeric | int | years | 17 | 90 | no  (Column = age; Kind = numeric; Type = int; Unit = years; Minimum = 17; Maximum = 90; Nullable = no)"
+          },
+          {
+            "chunk_id": "p4-x12",
+            "page": 4,
+            "quote": "Range rule. Values must stay within the documented minimum and maximum in the column table. One or two values just outside a bound can come from a stale dictionary, so up to half a percent of a batch is tolerated. A larger share outside the bounds is a defect."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "finding": "rule_failure",
+        "rule_id": "age:median_ratio:12",
+        "column": "age",
+        "kind": "median_ratio",
+        "explanation": "The median age in this batch is 1,027 times the reference median, far outside the allowed 0.67x\u20131.50x range. The survey expects ages in whole years (17\u201390), but this magnitude of shift indicates a silent unit conversion \u2014 the data appears to be in days or another fine-grained unit instead of years.",
+        "citations": [
+          {
+            "chunk_id": "p2-x1",
+            "page": 2,
+            "quote": "Age of the person in whole years at the time of the survey. The survey only covers adults, so values below 17 are not expected, and the source caps the top at 90. A batch where ages suddenly look like months or days has been converted somewhere upstream."
+          },
+          {
+            "chunk_id": "p4-x13",
+            "page": 4,
+            "quote": "Unit rule. A numeric column must keep its unit. If the median of a batch moves by more than half again, or falls by a third, compared with the reference, the most likely cause is a silent unit conversion such as dollars to cents or hours to minutes."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "finding": "rule_failure",
+        "rule_id": "age:psi_max:13",
+        "column": "age",
+        "kind": "psi_max",
+        "explanation": "The Population Stability Index (PSI) for age is 11.63, vastly exceeding the 0.25 threshold. This confirms a massive distribution shift in the age column compared to the reference sample, consistent with the unit conversion identified in the median ratio failure.",
+        "citations": [
+          {
+            "chunk_id": "p4-x15",
+            "page": 4,
+            "quote": "Distribution rule. Each column's distribution is compared with the reference sample using the population stability index. A value above 0.25 is a large shift and should be explained even when every value is legal."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "finding": "rule_failure",
+        "rule_id": "occupation:max_null_rate:48",
+        "column": "occupation",
+        "kind": "max_null_rate",
+        "explanation": "The occupation column has a 13.77% null rate, exceeding the 8.7% maximum allowed. Since occupation is a nullable column, its null share should stay within three percentage points of the reference rate. The 5+ point increase indicates a feed problem or data pipeline issue causing excess missing values.",
+        "citations": [
+          {
+            "chunk_id": "p1-t0-r7",
+            "page": 1,
+            "quote": "occupation | categorical | str | - | - | - | yes  (Column = occupation; Kind = categorical; Type = str; Unit = -; Minimum = -; Maximum = -; Nullable = yes)"
+          },
+          {
+            "chunk_id": "p4-x11",
+            "page": 4,
+            "quote": "Null rule. Non-nullable columns should be complete. An isolated blank happens when one record is damaged in transit, but more than two percent blank in a batch is a feed problem. For the three nullable columns, the null share in a batch should stay within three percentage points of the reference share."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      }
+    ],
+    "seconds": 32.24
+  },
+  "trace": [
+    {
+      "step": "profiler",
+      "seconds": 1.06,
+      "llm": "none"
+    },
+    {
+      "step": "rule_drafter",
+      "seconds": 0.02,
+      "llm": "nvidia/nemotron-3-ultra-550b-a55b:free"
+    },
+    {
+      "step": "tester",
+      "seconds": 0.37,
+      "llm": "none"
+    },
+    {
+      "step": "explainer",
+      "seconds": 32.24,
+      "llm": "nvidia/nemotron-3-ultra-550b-a55b:free"
+    }
+  ],
+  "seconds": 34.62,
+  "summary": {
+    "model_flagged": [
+      "age",
+      "occupation"
+    ],
+    "rule_failed_columns": [
+      "age",
+      "occupation"
+    ],
+    "both": [
+      "age",
+      "occupation"
+    ],
+    "n_explanations": 4
+  }
+}

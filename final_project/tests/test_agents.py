@@ -115,6 +115,14 @@ def test_grounding_accepts_formatting_variants_but_not_altered_words(d):
     assert not d.grounded("Private and private are the same values.", 4)
 
 
+def test_dtype_cause_follows_the_expected_type():
+    from datapact.agents.explainer import _cause
+    text_col = {"kind": "dtype", "expected": "'native-country' holds str values (at most 1.0% of another type)"}
+    num_col = {"kind": "dtype", "expected": "'age' holds int values (at most 1.0% of another type)"}
+    assert "numbers saved as text" not in _cause(text_col) and "arriving as numbers" in _cause(text_col)
+    assert "numbers saved as text" in _cause(num_col)
+
+
 def test_judge_sets_are_disjoint_and_labelled():
     import json
     from pathlib import Path

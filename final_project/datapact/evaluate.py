@@ -221,8 +221,9 @@ def validate_judge(llm, d, path: Path = JUDGE_HOLDOUT) -> dict:
     disagreements = [{"id": it["id"], "human": h, "judge": j, "criteria": verdicts[it["id"]]["criteria"],
                       "why_human": it["reason"]} for it, h, j in zip(items, human, judge) if h != j]
     role = "held-out" if path == JUDGE_HOLDOUT else "development"
+    fallback = sum("missing" in str(verdicts[it["id"]].get("judge", "")) for it in items)
     return {"set": path.name, "role": role, "sha256": __import__("hashlib").sha256(raw).hexdigest(),
-            "judge": name, "n": len(items), "accuracy": float(np.mean(agree)),
+            "judge": name, "n": len(items), "n_heuristic_fallback": fallback, "accuracy": float(np.mean(agree)),
             "cohen_kappa": float(cohen_kappa_score(human, judge)),
             "confusion": {"human_pass_judge_pass": sum(h == j == "pass" for h, j in zip(human, judge)),
                           "human_pass_judge_fail": sum(h == "pass" and j == "fail" for h, j in zip(human, judge)),

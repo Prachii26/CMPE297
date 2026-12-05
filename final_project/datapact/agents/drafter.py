@@ -22,7 +22,9 @@ import time
 
 import numpy as np
 
-from datapact.agents.contract import KIND_HELP, Contract, Rule, tool_schema, validate_rule
+import json
+
+from datapact.agents.contract import KIND_HELP, KINDS, Contract, Rule, tool_schema, validate_rule
 from datapact.rag.index import Dictionary
 
 FAMILY_QUERIES = {
@@ -58,6 +60,27 @@ def _find(text: str, pattern: str, scale: float = 1.0) -> float | None:
     v = _num(m.group(1))
     return None if v is None else v * scale
 
+
+
+def lift_params(r: dict) -> dict:
+    """Accept the shapes free models actually send for a rule's parameters.
+
+    The first live run (2026-12-05) proposed 97 rules and every one was rejected as "missing" its
+    parameters. Models put them at the top level of the rule or send `params` as a JSON string;
+    both are moved into `params` here, and nothing else about the rule is changed."""
+    if not isinstance(r, dict):
+        return r
+    p = r.get("params")
+    if isinstance(p, str):
+        try:
+            p = json.loads(p)
+        except ValueError:
+            p = {}
+    p = dict(p) if isinstance(p, dict) else {}
+    for name in KINDS.get(r.get("kind"), {}):
+        if p.get(name) in (None, "") and r.get(name) not in (None, ""):
+            p[name] = r[name]
+    return {**r, "params": p}
 
 class Drafter:
     name = "rule_drafter"
@@ -187,7 +210,9 @@ class Drafter:
             return rules, stats
         raw = res.arguments.get("rules", []) if isinstance(res.arguments, dict) else []
         stats["proposed"] = len(raw)
+        stats["raw_sample"] = json.dumps(raw[:3], default=str)[:1500]
         for i, r in enumerate(raw):
+            r = lift_params(r)
             try:
                 rule = validate_rule(r, source="llm", known_columns=set(cols))
             except (ValueError, TypeError) as e:

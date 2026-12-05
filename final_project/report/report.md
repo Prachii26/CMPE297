@@ -12,7 +12,7 @@ Data feeds break quietly. A column changes units, a join starts dropping values,
 
 To score the system like a model, I built a defect injector that plants eight labelled defect types at three severities into batches of the UCI Adult census table. The first version was too easy (0.970 PR-AUC), so I rebuilt it until subtle defects overlapped with harmless noise. On a held-out split that is guarded in code, gradient boosting reaches 0.856 PR-AUC (95% interval 0.817-0.892), or 0.820 without one defect type that my injector makes trivially separable. A PyTorch MLP reaches 0.788, hand-written rules 0.678, and drift tests 0.342, against a random baseline of 0.052.
 
-The headline hides three failure modes: subtle distribution shift (per-type PR-AUC 0.47), subtle unit change (0.67) and small null bursts (0.69). Per-type PR-AUC matches recall for each, so these are ranking failures rather than threshold failures. Per-type thresholds recover nothing. The drafted contract is noisy on its own (precision 0.33) but catches defects the model misses. Taking either signal lifts recall from 0.767 to 0.831, and requiring both raises precision to 0.982. The explanation judge was corrected on one hand-labelled set; on a second set it never saw, it reaches only kappa 0.38, because it checks keywords rather than meaning. Live LLM calls could not be evaluated because the API key had expired.
+The headline hides three failure modes: subtle distribution shift (per-type PR-AUC 0.47), subtle unit change (0.67) and small null bursts (0.69). Per-type PR-AUC matches recall for each, so these are ranking failures rather than threshold failures. Per-type thresholds recover nothing. The drafted contract is noisy on its own (precision 0.33) but catches defects the model misses. Taking either signal lifts recall from 0.767 to 0.831, and requiring both raises precision to 0.982. On held-out labels the keyword judge of explanations reaches only kappa 0.38, so explanation quality is not claimed. A live free-tier LLM drafted a contract nearly as good as the offline one (recall 0.711 vs 0.739).
 
 ---
 
@@ -355,39 +355,36 @@ So the answer to "what does the agentic layer add over the model alone" has two 
 
 The second number is guaranteed by construction for the offline explainer, which copies its quotes from the chunks. It shows the plumbing works, not the quality of the writing. The adversarial test below is what shows whether the check can fail.
 
-**The judge, measured twice.** Neither number from the first labelled set says how good the current judge is:
-- The first version agreed with my 27 development labels on 26 (accuracy 0.963, kappa 0.924), but that was a different judge from the one now in use.
-- Reading its verdicts turned up three bugs. The fixed version agrees on all 27, but the fixes came from those same 27 items, so 1.000 shows only that the fixes work on the examples that prompted them.
+**The explanation judge is not trustworthy as built.** The offline judge encodes the rubric as keyword checks: whether the column name appears, whether a number in the text matches the observed value, whether a cause word is present, and whether the quote exists. On 28 held-out labels it reaches **Cohen's kappa 0.381** (accuracy 0.714). It passed 5 of 11 explanations that are wrong in meaning:
+- two reverse the direction of the finding: one says common categories were added when they went missing, and one blames "numbers saved as text" for a text column that now holds numbers;
+- one calls the legal top code 99999 corrupt;
+- one "proves" a recode from a 1.1% breach;
+- one gives no cause at all, but contains the word "list", which the cause check accepts.
 
-That is why I labelled a second set. On those 28 held-out items, the current judge scores **accuracy 0.714 and Cohen's kappa 0.381**:
+It also failed 3 of 17 correct explanations for surface reasons: "half" instead of 50%, "Male and Female" instead of the column name, and a renamed column, `marital_status`, read as jargon.
 
-| | judge: pass | judge: fail |
-|---|---|---|
-| my label: pass | 14 | 3 |
-| my label: fail | 5 | 6 |
+This undercuts one of the project's own claims. Section 4.5 sets out a three-layer auto-evaluation, and the third layer was supposed to score explanation quality. As built, that layer does not stand up. The 100% judge pass rate on the offline explanations comes from a judge that misses almost half of bad explanations, so I do not quote it as evidence of quality. What the auto-evaluation can support are its component checks: the citation existence check (tested against adversarial quotes below) and the number check. "Is this explanation right?" stays a question for a person or for a better-validated judge.
+
+The failure is a familiar one. An evaluator that matches surface features passes text that has the right words and the wrong meaning. My short story on agentic security made a similar point about defenses that read only the surface of an input, such as a regex table that rates shell commands by their text and misses aliases and quoting tricks. The analogy stops there: nothing in DataPact is adversarial, and the bad explanations here are honest mistakes, not attacks built to slip past the judge.
+
+How the 0.381 was measured, and why the earlier numbers are not used:
 
 | set | role | n | accuracy | kappa |
 |---|---|---|---|---|
 | development, judge v1 | the judge was corrected using this set | 27 | 0.963 | 0.924 |
 | development, current judge | same set, after the corrections | 27 | 1.000 | 1.000 |
-| **held-out, current judge** | **reported accuracy** | **28** | **0.714** | **0.381** |
+| **held-out, current judge** | **reported** | **28** | **0.714** | **0.381** |
+| held-out, LLM judge (live run, section 5.4.1) | first and only scoring | 28 | 0.857 | 0.691 |
 
-Its errors split cleanly by kind:
-- **It catches only 6 of 11 bad explanations.** The five it lets through are wrong in meaning, not form:
-  - two reverse the direction of the finding;
-  - one calls the legal top code 99999 corrupt;
-  - one "proves" a recode from a 1.1% breach;
-  - one gives no cause at all, but contains the word "list", which the cause check accepts.
-- **It fails 3 good explanations on form:**
-  - one writes "half" instead of 50%;
-  - one says "Male and Female" instead of naming the column;
-  - one names a renamed column, `marital_status`, that the jargon check reads as a raw parameter name.
+- **Why the first set can't be used.** I corrected the judge after reading its mistakes on the first set, so its 1.000 there shows only that the fixes work on the examples that prompted them.
+- **How the second set was kept clean.** It was labelled and its hash recorded before the judge saw it, and the judge has not changed since. These numbers are frozen in results/judge_validation_locked.json.
+- **What the LLM judge row adds.** It comes from the live run below: the same rubric given to an LLM, scored once on the same labels with no changes afterwards.
+  - It caught all five semantic errors the keyword judge missed.
+  - It let through three that the keyword judge caught: a "roughly doubled" for a 7.7-fold change, a quote stitched together from two sentences, and an 80-word run-on.
+  - It also failed one correct explanation.
+  - Kappa 0.69 is better, but still not a judge whose pass rate I would report as quality.
 
-A keyword encoding of the rubric handles the mechanical criteria (column, number, citation) and misses the semantic ones (cause, overclaim, direction). That is the part an LLM judge is supposed to supply, and it could not be tested here (below).
-
-Two consequences for the numbers above:
-- **The 100% judge pass rate on offline explanations is weak evidence.** It comes from a judge that misses almost half of bad explanations.
-- **One of the 13 real explainer outputs in the held-out set fails by hand.** For a text column that suddenly holds numbers, the template's cause sentence says "numbers saved as text", which is the wrong way round. The offline explainer is not as clean as the judge makes it look.
+**A fix that postdates the evaluation.** While labelling the held-out set I found the reversed cause sentence above in one of the 13 real explainer outputs. I have since fixed the template, so a text column that receives numbers now gets a cause that fits. The fix came after the judge was scored. Every judge number in this section describes the explainer before the fix, and none was re-run on the fixed outputs, because the held-out set is spent for this judge.
 
 **Testing the grounding check.** On the 34 adversarial citations:
 
@@ -408,7 +405,52 @@ Two consequences for the numbers above:
 
 The grounding check proves a quote exists. It does not prove the quote supports the claim.
 
-**What could not be measured.** On 5 December 2026 I checked the key from scratch. `OPENROUTER_API_KEY` is set in the Windows user environment, and the shell inherits the same value. OpenRouter's key endpoint rejects that exact key with `HTTP 401 API key expired`, so the problem is the key itself, not a shell that failed to inherit it. Model selection ran against the live list: 14 free tool-calling models, top-ranked `nvidia/nemotron-3-ultra-550b-a55b:free`. No generation call succeeded, so the LLM-drafted contract, LLM explanations and LLM judge are implemented and tested offline but not evaluated. This is marked PARTIAL in the README.
+#### 5.4.1 The live LLM run
+
+On 5 December 2026, with a fresh key, I ran the agent layer once against OpenRouter's free tier (`python -m datapact.live_eval`, results in results/live_eval.json). The client ranked 14 free tool-calling models and picked `nvidia/nemotron-3-ultra-550b-a55b:free`. That model served every drafting call and most of the rest. Some explainer and judge calls fell through to three other free models after errors (Nemotron Nano 30B, Particle-1, Tinsel Alpha). The run used 49 requests by OpenRouter's count and cost $0. The free tier allows 50 requests a day, which is why the explanation sample is 20 batches and not 60.
+
+**The live contract took three drafts, and the first two were my fault.**
+- **First two drafts:** the model proposed 97 and then 94 rules, and the validator rejected every one. Each arrived with `"params": {}`. The tool schema declared `params` as an object with no listed properties, so a model that follows the schema strictly has nowhere to put a value, even though its rationales show it knew them ("position 0", "more than 2% blank").
+- **Third draft:** once the schema listed every parameter, all 100 proposed rules passed validation, and no column fell back to offline rules.
+
+Scored on the same 4,800 held-out column-batches:
+
+| contract | rules | precision | recall | false alarms |
+|---|---|---|---|---|
+| offline stand-in | 90 | 0.331 | 0.739 | 372 |
+| live, LLM-drafted | 100 | 0.323 | 0.711 | 371 |
+
+The two contracts agree almost everywhere: the same tolerances for nulls, types, levels and PSI, and the same false alarms from the noisy null and type rules. The whole recall gap is in the range rules.
+- **Missing upper bounds:** the LLM gave capital-gain, capital-loss and hours-per-week a minimum and no maximum.
+- **Split rules:** it split three other columns' bounds into separate min and max rules.
+- **The effect:** range-violation recall falls from 0.84 to 0.58 and unit-change recall from 0.35 to 0.29.
+- **A possible cause, not tested:** in my schema, `max` means a bound in range rules and a share in null and PSI rules. That overload may have pushed the model to leave it out, but I had no free requests left to test this.
+
+**Live explanations against the stand-in.** Both explainers wrote explanations for the same 50 rule failures in the first 20 held-out batches, so the comparison is paired:
+
+| | stand-in | live |
+|---|---|---|
+| citations that exist on the cited page | 87/87 (100%) | 52/68 (76%) |
+| explanations whose every citation exists | 100% | 68% |
+| keyword judge pass rate | 1.00 | 0.66 |
+| LLM judge pass rate | 50/50 | 38/38 (12 verdicts lost to failed calls) |
+
+The stand-in's 100% was never a test, because it copies quotes out of the chunks. The live 76% is the first real one, and it is lower than it should be for a reason of my own making.
+- **Where the failures come from:** every rejected citation I recorded (8 of the 16) is a table row copied exactly as my parser presents it, with an added `(Column = ...; Maximum = ...)` gloss. That gloss is not printed on the PDF page, so the existence check is right to reject it. But the prompt told the model to copy word for word from the chunk, and it did.
+- **The other 8:** the run saved only the first eight rejections, so I can't say what they were. live_eval.py now keeps every item.
+- **The judge pass rates:** the keyword judge's drop to 0.66 is almost entirely its "supported" criterion (0.68), which is the same failure. Its number check missed once. The LLM judge passed everything from both explainers, because it is shown the chunk text, gloss included.
+
+So on the automated measures the live explanations are not better than the stand-in. They are 24 points worse on citation existence (32 points per explanation), and most or all of that gap comes from my chunk format, not from fabrication.
+
+On a reading, the live explanations are more useful. In the end-to-end demo run, the live explainer quoted the nullable-column rule ("within three percentage points of the reference share") for an occupation null burst. The stand-in quotes the two-percent sentence in that situation, the weakness noted in the judge section above.
+
+Two changes would make the next live run measure what it should:
+- show table rows to the explainer without the gloss;
+- rename the overloaded `max` parameter.
+
+I made neither before writing this up, so the numbers above describe the system as it ran.
+
+**End to end.** One full run of the live pipeline on the demo batch, with an obvious unit change on age, a moderate null burst on occupation and a subtle shift on hours-per-week. The LLM-drafted contract failed on age and occupation, the model flagged the same two columns, and the live explainer wrote four explanations. The subtle hours-per-week shift was missed by both, the first failure mode of section 5.2.
 
 ### 5.5 Monitoring
 
@@ -434,8 +476,26 @@ DataPact shows that data-quality checking can be built and scored like a model. 
 
 The more useful finding is where it fails. Subtle distribution shifts, partial unit changes and small null bursts are ranking failures. No threshold rescues them, and only better signals will. The drafted contract is one such signal: noisy alone, but complementary to the model, and the only part of the system that can tell a data owner in a sentence what broke and where the rule came from.
 
-The main limitations are that the defects are injected rather than observed, that one dataset was used, that duplicate detection is easy for an artificial reason, that the offline judge is weak on held-out labels (kappa 0.38), and that the LLM path could not be evaluated live. The obvious next steps:
-- score an LLM judge on the same held-out labels, then use it on real LLM-written contracts and explanations;
+### 6.1 Grounding needs two checks, not one
+
+The adversarial citations (section 5.4) show that the two grounding checks fail in opposite ways, so neither should be used alone.
+
+- **The existence check is a high-precision hard gate.** It rejected all 20 fabricated, number-altered, truncated and fake-paraphrase citations and accepted all 9 genuine quotes. When it says a quote is not in the dictionary, it is right, so a failure can block an explanation outright.
+  - One caveat: catching truncated quotes needed the token-boundary fix, which was made after seeing this set.
+- **It is structurally blind to relevance.** It asks only whether the words appear on the page, so a real sentence about the wrong rule passes every time: 0 of 5 irrelevant quotes were caught. No tuning fixes this, because the check never looks at the claim.
+- **The judge's relevance test covers that blind spot, at a cost.** It caught all 5 irrelevant quotes but rejected 2 of the 9 genuine ones, because it matches keywords and a relevant quote can use different words.
+
+Run in series, the two caught all 25 bad citations and rejected 2 of 9 good ones (22%), and both of those false rejections came from the relevance test. I recommend that combination with the roles split by precision:
+- **Existence** as a hard gate that blocks;
+- **Relevance** as a soft flag that sends the explanation to a person instead of discarding it, until a better relevance test (an LLM or an entailment model, validated on the held-out labels) brings its false-rejection rate down.
+
+Each category has only five examples, so these are rates on a small, hand-built set, not population estimates.
+
+### 6.2 Limitations and next steps
+
+The main limitations are that the defects are injected rather than observed, that one dataset was used, that duplicate detection is easy for an artificial reason, that the offline judge is weak on held-out labels (kappa 0.38), and that the live LLM run was a single free-tier pass over 20 batches. The obvious next steps:
+- build an explanation judge that earns a reported number. The LLM judge's kappa of 0.69 on the held-out labels is a start; pairing it with the existence check would cover its blind spot for stitched quotes. It then needs a fresh labelled set, because this one is now spent for both judges;
+- rerun the live layer with table rows shown without the parser's gloss and the overloaded `max` parameter renamed, over more than 20 batches;
 - close the duplicate gap in the injector;
 - add features aimed at the three failure modes, such as comparing a batch with recent accepted batches rather than one fixed reference, which should help tell a real shift from ordinary skew.
 

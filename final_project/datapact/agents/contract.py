@@ -132,6 +132,22 @@ def validate_rule(d: dict, source: str = "llm", known_columns: set | None = None
     return Rule(rid, col, kind, clean, cites, str(d.get("rationale", ""))[:500], source)
 
 
+def _param_properties() -> dict:
+    """JSON-schema properties for every parameter of every rule kind, with the kinds that use each."""
+    json_type = {int: "integer", float: "number", str: "string"}
+    props: dict[str, dict] = {}
+    for kind, params in KINDS.items():
+        for name, (typ, _req) in params.items():
+            p = props.setdefault(name, {"used_by": []})
+            p["used_by"].append(kind)
+            if typ is list:
+                p["anyOf"] = [{"type": "array", "items": {"type": "string"}}, {"type": "string", "enum": ["cited"]}]
+            else:
+                p["type"] = json_type[typ]
+    return {name: {**{k: v for k, v in p.items() if k != "used_by"},
+                   "description": f"used by: {', '.join(p['used_by'])}"} for name, p in props.items()}
+
+
 def tool_schema() -> dict:
     """JSON schema of the submit_contract tool the LLM drafter must call."""
     return {
@@ -145,7 +161,10 @@ def tool_schema() -> dict:
                 "properties": {
                     "column": {"type": "string"},
                     "kind": {"type": "string", "enum": list(KINDS)},
-                    "params": {"type": "object", "description": "; ".join(f"{k}: {v}" for k, v in KIND_HELP.items())},
+                    # Every parameter name is listed. With no properties declared, constrained tool-calling
+                    # can only emit {} here, which is what the first live run got for all 97 rules.
+                    "params": {"type": "object", "description": "; ".join(f"{k}: {v}" for k, v in KIND_HELP.items()),
+                               "properties": _param_properties()},
                     "citations": {"type": "array", "items": {"type": "string"}},
                     "rationale": {"type": "string"},
                 },

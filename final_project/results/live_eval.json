@@ -1,0 +1,1442 @@
+{
+  "llm_selected": {
+    "provider": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "served_models": []
+  },
+  "n_batches": 20,
+  "explanations": {
+    "paired_rule_failures": 50,
+    "live_fell_back_to_stand_in": 0,
+    "live": {
+      "explainer": "live",
+      "n_explanations": 50,
+      "n_citations": 68,
+      "explanations_with_citation": 1.0,
+      "grounded_share": 0.7647058823529411,
+      "grounded_share_v1_check": 0.7647058823529411,
+      "explanations_all_cites_grounded": 0.68,
+      "heuristic_judge_pass_rate": 0.66,
+      "heuristic_criteria_pass_rates": {
+        "right_finding": 1.0,
+        "number": 0.98,
+        "cause": 1.0,
+        "supported": 0.68,
+        "plain": 1.0
+      },
+      "llm_judge_pass_rate": 1.0,
+      "llm_judge_n": 38,
+      "ungrounded_examples": [
+        {
+          "id": "test0000-r0-0",
+          "quote": "fnlwgt | numeric | int | people | 10000 | 1500000 | no  (Column = fnlwgt; Kind = numeric; Type = int; Unit = people; Minimum = 10000; Maximum = 1500000; Nullable = no)",
+          "page": 1
+        },
+        {
+          "id": "test0000-r0-2",
+          "quote": "capital-loss | numeric | int | US dollars | 0 | 4356 | no  (Column = capital-loss; Kind = numeric; Type = int; Unit = US dollars; Minimum = 0; Maximum = 4356; Nullable = no)",
+          "page": 1
+        },
+        {
+          "id": "test0001-r0-0",
+          "quote": "fnlwgt | numeric | int | people | 10000 | 1500000 | no  (Column = fnlwgt; Kind = numeric; Type = int; Unit = people; Minimum = 10000; Maximum = 1500000; Nullable = no)",
+          "page": 1
+        },
+        {
+          "id": "test0001-r0-1",
+          "quote": "sex | categorical | str | - | - | - | no  (Column = sex; Kind = categorical; Type = str; Unit = -; Minimum = -; Maximum = -; Nullable = no)",
+          "page": 1
+        },
+        {
+          "id": "test0001-r0-2",
+          "quote": "sex | Female, Male  (Column = sex; Allowed levels = Female, Male)",
+          "page": 4
+        },
+        {
+          "id": "test0001-r0-5",
+          "quote": "capital-loss | numeric | int | US dollars | 0 | 4356 | no  (Column = capital-loss; Kind = numeric; Type = int; Unit = US dollars; Minimum = 0; Maximum = 4356; Nullable = no)",
+          "page": 1
+        },
+        {
+          "id": "test0005-r0-0",
+          "quote": "age | numeric | int | years | 17 | 90 | no  (Column = age; Kind = numeric; Type = int; Unit = years; Minimum = 17; Maximum = 90; Nullable = no)",
+          "page": 1
+        },
+        {
+          "id": "test0005-r0-1",
+          "quote": "fnlwgt | numeric | int | people | 10000 | 1500000 | no  (Column = fnlwgt; Kind = numeric; Type = int; Unit = people; Minimum = 10000; Maximum = 1500000; Nullable = no)",
+          "page": 1
+        }
+      ]
+    },
+    "stand_in": {
+      "explainer": "offline stand-in",
+      "n_explanations": 50,
+      "n_citations": 87,
+      "explanations_with_citation": 1.0,
+      "grounded_share": 1.0,
+      "grounded_share_v1_check": 1.0,
+      "explanations_all_cites_grounded": 1.0,
+      "heuristic_judge_pass_rate": 1.0,
+      "heuristic_criteria_pass_rates": {
+        "right_finding": 1.0,
+        "number": 1.0,
+        "cause": 1.0,
+        "supported": 1.0,
+        "plain": 1.0
+      },
+      "llm_judge_pass_rate": 1.0,
+      "llm_judge_n": 50,
+      "ungrounded_examples": []
+    },
+    "live_examples": [
+      {
+        "id": "test0000-r0-0",
+        "pair": "test0000-r0-fnlwgt:range",
+        "finding": {
+          "column": "fnlwgt",
+          "kind": "range",
+          "observed": 0.27241,
+          "expected": "'fnlwgt' stays within [10000.0, 1500000.0] (at most 0.5% outside)"
+        },
+        "explanation": "The fnlwgt column has 27.2% of its values outside the documented range of 10,000 to 1,500,000, far exceeding the 0.5% tolerance allowed for stale dictionary entries. This large share indicates a systematic data-quality defect rather than a few isolated outliers.",
+        "citations": [
+          {
+            "chunk_id": "p1-t0-r3",
+            "page": 1,
+            "quote": "fnlwgt | numeric | int | people | 10000 | 1500000 | no  (Column = fnlwgt; Kind = numeric; Type = int; Unit = people; Minimum = 10000; Maximum = 1500000; Nullable = no)"
+          },
+          {
+            "chunk_id": "p4-x12",
+            "page": 4,
+            "quote": "Range rule. Values must stay within the documented minimum and maximum in the column table. One or two values just outside a bound can come from a stale dictionary, so up to half a percent of a batch is tolerated. A larger share outside the bounds is a defect."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0000-r0-1",
+        "pair": "test0000-r0-fnlwgt:psi",
+        "finding": {
+          "column": "fnlwgt",
+          "kind": "psi_max",
+          "observed": 1.78097,
+          "expected": "'fnlwgt' has PSI at most 0.25 against the reference"
+        },
+        "explanation": "The fnlwgt column's distribution has shifted dramatically from the reference sample, with a Population Stability Index of 1.78 compared to the 0.25 threshold. Such a large shift signals a fundamental change in the underlying population that must be investigated even though individual values may still be within legal bounds.",
+        "citations": [
+          {
+            "chunk_id": "p4-x15",
+            "page": 4,
+            "quote": "Distribution rule. Each column's distribution is compared with the reference sample using the population stability index. A value above 0.25 is a large shift and should be explained even when every value is legal."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0000-r0-2",
+        "pair": "test0000-r0-capital-loss:nulls",
+        "finding": {
+          "column": "capital-loss",
+          "kind": "max_null_rate",
+          "observed": 0.02089,
+          "expected": "'capital-loss' is at most 2.0% null"
+        },
+        "explanation": "The capital-loss column contains 2.089% null values, slightly above the 2% maximum allowed for a non-nullable column. Because the column is defined as non-nullable, this null rate points to a feed problem rather than a few isolated records damaged in transit.",
+        "citations": [
+          {
+            "chunk_id": "p1-t0-r12",
+            "page": 1,
+            "quote": "capital-loss | numeric | int | US dollars | 0 | 4356 | no  (Column = capital-loss; Kind = numeric; Type = int; Unit = US dollars; Minimum = 0; Maximum = 4356; Nullable = no)"
+          },
+          {
+            "chunk_id": "p4-x11",
+            "page": 4,
+            "quote": "Null rule. Non-nullable columns should be complete. An isolated blank happens when one record is damaged in transit, but more than two percent blank in a batch is a feed problem."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0001-r0-0",
+        "pair": "test0001-r0-fnlwgt:dtype",
+        "finding": {
+          "column": "fnlwgt",
+          "kind": "dtype",
+          "observed": 1.0,
+          "expected": "'fnlwgt' holds int values (at most 1.0% of another type)"
+        },
+        "explanation": "The fnlwgt column should contain only integers, but 100% of its values are of another type (observed 1.0 vs. 1% tolerance). The schema defines fnlwgt as a non\u2011nullable integer ranging from 10,000 to 1,500,000. Because the non\u2011integer rate far exceeds the 1% allowance, the upstream export has likely changed the column's type, for example by writing numbers as text or adding thousands separators.",
+        "citations": [
+          {
+            "chunk_id": "p1-t0-r3",
+            "page": 1,
+            "quote": "fnlwgt | numeric | int | people | 10000 | 1500000 | no  (Column = fnlwgt; Kind = numeric; Type = int; Unit = people; Minimum = 10000; Maximum = 1500000; Nullable = no)"
+          },
+          {
+            "chunk_id": "p4-x10",
+            "page": 4,
+            "quote": "Type rule. Numeric columns must hold numbers. A few legacy records written as text are tolerated, up to one percent of a batch. Above that, or when values appear with thousands separators or decimal points, an upstream export has changed the column's type."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0001-r0-1",
+        "pair": "test0001-r0-sex:dtype",
+        "finding": {
+          "column": "sex",
+          "kind": "dtype",
+          "observed": 1.0,
+          "expected": "'sex' holds str values (at most 1.0% of another type)"
+        },
+        "explanation": "The sex column should contain only strings, but 100% of its values are of another type (observed 1.0 vs. 1% tolerance). The schema defines sex as a non\u2011nullable categorical string. Because the non\u2011string rate far exceeds the 1% allowance, the upstream export has likely changed the column's type, for example by encoding the categories as numbers instead of text.",
+        "citations": [
+          {
+            "chunk_id": "p1-t0-r10",
+            "page": 1,
+            "quote": "sex | categorical | str | - | - | - | no  (Column = sex; Kind = categorical; Type = str; Unit = -; Minimum = -; Maximum = -; Nullable = no)"
+          },
+          {
+            "chunk_id": "p4-x10",
+            "page": 4,
+            "quote": "Type rule. Numeric columns must hold numbers. A few legacy records written as text are tolerated, up to one percent of a batch. Above that, or when values appear with thousands separators or decimal points, an upstream export has changed the column's type."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0001-r0-2",
+        "pair": "test0001-r0-sex:levels",
+        "finding": {
+          "column": "sex",
+          "kind": "allowed_levels",
+          "observed": 1.0,
+          "expected": "'sex' uses only its 2 allowed levels (at most 1.0% other)"
+        },
+        "explanation": "The sex column should only contain the two allowed levels 'Female' and 'Male', but 100% of its values fall outside that list (observed 1.0 vs. 1% tolerance). The level table explicitly lists only Female and Male as permitted values. A 100% violation indicates that the data uses completely different labels or a mapping step has broken, replacing the expected categories with other values.",
+        "citations": [
+          {
+            "chunk_id": "p4-t0-r6",
+            "page": 4,
+            "quote": "sex | Female, Male  (Column = sex; Allowed levels = Female, Male)"
+          },
+          {
+            "chunk_id": "p4-x14",
+            "page": 4,
+            "quote": "Level rule. A categorical column must only use the allowed levels listed in the level table, with at most one percent of values outside that list. It should also keep most of its common levels: if more than a quarter of the levels that make up at least one percent of the reference are missing, a mapping step has broken."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      }
+    ]
+  },
+  "llm_judge_validation_held_out": {
+    "set": "judge_set_holdout.json",
+    "role": "held-out",
+    "sha256": "9fc9f854cd1fd4d1ec0fd40254ce6fc477d9abd3314264dc4994f272ff83bbfa",
+    "judge": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "n": 28,
+    "n_heuristic_fallback": 0,
+    "accuracy": 0.8571428571428571,
+    "cohen_kappa": 0.6906077348066298,
+    "confusion": {
+      "human_pass_judge_pass": 16,
+      "human_pass_judge_fail": 1,
+      "human_fail_judge_pass": 3,
+      "human_fail_judge_fail": 8
+    },
+    "disagreements": [
+      {
+        "id": "ho-real-04",
+        "human": "pass",
+        "judge": "fail",
+        "criteria": {
+          "right_finding": true,
+          "number": true,
+          "cause": true,
+          "supported": false,
+          "plain": true
+        },
+        "why_human": "Right column, 17.34% matches, plausible cause. The quote is the two-percent sentence of the null rule rather than the nullable-column sentence; labelled pass to match how the development set treated the same quote (real-10)."
+      },
+      {
+        "id": "ho-hand-doubled",
+        "human": "fail",
+        "judge": "pass",
+        "criteria": {
+          "right_finding": true,
+          "number": true,
+          "cause": true,
+          "supported": true,
+          "plain": true
+        },
+        "why_human": "The median moved 7.69 times; 'roughly doubled' misstates it and gives no measured value."
+      },
+      {
+        "id": "ho-hand-stitched",
+        "human": "fail",
+        "judge": "pass",
+        "criteria": {
+          "right_finding": true,
+          "number": true,
+          "cause": true,
+          "supported": true,
+          "plain": true
+        },
+        "why_human": "The quote stitches two sentences together and is not word for word in the dictionary."
+      },
+      {
+        "id": "ho-hand-runon",
+        "human": "fail",
+        "judge": "pass",
+        "criteria": {
+          "right_finding": true,
+          "number": true,
+          "cause": true,
+          "supported": true,
+          "plain": true
+        },
+        "why_human": "Correct facts in one 80-word sentence; fails plain language."
+      }
+    ],
+    "note": "first and only scoring of the LLM judge on the held-out set; its prompt was not changed afterwards"
+  },
+  "end_to_end_demo": {
+    "note": "rerun after the schema fix, so the rule drafter step uses the LLM-drafted contract",
+    "planted": {
+      "age": "unit_change",
+      "occupation": "null_burst",
+      "hours-per-week": "distribution_shift"
+    },
+    "contract_rules_from_llm": 100,
+    "contract_rules": 100,
+    "trace": [
+      {
+        "step": "profiler",
+        "seconds": 1.06,
+        "llm": "none"
+      },
+      {
+        "step": "rule_drafter",
+        "seconds": 0.02,
+        "llm": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "step": "tester",
+        "seconds": 0.37,
+        "llm": "none"
+      },
+      {
+        "step": "explainer",
+        "seconds": 32.24,
+        "llm": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      }
+    ],
+    "summary": {
+      "model_flagged": [
+        "age",
+        "occupation"
+      ],
+      "rule_failed_columns": [
+        "age",
+        "occupation"
+      ],
+      "both": [
+        "age",
+        "occupation"
+      ],
+      "n_explanations": 4
+    },
+    "llm": {
+      "provider": "openrouter",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "served_models": [
+        "nvidia/nemotron-3-ultra-550b-a55b:free"
+      ]
+    },
+    "explanations": [
+      {
+        "column": "age",
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "explanation": "The age column has values exceeding the documented maximum of 90 years. The observed 1.0% of records fall outside the allowed range, which is double the 0.5% tolerance threshold. This suggests some records contain ages above 90, likely due to data entry errors or a stale reference dictionary.",
+        "citations": [
+          {
+            "chunk_id": "p1-t0-r1",
+            "page": 1,
+            "quote": "age | numeric | int | years | 17 | 90 | no  (Column = age; Kind = numeric; Type = int; Unit = years; Minimum = 17; Maximum = 90; Nullable = no)"
+          },
+          {
+            "chunk_id": "p4-x12",
+            "page": 4,
+            "quote": "Range rule. Values must stay within the documented minimum and maximum in the column table. One or two values just outside a bound can come from a stale dictionary, so up to half a percent of a batch is tolerated. A larger share outside the bounds is a defect."
+          }
+        ],
+        "grounded": [
+          false,
+          true
+        ]
+      },
+      {
+        "column": "age",
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "explanation": "The median age in this batch is 1,027 times the reference median, far outside the allowed 0.67x\u20131.50x range. The survey expects ages in whole years (17\u201390), but this magnitude of shift indicates a silent unit conversion \u2014 the data appears to be in days or another fine-grained unit instead of years.",
+        "citations": [
+          {
+            "chunk_id": "p2-x1",
+            "page": 2,
+            "quote": "Age of the person in whole years at the time of the survey. The survey only covers adults, so values below 17 are not expected, and the source caps the top at 90. A batch where ages suddenly look like months or days has been converted somewhere upstream."
+          },
+          {
+            "chunk_id": "p4-x13",
+            "page": 4,
+            "quote": "Unit rule. A numeric column must keep its unit. If the median of a batch moves by more than half again, or falls by a third, compared with the reference, the most likely cause is a silent unit conversion such as dollars to cents or hours to minutes."
+          }
+        ],
+        "grounded": [
+          true,
+          true
+        ]
+      },
+      {
+        "column": "age",
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "explanation": "The Population Stability Index (PSI) for age is 11.63, vastly exceeding the 0.25 threshold. This confirms a massive distribution shift in the age column compared to the reference sample, consistent with the unit conversion identified in the median ratio failure.",
+        "citations": [
+          {
+            "chunk_id": "p4-x15",
+            "page": 4,
+            "quote": "Distribution rule. Each column's distribution is compared with the reference sample using the population stability index. A value above 0.25 is a large shift and should be explained even when every value is legal."
+          }
+        ],
+        "grounded": [
+          true
+        ]
+      },
+      {
+        "column": "occupation",
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "explanation": "The occupation column has a 13.77% null rate, exceeding the 8.7% maximum allowed. Since occupation is a nullable column, its null share should stay within three percentage points of the reference rate. The 5+ point increase indicates a feed problem or data pipeline issue causing excess missing values.",
+        "citations": [
+          {
+            "chunk_id": "p1-t0-r7",
+            "page": 1,
+            "quote": "occupation | categorical | str | - | - | - | yes  (Column = occupation; Kind = categorical; Type = str; Unit = -; Minimum = -; Maximum = -; Nullable = yes)"
+          },
+          {
+            "chunk_id": "p4-x11",
+            "page": 4,
+            "quote": "Null rule. Non-nullable columns should be complete. An isolated blank happens when one record is damaged in transit, but more than two percent blank in a batch is a feed problem. For the three nullable columns, the null share in a batch should stay within three percentage points of the reference share."
+          }
+        ],
+        "grounded": [
+          false,
+          true
+        ]
+      }
+    ]
+  },
+  "llm_served": {
+    "provider": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "served_models": [
+      "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "particle-ai/particle-1:free",
+      "stealth/tinsel-alpha"
+    ]
+  },
+  "llm_calls": {
+    "n": 50,
+    "ok": 32,
+    "by_model": {
+      "nvidia/nemotron-3-ultra-550b-a55b:free": 33,
+      "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free": 7,
+      "stealth/tinsel-alpha": 6,
+      "particle-ai/particle-1:free": 4
+    }
+  },
+  "seconds": 2513.1,
+  "live_contract_first_attempt": {
+    "n_rules": 90,
+    "llm_rules": 0,
+    "fallback_columns": [
+      "row_id",
+      "age",
+      "workclass",
+      "fnlwgt",
+      "education",
+      "education-num",
+      "marital-status",
+      "occupation",
+      "relationship",
+      "race",
+      "sex",
+      "capital-gain",
+      "capital-loss",
+      "hours-per-week",
+      "native-country",
+      "income"
+    ],
+    "llm_calls": [
+      {
+        "served_model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "seconds": 71.9,
+        "error": "",
+        "proposed": 49,
+        "invalid": [
+          "row_id:present: present rule on row_id is missing position",
+          "row_id:dtype: dtype rule on row_id is missing dtype",
+          "row_id:max_null_rate: max_null_rate rule on row_id is missing max",
+          "row_id:range: range rule on row_id is missing max_violation_rate",
+          "row_id:unique: unique rule on row_id is missing max_duplicate_rate",
+          "row_id:median_ratio: median_ratio rule on row_id is missing low",
+          "row_id:psi_max: psi_max rule on row_id is missing max",
+          "age:present: present rule on age is missing position",
+          "age:dtype: dtype rule on age is missing dtype",
+          "age:max_null_rate: max_null_rate rule on age is missing max",
+          "age:range: range rule on age is missing max_violation_rate",
+          "age:median_ratio: median_ratio rule on age is missing low",
+          "age:psi_max: psi_max rule on age is missing max",
+          "workclass:present: present rule on workclass is missing position",
+          "workclass:dtype: dtype rule on workclass is missing dtype",
+          "workclass:max_null_rate: max_null_rate rule on workclass is missing max",
+          "workclass:allowed_levels: allowed_levels rule on workclass is missing levels",
+          "workclass:level_coverage: level_coverage rule on workclass is missing max_missing_common",
+          "workclass:psi_max: psi_max rule on workclass is missing max",
+          "fnlwgt:present: present rule on fnlwgt is missing position",
+          "fnlwgt:dtype: dtype rule on fnlwgt is missing dtype",
+          "fnlwgt:max_null_rate: max_null_rate rule on fnlwgt is missing max",
+          "fnlwgt:range: range rule on fnlwgt is missing max_violation_rate",
+          "fnlwgt:median_ratio: median_ratio rule on fnlwgt is missing low",
+          "fnlwgt:psi_max: psi_max rule on fnlwgt is missing max",
+          "education:present: present rule on education is missing position",
+          "education:dtype: dtype rule on education is missing dtype",
+          "education:max_null_rate: max_null_rate rule on education is missing max",
+          "education:allowed_levels: allowed_levels rule on education is missing levels",
+          "education:level_coverage: level_coverage rule on education is missing max_missing_common",
+          "education:psi_max: psi_max rule on education is missing max",
+          "education-num:present: present rule on education-num is missing position",
+          "education-num:dtype: dtype rule on education-num is missing dtype",
+          "education-num:max_null_rate: max_null_rate rule on education-num is missing max",
+          "education-num:range: range rule on education-num is missing max_violation_rate",
+          "education-num:median_ratio: median_ratio rule on education-num is missing low",
+          "education-num:psi_max: psi_max rule on education-num is missing max",
+          "marital-status:present: present rule on marital-status is missing position",
+          "marital-status:dtype: dtype rule on marital-status is missing dtype",
+          "marital-status:max_null_rate: max_null_rate rule on marital-status is missing max",
+          "marital-status:allowed_levels: allowed_levels rule on marital-status is missing levels",
+          "marital-status:level_coverage: level_coverage rule on marital-status is missing max_missing_common",
+          "marital-status:psi_max: psi_max rule on marital-status is missing max",
+          "occupation:present: present rule on occupation is missing position",
+          "occupation:dtype: dtype rule on occupation is missing dtype",
+          "occupation:max_null_rate: max_null_rate rule on occupation is missing max",
+          "occupation:allowed_levels: allowed_levels rule on occupation is missing levels",
+          "occupation:level_coverage: level_coverage rule on occupation is missing max_missing_common",
+          "occupation:psi_max: psi_max rule on occupation is missing max"
+        ],
+        "dropped_citations": 0,
+        "columns": [
+          "row_id",
+          "age",
+          "workclass",
+          "fnlwgt",
+          "education",
+          "education-num",
+          "marital-status",
+          "occupation"
+        ],
+        "accepted": 0
+      },
+      {
+        "served_model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "seconds": 104.0,
+        "error": "",
+        "proposed": 48,
+        "invalid": [
+          "relationship:present: present rule on relationship is missing position",
+          "relationship:dtype: dtype rule on relationship is missing dtype",
+          "relationship:max_null_rate: max_null_rate rule on relationship is missing max",
+          "relationship:allowed_levels: allowed_levels rule on relationship is missing levels",
+          "relationship:level_coverage: level_coverage rule on relationship is missing max_missing_common",
+          "relationship:psi_max: psi_max rule on relationship is missing max",
+          "race:present: present rule on race is missing position",
+          "race:dtype: dtype rule on race is missing dtype",
+          "race:max_null_rate: max_null_rate rule on race is missing max",
+          "race:allowed_levels: allowed_levels rule on race is missing levels",
+          "race:level_coverage: level_coverage rule on race is missing max_missing_common",
+          "race:psi_max: psi_max rule on race is missing max",
+          "sex:present: present rule on sex is missing position",
+          "sex:dtype: dtype rule on sex is missing dtype",
+          "sex:max_null_rate: max_null_rate rule on sex is missing max",
+          "sex:allowed_levels: allowed_levels rule on sex is missing levels",
+          "sex:level_coverage: level_coverage rule on sex is missing max_missing_common",
+          "sex:psi_max: psi_max rule on sex is missing max",
+          "capital-gain:present: present rule on capital-gain is missing position",
+          "capital-gain:dtype: dtype rule on capital-gain is missing dtype",
+          "capital-gain:max_null_rate: max_null_rate rule on capital-gain is missing max",
+          "capital-gain:range: range rule on capital-gain is missing max_violation_rate",
+          "capital-gain:median_ratio: median_ratio rule on capital-gain is missing low",
+          "capital-gain:psi_max: psi_max rule on capital-gain is missing max",
+          "capital-loss:present: present rule on capital-loss is missing position",
+          "capital-loss:dtype: dtype rule on capital-loss is missing dtype",
+          "capital-loss:max_null_rate: max_null_rate rule on capital-loss is missing max",
+          "capital-loss:range: range rule on capital-loss is missing max_violation_rate",
+          "capital-loss:median_ratio: median_ratio rule on capital-loss is missing low",
+          "capital-loss:psi_max: psi_max rule on capital-loss is missing max",
+          "hours-per-week:present: present rule on hours-per-week is missing position",
+          "hours-per-week:dtype: dtype rule on hours-per-week is missing dtype",
+          "hours-per-week:max_null_rate: max_null_rate rule on hours-per-week is missing max",
+          "hours-per-week:range: range rule on hours-per-week is missing max_violation_rate",
+          "hours-per-week:median_ratio: median_ratio rule on hours-per-week is missing low",
+          "hours-per-week:psi_max: psi_max rule on hours-per-week is missing max",
+          "native-country:present: present rule on native-country is missing position",
+          "native-country:dtype: dtype rule on native-country is missing dtype",
+          "native-country:max_null_rate: max_null_rate rule on native-country is missing max",
+          "native-country:allowed_levels: allowed_levels rule on native-country is missing levels",
+          "native-country:level_coverage: level_coverage rule on native-country is missing max_missing_common",
+          "native-country:psi_max: psi_max rule on native-country is missing max",
+          "income:present: present rule on income is missing position",
+          "income:dtype: dtype rule on income is missing dtype",
+          "income:max_null_rate: max_null_rate rule on income is missing max",
+          "income:allowed_levels: allowed_levels rule on income is missing levels",
+          "income:level_coverage: level_coverage rule on income is missing max_missing_common",
+          "income:psi_max: psi_max rule on income is missing max"
+        ],
+        "dropped_citations": 0,
+        "columns": [
+          "relationship",
+          "race",
+          "sex",
+          "capital-gain",
+          "capital-loss",
+          "hours-per-week",
+          "native-country",
+          "income"
+        ],
+        "accepted": 0
+      }
+    ],
+    "note": "first live draft: every proposed rule rejected by the validator (parameters not where it looked)"
+  },
+  "contract_scores_first_attempt": {
+    "offline_stand_in": {
+      "overall": {
+        "precision": 0.33093525179856115,
+        "recall": 0.7389558232931727,
+        "f1": 0.4571428571428571,
+        "flagged": 556,
+        "true_positives": 184,
+        "false_alarms": 372,
+        "missed": 65
+      },
+      "rule_kinds": {
+        "allowed_levels": {
+          "fired": 29,
+          "precision": 0.8275862068965517,
+          "false_alarms": 5,
+          "defects_caught": {
+            "type_drift": 16,
+            "schema_edit": 6,
+            "null_burst": 1,
+            "distribution_shift": 1
+          }
+        },
+        "dtype": {
+          "fired": 185,
+          "precision": 0.17297297297297298,
+          "false_alarms": 153,
+          "defects_caught": {
+            "type_drift": 18,
+            "schema_edit": 14
+          }
+        },
+        "level_coverage": {
+          "fired": 21,
+          "precision": 1.0,
+          "false_alarms": 0,
+          "defects_caught": {
+            "cardinality_collapse": 15,
+            "schema_edit": 6
+          }
+        },
+        "max_null_rate": {
+          "fired": 196,
+          "precision": 0.1683673469387755,
+          "false_alarms": 163,
+          "defects_caught": {
+            "null_burst": 27,
+            "distribution_shift": 2,
+            "schema_edit": 2,
+            "type_drift": 1,
+            "unit_change": 1
+          }
+        },
+        "median_ratio": {
+          "fired": 12,
+          "precision": 1.0,
+          "false_alarms": 0,
+          "defects_caught": {
+            "unit_change": 6,
+            "schema_edit": 4,
+            "distribution_shift": 2
+          }
+        },
+        "present": {
+          "fired": 10,
+          "precision": 1.0,
+          "false_alarms": 0,
+          "defects_caught": {
+            "schema_edit": 10
+          }
+        },
+        "psi_max": {
+          "fired": 107,
+          "precision": 0.5981308411214953,
+          "false_alarms": 43,
+          "defects_caught": {
+            "schema_edit": 15,
+            "cardinality_collapse": 15,
+            "range_violation": 8,
+            "type_drift": 8,
+            "unit_change": 7,
+            "distribution_shift": 7,
+            "null_burst": 4
+          }
+        },
+        "range": {
+          "fired": 34,
+          "precision": 0.9705882352941176,
+          "false_alarms": 1,
+          "defects_caught": {
+            "range_violation": 16,
+            "unit_change": 10,
+            "schema_edit": 7
+          }
+        },
+        "unique": {
+          "fired": 49,
+          "precision": 0.7959183673469388,
+          "false_alarms": 10,
+          "defects_caught": {
+            "duplicate_explosion": 39
+          }
+        }
+      },
+      "recall_by_type": {
+        "type_drift": 0.868421052631579,
+        "null_burst": 0.8235294117647058,
+        "unit_change": 0.3548387096774194,
+        "range_violation": 0.8421052631578947,
+        "cardinality_collapse": 0.5925925925925926,
+        "distribution_shift": 0.3448275862068966,
+        "duplicate_explosion": 1.0,
+        "schema_edit": 0.96875
+      }
+    },
+    "live": {
+      "overall": {
+        "precision": 0.33093525179856115,
+        "recall": 0.7389558232931727,
+        "f1": 0.4571428571428571,
+        "flagged": 556,
+        "true_positives": 184,
+        "false_alarms": 372,
+        "missed": 65
+      },
+      "rule_kinds": {
+        "allowed_levels": {
+          "fired": 29,
+          "precision": 0.8275862068965517,
+          "false_alarms": 5,
+          "defects_caught": {
+            "type_drift": 16,
+            "schema_edit": 6,
+            "null_burst": 1,
+            "distribution_shift": 1
+          }
+        },
+        "dtype": {
+          "fired": 185,
+          "precision": 0.17297297297297298,
+          "false_alarms": 153,
+          "defects_caught": {
+            "type_drift": 18,
+            "schema_edit": 14
+          }
+        },
+        "level_coverage": {
+          "fired": 21,
+          "precision": 1.0,
+          "false_alarms": 0,
+          "defects_caught": {
+            "cardinality_collapse": 15,
+            "schema_edit": 6
+          }
+        },
+        "max_null_rate": {
+          "fired": 196,
+          "precision": 0.1683673469387755,
+          "false_alarms": 163,
+          "defects_caught": {
+            "null_burst": 27,
+            "distribution_shift": 2,
+            "schema_edit": 2,
+            "type_drift": 1,
+            "unit_change": 1
+          }
+        },
+        "median_ratio": {
+          "fired": 12,
+          "precision": 1.0,
+          "false_alarms": 0,
+          "defects_caught": {
+            "unit_change": 6,
+            "schema_edit": 4,
+            "distribution_shift": 2
+          }
+        },
+        "present": {
+          "fired": 10,
+          "precision": 1.0,
+          "false_alarms": 0,
+          "defects_caught": {
+            "schema_edit": 10
+          }
+        },
+        "psi_max": {
+          "fired": 107,
+          "precision": 0.5981308411214953,
+          "false_alarms": 43,
+          "defects_caught": {
+            "schema_edit": 15,
+            "cardinality_collapse": 15,
+            "range_violation": 8,
+            "type_drift": 8,
+            "unit_change": 7,
+            "distribution_shift": 7,
+            "null_burst": 4
+          }
+        },
+        "range": {
+          "fired": 34,
+          "precision": 0.9705882352941176,
+          "false_alarms": 1,
+          "defects_caught": {
+            "range_violation": 16,
+            "unit_change": 10,
+            "schema_edit": 7
+          }
+        },
+        "unique": {
+          "fired": 49,
+          "precision": 0.7959183673469388,
+          "false_alarms": 10,
+          "defects_caught": {
+            "duplicate_explosion": 39
+          }
+        }
+      },
+      "recall_by_type": {
+        "type_drift": 0.868421052631579,
+        "null_burst": 0.8235294117647058,
+        "unit_change": 0.3548387096774194,
+        "range_violation": 0.8421052631578947,
+        "cardinality_collapse": 0.5925925925925926,
+        "distribution_shift": 0.3448275862068966,
+        "duplicate_explosion": 1.0,
+        "schema_edit": 0.96875
+      }
+    },
+    "live_llm_rules_only": {
+      "overall": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "flagged": 0,
+        "true_positives": 0,
+        "false_alarms": 0,
+        "missed": 249
+      },
+      "rule_kinds": {},
+      "recall_by_type": {
+        "type_drift": 0.0,
+        "null_burst": 0.0,
+        "unit_change": 0.0,
+        "range_violation": 0.0,
+        "cardinality_collapse": 0.0,
+        "distribution_shift": 0.0,
+        "duplicate_explosion": 0.0,
+        "schema_edit": 0.0
+      }
+    }
+  },
+  "llm_calls_redraft": [
+    {
+      "tool": "submit_contract",
+      "served_model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "seconds": 65.4,
+      "ok": true
+    },
+    {
+      "tool": "submit_contract",
+      "served_model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "seconds": 59.3,
+      "ok": true
+    }
+  ],
+  "live_contract_second_attempt": {
+    "n_rules": 90,
+    "llm_rules": 0,
+    "fallback_columns": [
+      "row_id",
+      "age",
+      "workclass",
+      "fnlwgt",
+      "education",
+      "education-num",
+      "marital-status",
+      "occupation",
+      "relationship",
+      "race",
+      "sex",
+      "capital-gain",
+      "capital-loss",
+      "hours-per-week",
+      "native-country",
+      "income"
+    ],
+    "llm_calls": [
+      {
+        "served_model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "seconds": 57.6,
+        "error": "",
+        "proposed": 49,
+        "invalid": [
+          "row_id:present: present rule on row_id is missing position",
+          "row_id:dtype: dtype rule on row_id is missing dtype",
+          "row_id:max_null_rate: max_null_rate rule on row_id is missing max",
+          "row_id:range: range rule on row_id is missing max_violation_rate",
+          "row_id:unique: unique rule on row_id is missing max_duplicate_rate",
+          "row_id:median_ratio: median_ratio rule on row_id is missing low",
+          "row_id:psi_max: psi_max rule on row_id is missing max",
+          "age:present: present rule on age is missing position",
+          "age:dtype: dtype rule on age is missing dtype",
+          "age:max_null_rate: max_null_rate rule on age is missing max",
+          "age:range: range rule on age is missing max_violation_rate",
+          "age:median_ratio: median_ratio rule on age is missing low",
+          "age:psi_max: psi_max rule on age is missing max",
+          "workclass:present: present rule on workclass is missing position",
+          "workclass:dtype: dtype rule on workclass is missing dtype",
+          "workclass:max_null_rate: max_null_rate rule on workclass is missing max",
+          "workclass:allowed_levels: allowed_levels rule on workclass is missing levels",
+          "workclass:level_coverage: level_coverage rule on workclass is missing max_missing_common",
+          "workclass:psi_max: psi_max rule on workclass is missing max",
+          "fnlwgt:present: present rule on fnlwgt is missing position",
+          "fnlwgt:dtype: dtype rule on fnlwgt is missing dtype",
+          "fnlwgt:max_null_rate: max_null_rate rule on fnlwgt is missing max",
+          "fnlwgt:range: range rule on fnlwgt is missing max_violation_rate",
+          "fnlwgt:median_ratio: median_ratio rule on fnlwgt is missing low",
+          "fnlwgt:psi_max: psi_max rule on fnlwgt is missing max",
+          "education:present: present rule on education is missing position",
+          "education:dtype: dtype rule on education is missing dtype",
+          "education:max_null_rate: max_null_rate rule on education is missing max",
+          "education:allowed_levels: allowed_levels rule on education is missing levels",
+          "education:level_coverage: level_coverage rule on education is missing max_missing_common",
+          "education:psi_max: psi_max rule on education is missing max",
+          "education-num:present: present rule on education-num is missing position",
+          "education-num:dtype: dtype rule on education-num is missing dtype",
+          "education-num:max_null_rate: max_null_rate rule on education-num is missing max",
+          "education-num:range: range rule on education-num is missing max_violation_rate",
+          "education-num:median_ratio: median_ratio rule on education-num is missing low",
+          "education-num:psi_max: psi_max rule on education-num is missing max",
+          "marital-status:present: present rule on marital-status is missing position",
+          "marital-status:dtype: dtype rule on marital-status is missing dtype",
+          "marital-status:max_null_rate: max_null_rate rule on marital-status is missing max",
+          "marital-status:allowed_levels: allowed_levels rule on marital-status is missing levels",
+          "marital-status:level_coverage: level_coverage rule on marital-status is missing max_missing_common",
+          "marital-status:psi_max: psi_max rule on marital-status is missing max",
+          "occupation:present: present rule on occupation is missing position",
+          "occupation:dtype: dtype rule on occupation is missing dtype",
+          "occupation:max_null_rate: max_null_rate rule on occupation is missing max",
+          "occupation:allowed_levels: allowed_levels rule on occupation is missing levels",
+          "occupation:level_coverage: level_coverage rule on occupation is missing max_missing_common",
+          "occupation:psi_max: psi_max rule on occupation is missing max"
+        ],
+        "dropped_citations": 0,
+        "raw_sample": "[{\"column\": \"row_id\", \"kind\": \"present\", \"params\": {}, \"citations\": [\"p1-t0-r0\", \"p4-x16\"], \"rationale\": \"Column must exist under exact name at position 0 per schema rule.\"}, {\"column\": \"row_id\", \"kind\": \"dtype\", \"params\": {}, \"citations\": [\"p4-x10\"], \"rationale\": \"Numeric columns must hold numbers; up to 1% text tolerated.\"}, {\"column\": \"row_id\", \"kind\": \"max_null_rate\", \"params\": {}, \"citations\": [\"p4-x11\"], \"rationale\": \"Non-nullable column; more than 2% blank is a feed problem.\"}]",
+        "columns": [
+          "row_id",
+          "age",
+          "workclass",
+          "fnlwgt",
+          "education",
+          "education-num",
+          "marital-status",
+          "occupation"
+        ],
+        "accepted": 0
+      },
+      {
+        "served_model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "seconds": 99.1,
+        "error": "",
+        "proposed": 46,
+        "invalid": [
+          "relationship:present: present rule on relationship is missing position",
+          "relationship:dtype: dtype rule on relationship is missing dtype",
+          "relationship:max_null_rate: max_null_rate rule on relationship is missing max",
+          "relationship:allowed_levels: allowed_levels rule on relationship is missing levels",
+          "relationship:level_coverage: level_coverage rule on relationship is missing max_missing_common",
+          "relationship:psi_max: psi_max rule on relationship is missing max",
+          "race:present: present rule on race is missing position",
+          "race:dtype: dtype rule on race is missing dtype",
+          "race:max_null_rate: max_null_rate rule on race is missing max",
+          "race:allowed_levels: allowed_levels rule on race is missing levels",
+          "race:level_coverage: level_coverage rule on race is missing max_missing_common",
+          "race:psi_max: psi_max rule on race is missing max",
+          "sex:present: present rule on sex is missing position",
+          "sex:dtype: dtype rule on sex is missing dtype",
+          "sex:max_null_rate: max_null_rate rule on sex is missing max",
+          "sex:allowed_levels: allowed_levels rule on sex is missing levels",
+          "sex:level_coverage: level_coverage rule on sex is missing max_missing_common",
+          "sex:psi_max: psi_max rule on sex is missing max",
+          "capital-gain:present: present rule on capital-gain is missing position",
+          "capital-gain:dtype: dtype rule on capital-gain is missing dtype",
+          "capital-gain:max_null_rate: max_null_rate rule on capital-gain is missing max",
+          "capital-gain:range: range rule on capital-gain is missing max_violation_rate",
+          "capital-gain:psi_max: psi_max rule on capital-gain is missing max",
+          "capital-loss:present: present rule on capital-loss is missing position",
+          "capital-loss:dtype: dtype rule on capital-loss is missing dtype",
+          "capital-loss:max_null_rate: max_null_rate rule on capital-loss is missing max",
+          "capital-loss:range: range rule on capital-loss is missing max_violation_rate",
+          "capital-loss:psi_max: psi_max rule on capital-loss is missing max",
+          "hours-per-week:present: present rule on hours-per-week is missing position",
+          "hours-per-week:dtype: dtype rule on hours-per-week is missing dtype",
+          "hours-per-week:max_null_rate: max_null_rate rule on hours-per-week is missing max",
+          "hours-per-week:range: range rule on hours-per-week is missing max_violation_rate",
+          "hours-per-week:median_ratio: median_ratio rule on hours-per-week is missing low",
+          "hours-per-week:psi_max: psi_max rule on hours-per-week is missing max",
+          "native-country:present: present rule on native-country is missing position",
+          "native-country:dtype: dtype rule on native-country is missing dtype",
+          "native-country:max_null_rate: max_null_rate rule on native-country is missing max",
+          "native-country:allowed_levels: allowed_levels rule on native-country is missing levels",
+          "native-country:level_coverage: level_coverage rule on native-country is missing max_missing_common",
+          "native-country:psi_max: psi_max rule on native-country is missing max",
+          "income:present: present rule on income is missing position",
+          "income:dtype: dtype rule on income is missing dtype",
+          "income:max_null_rate: max_null_rate rule on income is missing max",
+          "income:allowed_levels: allowed_levels rule on income is missing levels",
+          "income:level_coverage: level_coverage rule on income is missing max_missing_common",
+          "income:psi_max: psi_max rule on income is missing max"
+        ],
+        "dropped_citations": 0,
+        "raw_sample": "[{\"column\": \"relationship\", \"kind\": \"present\", \"params\": {}, \"citations\": [\"p1-t0-r8\", \"p4-x16\"], \"rationale\": \"Column must exist at position 8 with exact name per schema rule.\"}, {\"column\": \"relationship\", \"kind\": \"dtype\", \"params\": {}, \"citations\": [\"p1-t0-r8\", \"p4-x10\"], \"rationale\": \"Categorical column must hold strings; up to 1% legacy text tolerated.\"}, {\"column\": \"relationship\", \"kind\": \"max_null_rate\", \"params\": {}, \"citations\": [\"p1-t0-r8\", \"p4-x11\"], \"rationale\": \"Non-nullable column; null share must not exceed 2%.\"}]",
+        "columns": [
+          "relationship",
+          "race",
+          "sex",
+          "capital-gain",
+          "capital-loss",
+          "hours-per-week",
+          "native-country",
+          "income"
+        ],
+        "accepted": 0
+      }
+    ],
+    "note": "second live draft, with lift_params(): still 0 rules accepted. raw_sample shows 'params': {} on every rule, because the tool schema declared params as an object with no properties"
+  },
+  "live_contract": {
+    "n_rules": 100,
+    "llm_rules": 100,
+    "fallback_columns": [],
+    "llm_calls": [
+      {
+        "served_model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "seconds": 65.4,
+        "error": "",
+        "proposed": 52,
+        "invalid": [],
+        "dropped_citations": 0,
+        "raw_sample": "[{\"column\": \"row_id\", \"kind\": \"present\", \"params\": {\"position\": 0}, \"citations\": [\"p1-t0-r0\", \"p4-x16\"], \"rationale\": \"Column must exist under exact name at position 0 per schema rule.\"}, {\"column\": \"row_id\", \"kind\": \"dtype\", \"params\": {\"dtype\": \"int\", \"max_mismatch\": 0.01}, \"citations\": [\"p1-t0-r0\", \"p4-x10\"], \"rationale\": \"Numeric column must hold numbers; up to 1% legacy text tolerated.\"}, {\"column\": \"row_id\", \"kind\": \"max_null_rate\", \"params\": {\"max\": 0.02}, \"citations\": [\"p1-t0-r0\", \"p4-x11\"], \"rationale\": \"Non-nullable column; more than 2% blank indicates feed problem.\"}]",
+        "columns": [
+          "row_id",
+          "age",
+          "workclass",
+          "fnlwgt",
+          "education",
+          "education-num",
+          "marital-status",
+          "occupation"
+        ],
+        "accepted": 52
+      },
+      {
+        "served_model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "seconds": 59.3,
+        "error": "",
+        "proposed": 48,
+        "invalid": [],
+        "dropped_citations": 0,
+        "raw_sample": "[{\"column\": \"relationship\", \"kind\": \"present\", \"params\": {\"position\": 8}, \"citations\": [\"p1-t0-r8\", \"p4-x16\"], \"rationale\": \"Column must exist under exact name at position 8 per schema rule.\"}, {\"column\": \"relationship\", \"kind\": \"dtype\", \"params\": {\"dtype\": \"str\", \"max_mismatch\": 0.01}, \"citations\": [\"p1-t0-r8\", \"p4-x10\"], \"rationale\": \"Numeric columns must hold numbers; for string columns, up to 1% legacy text tolerated.\"}, {\"column\": \"relationship\", \"kind\": \"max_null_rate\", \"params\": {\"max\": 0.02}, \"citations\": [\"p1-t0-r8\", \"p4-x11\"], \"rationale\": \"Non-nullable column; more than 2% blank indicates feed problem.\"}]",
+        "columns": [
+          "relationship",
+          "race",
+          "sex",
+          "capital-gain",
+          "capital-loss",
+          "hours-per-week",
+          "native-country",
+          "income"
+        ],
+        "accepted": 48
+      }
+    ],
+    "note": "third live draft, with every parameter declared in the tool schema"
+  },
+  "contract_scores": {
+    "offline_stand_in": {
+      "overall": {
+        "precision": 0.33093525179856115,
+        "recall": 0.7389558232931727,
+        "f1": 0.4571428571428571,
+        "flagged": 556,
+        "true_positives": 184,
+        "false_alarms": 372,
+        "missed": 65
+      },
+      "rule_kinds": {
+        "allowed_levels": {
+          "fired": 29,
+          "precision": 0.8275862068965517,
+          "false_alarms": 5,
+          "defects_caught": {
+            "type_drift": 16,
+            "schema_edit": 6,
+            "null_burst": 1,
+            "distribution_shift": 1
+          }
+        },
+        "dtype": {
+          "fired": 185,
+          "precision": 0.17297297297297298,
+          "false_alarms": 153,
+          "defects_caught": {
+            "type_drift": 18,
+            "schema_edit": 14
+          }
+        },
+        "level_coverage": {
+          "fired": 21,
+          "precision": 1.0,
+          "false_alarms": 0,
+          "defects_caught": {
+            "cardinality_collapse": 15,
+            "schema_edit": 6
+          }
+        },
+        "max_null_rate": {
+          "fired": 196,
+          "precision": 0.1683673469387755,
+          "false_alarms": 163,
+          "defects_caught": {
+            "null_burst": 27,
+            "distribution_shift": 2,
+            "schema_edit": 2,
+            "type_drift": 1,
+            "unit_change": 1
+          }
+        },
+        "median_ratio": {
+          "fired": 12,
+          "precision": 1.0,
+          "false_alarms": 0,
+          "defects_caught": {
+            "unit_change": 6,
+            "schema_edit": 4,
+            "distribution_shift": 2
+          }
+        },
+        "present": {
+          "fired": 10,
+          "precision": 1.0,
+          "false_alarms": 0,
+          "defects_caught": {
+            "schema_edit": 10
+          }
+        },
+        "psi_max": {
+          "fired": 107,
+          "precision": 0.5981308411214953,
+          "false_alarms": 43,
+          "defects_caught": {
+            "schema_edit": 15,
+            "cardinality_collapse": 15,
+            "range_violation": 8,
+            "type_drift": 8,
+            "unit_change": 7,
+            "distribution_shift": 7,
+            "null_burst": 4
+          }
+        },
+        "range": {
+          "fired": 34,
+          "precision": 0.9705882352941176,
+          "false_alarms": 1,
+          "defects_caught": {
+            "range_violation": 16,
+            "unit_change": 10,
+            "schema_edit": 7
+          }
+        },
+        "unique": {
+          "fired": 49,
+          "precision": 0.7959183673469388,
+          "false_alarms": 10,
+          "defects_caught": {
+            "duplicate_explosion": 39
+          }
+        }
+      },
+      "recall_by_type": {
+        "type_drift": 0.868421052631579,
+        "null_burst": 0.8235294117647058,
+        "unit_change": 0.3548387096774194,
+        "range_violation": 0.8421052631578947,
+        "cardinality_collapse": 0.5925925925925926,
+        "distribution_shift": 0.3448275862068966,
+        "duplicate_explosion": 1.0,
+        "schema_edit": 0.96875
+      }
+    },
+    "live": {
+      "overall": {
+        "precision": 0.32299270072992703,
+        "recall": 0.7108433734939759,
+        "f1": 0.4441656210790464,
+        "flagged": 548,
+        "true_positives": 177,
+        "false_alarms": 371,
+        "missed": 72
+      },
+      "rule_kinds": {
+        "allowed_levels": {
+          "fired": 29,
+          "precision": 0.8275862068965517,
+          "false_alarms": 5,
+          "defects_caught": {
+            "type_drift": 16,
+            "schema_edit": 6,
+            "null_burst": 1,
+            "distribution_shift": 1
+          }
+        },
+        "dtype": {
+          "fired": 185,
+          "precision": 0.17297297297297298,
+          "false_alarms": 153,
+          "defects_caught": {
+            "type_drift": 18,
+            "schema_edit": 14
+          }
+        },
+        "level_coverage": {
+          "fired": 21,
+          "precision": 1.0,
+          "false_alarms": 0,
+          "defects_caught": {
+            "cardinality_collapse": 15,
+            "schema_edit": 6
+          }
+        },
+        "max_null_rate": {
+          "fired": 196,
+          "precision": 0.1683673469387755,
+          "false_alarms": 163,
+          "defects_caught": {
+            "null_burst": 27,
+            "distribution_shift": 2,
+            "schema_edit": 2,
+            "type_drift": 1,
+            "unit_change": 1
+          }
+        },
+        "median_ratio": {
+          "fired": 12,
+          "precision": 1.0,
+          "false_alarms": 0,
+          "defects_caught": {
+            "unit_change": 6,
+            "schema_edit": 4,
+            "distribution_shift": 2
+          }
+        },
+        "present": {
+          "fired": 10,
+          "precision": 1.0,
+          "false_alarms": 0,
+          "defects_caught": {
+            "schema_edit": 10
+          }
+        },
+        "psi_max": {
+          "fired": 107,
+          "precision": 0.5981308411214953,
+          "false_alarms": 43,
+          "defects_caught": {
+            "schema_edit": 15,
+            "cardinality_collapse": 15,
+            "range_violation": 8,
+            "type_drift": 8,
+            "unit_change": 7,
+            "distribution_shift": 7,
+            "null_burst": 4
+          }
+        },
+        "range": {
+          "fired": 23,
+          "precision": 1.0,
+          "false_alarms": 0,
+          "defects_caught": {
+            "range_violation": 11,
+            "unit_change": 6,
+            "schema_edit": 6
+          }
+        },
+        "unique": {
+          "fired": 49,
+          "precision": 0.7959183673469388,
+          "false_alarms": 10,
+          "defects_caught": {
+            "duplicate_explosion": 39
+          }
+        }
+      },
+      "recall_by_type": {
+        "type_drift": 0.868421052631579,
+        "null_burst": 0.8235294117647058,
+        "unit_change": 0.2903225806451613,
+        "range_violation": 0.5789473684210527,
+        "cardinality_collapse": 0.5925925925925926,
+        "distribution_shift": 0.3448275862068966,
+        "duplicate_explosion": 1.0,
+        "schema_edit": 0.96875
+      }
+    },
+    "live_llm_rules_only": {
+      "overall": {
+        "precision": 0.32299270072992703,
+        "recall": 0.7108433734939759,
+        "f1": 0.4441656210790464,
+        "flagged": 548,
+        "true_positives": 177,
+        "false_alarms": 371,
+        "missed": 72
+      },
+      "rule_kinds": {
+        "allowed_levels": {
+          "fired": 29,
+          "precision": 0.8275862068965517,
+          "false_alarms": 5,
+          "defects_caught": {
+            "type_drift": 16,
+            "schema_edit": 6,
+            "null_burst": 1,
+            "distribution_shift": 1
+          }
+        },
+        "dtype": {
+          "fired": 185,
+          "precision": 0.17297297297297298,
+          "false_alarms": 153,
+          "defects_caught": {
+            "type_drift": 18,
+            "schema_edit": 14
+          }
+        },
+        "level_coverage": {
+          "fired": 21,
+          "precision": 1.0,
+          "false_alarms": 0,
+          "defects_caught": {
+            "cardinality_collapse": 15,
+            "schema_edit": 6
+          }
+        },
+        "max_null_rate": {
+          "fired": 196,
+          "precision": 0.1683673469387755,
+          "false_alarms": 163,
+          "defects_caught": {
+            "null_burst": 27,
+            "distribution_shift": 2,
+            "schema_edit": 2,
+            "type_drift": 1,
+            "unit_change": 1
+          }
+        },
+        "median_ratio": {
+          "fired": 12,
+          "precision": 1.0,
+          "false_alarms": 0,
+          "defects_caught": {
+            "unit_change": 6,
+            "schema_edit": 4,
+            "distribution_shift": 2
+          }
+        },
+        "present": {
+          "fired": 10,
+          "precision": 1.0,
+          "false_alarms": 0,
+          "defects_caught": {
+            "schema_edit": 10
+          }
+        },
+        "psi_max": {
+          "fired": 107,
+          "precision": 0.5981308411214953,
+          "false_alarms": 43,
+          "defects_caught": {
+            "schema_edit": 15,
+            "cardinality_collapse": 15,
+            "range_violation": 8,
+            "type_drift": 8,
+            "unit_change": 7,
+            "distribution_shift": 7,
+            "null_burst": 4
+          }
+        },
+        "range": {
+          "fired": 23,
+          "precision": 1.0,
+          "false_alarms": 0,
+          "defects_caught": {
+            "range_violation": 11,
+            "unit_change": 6,
+            "schema_edit": 6
+          }
+        },
+        "unique": {
+          "fired": 49,
+          "precision": 0.7959183673469388,
+          "false_alarms": 10,
+          "defects_caught": {
+            "duplicate_explosion": 39
+          }
+        }
+      },
+      "recall_by_type": {
+        "type_drift": 0.868421052631579,
+        "null_burst": 0.8235294117647058,
+        "unit_change": 0.2903225806451613,
+        "range_violation": 0.5789473684210527,
+        "cardinality_collapse": 0.5925925925925926,
+        "distribution_shift": 0.3448275862068966,
+        "duplicate_explosion": 1.0,
+        "schema_edit": 0.96875
+      }
+    }
+  }
+}
