@@ -24,7 +24,8 @@ import numpy as np
 
 import json
 
-from datapact.agents.contract import KIND_HELP, KINDS, Contract, Rule, tool_schema, validate_rule
+from datapact.agents.contract import (KINDS, RANGE_BOUND_ALIASES, Contract, Rule, kind_help, tool_schema,
+                                      validate_rule)
 from datapact.rag.index import Dictionary
 
 FAMILY_QUERIES = {
@@ -82,11 +83,25 @@ def lift_params(r: dict) -> dict:
             p[name] = r[name]
     return {**r, "params": p}
 
+
+def unalias_range(r: dict) -> dict:
+    """Map lower_bound / upper_bound (schema variant) back to the internal min / max, wherever the model put them."""
+    p = r.get("params") if isinstance(r.get("params"), dict) else {}
+    p = dict(p)
+    for alias, name in RANGE_BOUND_ALIASES.items():
+        for src in (p, r):
+            if src.get(alias) not in (None, "") and p.get(name) in (None, ""):
+                p[name] = src[alias]
+        p.pop(alias, None)
+    return {**{k: v for k, v in r.items() if k not in RANGE_BOUND_ALIASES}, "params": p}
+
+
 class Drafter:
     name = "rule_drafter"
 
-    def __init__(self, llm, dictionary: Dictionary, ref):
+    def __init__(self, llm, dictionary: Dictionary, ref, distinct_bounds: bool = False):
         self.llm, self.d, self.ref = llm, dictionary, ref
+        self.distinct_bounds = distinct_bounds   # schema variant: range bounds named lower_bound / upper_bound
 
     # ------------------------------------------------------- retrieval
     def column_facts(self) -> dict[str, dict]:
@@ -200,9 +215,9 @@ class Drafter:
                 lines.append(f"Reference statistics: {stat}")
         system = ("You write data contracts. Draft rules only from the dictionary passages you are given, and cite "
                   "the chunk ids each rule relies on. Use the tolerances the dictionary states. Rule kinds: "
-                  + "; ".join(f"{k}: {v}" for k, v in KIND_HELP.items())
+                  + "; ".join(f"{k}: {v}" for k, v in kind_help(self.distinct_bounds).items())
                   + ". Shares are fractions (0.005 means half a percent). Call submit_contract once with every rule.")
-        res = self.llm.call_tool(system, "\n".join(lines), tool_schema(), max_tokens=6000)
+        res = self.llm.call_tool(system, "\n".join(lines), tool_schema(self.distinct_bounds), max_tokens=6000)
         stats = {"served_model": res.served_model, "seconds": res.seconds, "error": res.error, "proposed": 0,
                  "invalid": [], "dropped_citations": 0}
         rules = []
@@ -212,6 +227,8 @@ class Drafter:
         stats["proposed"] = len(raw)
         stats["raw_sample"] = json.dumps(raw[:3], default=str)[:1500]
         for i, r in enumerate(raw):
+            if self.distinct_bounds and isinstance(r, dict) and r.get("kind") == "range":
+                r = unalias_range(r)
             r = lift_params(r)
             try:
                 rule = validate_rule(r, source="llm", known_columns=set(cols))

@@ -132,12 +132,27 @@ def validate_rule(d: dict, source: str = "llm", known_columns: set | None = None
     return Rule(rid, col, kind, clean, cites, str(d.get("rationale", ""))[:500], source)
 
 
-def _param_properties() -> dict:
+# Schema variant for the overloaded-name experiment: in the default schema `max` is a value bound in
+# range rules but a share in max_null_rate and psi_max. With distinct_bounds=True the model sees the
+# range bounds as lower_bound / upper_bound, and they are mapped back to min / max before validation.
+RANGE_BOUND_ALIASES = {"lower_bound": "min", "upper_bound": "max"}
+
+
+def kind_help(distinct_bounds: bool = False) -> dict:
+    if not distinct_bounds:
+        return KIND_HELP
+    return {**KIND_HELP, "range": "share of numeric values outside [lower_bound, upper_bound] is at most max_violation_rate"}
+
+
+def _param_properties(distinct_bounds: bool = False) -> dict:
     """JSON-schema properties for every parameter of every rule kind, with the kinds that use each."""
     json_type = {int: "integer", float: "number", str: "string"}
+    to_alias = {v: k for k, v in RANGE_BOUND_ALIASES.items()}
     props: dict[str, dict] = {}
     for kind, params in KINDS.items():
         for name, (typ, _req) in params.items():
+            if distinct_bounds and kind == "range" and name in to_alias:
+                name = to_alias[name]
             p = props.setdefault(name, {"used_by": []})
             p["used_by"].append(kind)
             if typ is list:
@@ -148,7 +163,7 @@ def _param_properties() -> dict:
                    "description": f"used by: {', '.join(p['used_by'])}"} for name, p in props.items()}
 
 
-def tool_schema() -> dict:
+def tool_schema(distinct_bounds: bool = False) -> dict:
     """JSON schema of the submit_contract tool the LLM drafter must call."""
     return {
         "name": "submit_contract",
@@ -163,8 +178,9 @@ def tool_schema() -> dict:
                     "kind": {"type": "string", "enum": list(KINDS)},
                     # Every parameter name is listed. With no properties declared, constrained tool-calling
                     # can only emit {} here, which is what the first live run got for all 97 rules.
-                    "params": {"type": "object", "description": "; ".join(f"{k}: {v}" for k, v in KIND_HELP.items()),
-                               "properties": _param_properties()},
+                    "params": {"type": "object",
+                               "description": "; ".join(f"{k}: {v}" for k, v in kind_help(distinct_bounds).items()),
+                               "properties": _param_properties(distinct_bounds)},
                     "citations": {"type": "array", "items": {"type": "string"}},
                     "rationale": {"type": "string"},
                 },

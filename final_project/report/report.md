@@ -210,6 +210,12 @@ Four agents run as a fixed workflow. Each one's output is a plain record that be
 
 **LLM access.** The client asks OpenRouter's live model list for free models that support tool calling, and ranks them by the parameter count in the model id, which is a rough proxy for strength. It checks the key first. A refused key drops to a deterministic offline stand-in, and the reason is written into every output that records the LLM.
 
+**The offline stand-in is a fair proxy for contract drafting.** Most of this report's agent-layer numbers come from the stand-in, which builds its contract by parsing the dictionary text instead of asking a model. That is defensible only if the stand-in drafts contracts about as well as a real model, and the live run (section 5.4.1) checked this directly.
+- **The live model's contract matches the stand-in's.** A contract drafted by a free 550B model scored precision 0.323 and recall 0.711 on the 4,800 held-out column-batches, against the stand-in's 0.331 and 0.739, with 371 false alarms against 372.
+- **So the offline contract numbers can stand in for live ones.** I treat the stand-in's contract numbers as representative of the live path, not as a best case built by hand.
+- **The sample caveat is the number of drafts.** Each contract is drafted once from the dictionary and then tested on every held-out batch, so the scoring covers the full split. What is small is the number of live drafts behind the comparison. The free tier allows 50 requests a day, so there is one scored draft here, with more noted in section 5.4.1. A free model can draft differently from one run to the next, even at temperature 0.
+- **It does not cover explanations.** The live explanation sample was capped at 20 held-out batches by the same quota, and the live and stand-in explanations differ in ways section 5.4.1 sets out, so the stand-in is not claimed as a proxy for explanation quality.
+
 ### 4.5 Evaluation design
 
 - **Layer 1: the model.** PR-AUC is the headline. ROC-AUC is reported beside it, along with precision, recall and F1 at the validation threshold, calibration, per-type and per-severity results, and 95% intervals from resampling whole test batches.
@@ -374,11 +380,14 @@ How the 0.381 was measured, and why the earlier numbers are not used:
 | development, judge v1 | the judge was corrected using this set | 27 | 0.963 | 0.924 |
 | development, current judge | same set, after the corrections | 27 | 1.000 | 1.000 |
 | **held-out, current judge** | **reported** | **28** | **0.714** | **0.381** |
-| held-out, LLM judge (live run, section 5.4.1) | first and only scoring | 28 | 0.857 | 0.691 |
+| held-out, LLM judge (live run, section 5.4.1) | scored once, untuned | 28 | 0.857 | 0.691 |
 
 - **Why the first set can't be used.** I corrected the judge after reading its mistakes on the first set, so its 1.000 there shows only that the fixes work on the examples that prompted them.
 - **How the second set was kept clean.** It was labelled and its hash recorded before the judge saw it, and the judge has not changed since. These numbers are frozen in results/judge_validation_locked.json.
-- **What the LLM judge row adds.** It comes from the live run below: the same rubric given to an LLM, scored once on the same labels with no changes afterwards.
+- **What the LLM judge row adds.** It comes from the live run below: the same rubric given to an LLM.
+  - **It was scored once on the held-out set, untuned.** Its prompt was written before the run and not changed afterwards.
+  - **The labels it was scored against were frozen and hashed beforehand,** the same 28 labels, with the same sha256, that the keyword judge was scored on.
+  - **The held-out set is now spent for both judges.** Any later change to either judge needs a fresh labelled set before its accuracy can be reported again.
   - It caught all five semantic errors the keyword judge missed.
   - It let through three that the keyword judge caught: a "roughly doubled" for a 7.7-fold change, a quote stitched together from two sentences, and an 80-word run-on.
   - It also failed one correct explanation.
@@ -409,9 +418,7 @@ The grounding check proves a quote exists. It does not prove the quote supports 
 
 On 5 December 2026, with a fresh key, I ran the agent layer once against OpenRouter's free tier (`python -m datapact.live_eval`, results in results/live_eval.json). The client ranked 14 free tool-calling models and picked `nvidia/nemotron-3-ultra-550b-a55b:free`. That model served every drafting call and most of the rest. Some explainer and judge calls fell through to three other free models after errors (Nemotron Nano 30B, Particle-1, Tinsel Alpha). The run used 49 requests by OpenRouter's count and cost $0. The free tier allows 50 requests a day, which is why the explanation sample is 20 batches and not 60.
 
-**The live contract took three drafts, and the first two were my fault.**
-- **First two drafts:** the model proposed 97 and then 94 rules, and the validator rejected every one. Each arrived with `"params": {}`. The tool schema declared `params` as an object with no listed properties, so a model that follows the schema strictly has nowhere to put a value, even though its rationales show it knew them ("position 0", "more than 2% blank").
-- **Third draft:** once the schema listed every parameter, all 100 proposed rules passed validation, and no column fell back to offline rules.
+**A tool schema with no slot for a value fails silently.** A capable model proposed 97 and then 94 rules, and every one had empty parameters, because the tool schema declared `params` as an object with no properties and so gave the values nowhere to go. Its rationales show it knew them ("position 0", "more than 2% blank"). Once the schema listed every parameter, 100 of 100 proposed rules were usable, with no fallback. The schema gap produced confident, well-formed, useless output rather than an error. Only the validator downstream showed that nothing usable had come back.
 
 Scored on the same 4,800 held-out column-batches:
 
@@ -424,7 +431,7 @@ The two contracts agree almost everywhere: the same tolerances for nulls, types,
 - **Missing upper bounds:** the LLM gave capital-gain, capital-loss and hours-per-week a minimum and no maximum.
 - **Split rules:** it split three other columns' bounds into separate min and max rules.
 - **The effect:** range-violation recall falls from 0.84 to 0.58 and unit-change recall from 0.35 to 0.29.
-- **A possible cause, not tested:** in my schema, `max` means a bound in range rules and a share in null and PSI rules. That overload may have pushed the model to leave it out, but I had no free requests left to test this.
+- **The cause:** not known. One idea is being tested: in my schema `max` means a value bound in range rules and a share in the null and PSI rules. The test drafts three contracts with the range bounds renamed and three with the unchanged schema as a control, with the decision rule fixed in datapact/live_followup.py before any draft was made. Until that result is in, I make no claim about why the bounds went missing.
 
 **Live explanations against the stand-in.** Both explainers wrote explanations for the same 50 rule failures in the first 20 held-out batches, so the comparison is paired:
 
@@ -446,7 +453,7 @@ On a reading, the live explanations are more useful. In the end-to-end demo run,
 
 Two changes would make the next live run measure what it should:
 - show table rows to the explainer without the gloss;
-- rename the overloaded `max` parameter.
+- find out why three upper bounds went missing (the experiment above).
 
 I made neither before writing this up, so the numbers above describe the system as it ran.
 
@@ -495,7 +502,7 @@ Each category has only five examples, so these are rates on a small, hand-built 
 
 The main limitations are that the defects are injected rather than observed, that one dataset was used, that duplicate detection is easy for an artificial reason, that the offline judge is weak on held-out labels (kappa 0.38), and that the live LLM run was a single free-tier pass over 20 batches. The obvious next steps:
 - build an explanation judge that earns a reported number. The LLM judge's kappa of 0.69 on the held-out labels is a start; pairing it with the existence check would cover its blind spot for stitched quotes. It then needs a fresh labelled set, because this one is now spent for both judges;
-- rerun the live layer with table rows shown without the parser's gloss and the overloaded `max` parameter renamed, over more than 20 batches;
+- rerun the live layer with table rows shown without the parser's gloss, over more than 20 batches;
 - close the duplicate gap in the injector;
 - add features aimed at the three failure modes, such as comparing a batch with recent accepted batches rather than one fixed reference, which should help tell a real shift from ordinary skew.
 

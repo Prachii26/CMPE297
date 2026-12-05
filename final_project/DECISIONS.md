@@ -143,7 +143,15 @@ One line per call I made without asking. Newest part at the bottom.
 - Live and stand-in explanations explain the same findings, the offline contract's failures on the same batches, so the comparison is paired.
 - The tool schema now lists every rule parameter. The first two live drafts were rejected in full because `params` had no properties, so the model could only send {}. lift_params() also stays as a defensive parser for top-level or string parameters.
 - The live contract numbers come from the third draft. Both earlier attempts are kept in live_eval.json.
-- The overloaded `max` parameter was not renamed before writing up, because no free requests were left to re-test. It is named in the report as a possible cause of the missing upper bounds, not a proven one.
+- The overloaded `max` parameter was not renamed before writing up, because no free requests were left to re-test. The report gives the cause as unknown until the renaming experiment has run.
 - The grounding check was not loosened to accept the parser's table-row gloss after seeing live results. The recommended fix is in the prompt (show rows without the gloss), and the report gives the strict number.
 - The LLM judge was scored once on the held-out labels. It is a different judge from the frozen keyword judge, its prompt was not changed afterwards, and the set is now spent for both.
 - Judge numbers were frozen in results/judge_validation_locked.json before the explainer fix. auto_eval.json was not regenerated locally after the fix, so it still matches the frozen numbers.
+
+## Follow-ups after the fourth review
+
+- The offline stand-in is presented in Methods as a proxy for contract drafting only, not for explanations. The stated sample caveat is the number of live drafts, because the contracts themselves are scored on the full held-out split.
+- The renaming test uses three drafts per arm, alternating control and variant, with the verdict rule fixed in code before the first draft: 3/3 against 0/3 is a finding, no improvement over the control is a rejection, and everything else is inconclusive.
+- A draft counts as "producing upper bounds" only if every one of the six numeric columns gets one.
+- The citation rerun classifies each rejected citation with a rule tested on the adversarial set first. Every failure is also read by hand before anything is concluded.
+- Items 3, 4 and the judge note were committed before the overnight run, so they don't depend on it.
