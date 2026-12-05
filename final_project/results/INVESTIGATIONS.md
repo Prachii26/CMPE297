@@ -48,10 +48,26 @@ There is a small gap between the two ranges, so the task is separable by constru
 
 Version 2 fixes all three and agrees on 27 of 27.
 
-**Which number to quote.** These fixes were made after seeing where v1 went wrong, partly on this same labelled set, so v2's 1.000 is optimistic. **0.963 / 0.924 is the honest validation number.** A fresh labelled set would be needed to validate v2 properly.
+**Which number to quote.** These fixes were made after seeing where v1 went wrong, partly on this same labelled set, so v2's 1.000 is optimistic. 0.963 / 0.924 is a number for v1, a judge no longer in use.
+
+**The fresh set.** So I labelled a second set of 28 items (eval/judge_set_holdout.json): 13 explainer outputs from validation batches 100-199 and 15 hand-written items with flaws the first set does not have. I labelled it and recorded its hash (sha256 9fc9f854...) before the judge saw it, and the judge was not changed afterwards.
+- **The judge scored accuracy 0.714, kappa 0.381.** That is the number to quote.
+- **It passes 5 of 11 bad explanations.** All five are wrong in meaning: two direction errors, a contradiction of the dictionary, an overclaim, and one with no cause at all.
+- **It fails 3 of 17 good ones,** on form: "half" for 50%, "Male and Female" for the column name, and a renamed snake_case column read as jargon.
+- **The first set did not cover these failures.** Each of its semantic flaws had one example, and v2's fixes happened to fit those examples.
 
 ## 8. Explanation pass rate of 1.000 and groundedness of 1.000 (Part 5)
 
 **Finding.** Both numbers are true but say little. The offline explainer fills a template and copies its quotes straight out of the parsed chunks, so its citations are grounded by construction.
 
-**Where the check matters.** The groundedness check and the judge become informative for LLM-written explanations. The hand-written fabricated-quote and wrong-page items show the check catches exactly that failure. With the key expired, no LLM explanations could be scored (PARTIAL).
+**Where the check matters.** The groundedness check and the judge become informative for LLM-written explanations. With the key expired, no LLM explanations could be scored (PARTIAL).
+
+**Making the check falsifiable.** eval/grounding_adversarial.json holds 34 citations built to fool it.
+- **Caught by v1:** fabricated sentences, changed numbers (digits, number words, fraction words) and paraphrases shown as quotes, 15/15.
+- **Missed by v1:**
+  - all five real-but-irrelevant quotes;
+  - all five quotes cut off part-way through a number ("...the largest value in the source is 435" is a substring of "...4356");
+  - two genuine quotes, one with a curly apostrophe and one with a lower-cased first letter.
+- **The fix:** the current check requires token boundaries and normalises typographic quotes and first-letter case. It catches 5/5 truncations and accepts 9/9 genuine quotes.
+  - Those numbers come from the same set that prompted the fix, so they are development numbers.
+- **Relevance stays out of reach for an existence check.** The judge's keyword relevance test catches the five irrelevant quotes, but it also rejects two relevant genuine ones.

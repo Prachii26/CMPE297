@@ -11,14 +11,16 @@ DataPact ingests a tabular dataset and its documentation, then runs a multi-agen
 
 On a held-out split that is guarded in code (4,800 column-batches, 5.2% defective, so a random scorer gets 0.052):
 
-| approach | PR-AUC (95% CI) | precision | recall | false alarms |
-|---|---|---|---|---|
-| **HistGradientBoosting** | **0.856** (0.817-0.892) | 0.970 | 0.767 | 6 |
-| PyTorch MLP | 0.788 (0.744-0.830) | 0.958 | 0.639 | 7 |
-| Fixed threshold rules | 0.678 (0.627-0.730) | 0.410 | 0.647 | 232 |
-| Logistic regression | 0.572 (0.514-0.631) | 0.557 | 0.530 | 105 |
-| IsolationForest | 0.368 (0.308-0.434) | 0.570 | 0.229 | 43 |
-| KS + PSI (tuned cutoff) | 0.342 (0.282-0.407) | 0.728 | 0.237 | 22 |
+| approach | PR-AUC (95% CI) | PR-AUC without duplicate explosion | precision | recall | false alarms |
+|---|---|---|---|---|---|
+| **HistGradientBoosting** | **0.856** (0.817-0.892) | **0.820** (0.772-0.864) | 0.970 | 0.767 | 6 |
+| PyTorch MLP | 0.788 (0.744-0.830) | 0.747 | 0.958 | 0.639 | 7 |
+| Fixed threshold rules | 0.678 (0.627-0.730) | 0.660 | 0.410 | 0.647 | 232 |
+| Logistic regression | 0.572 (0.514-0.631) | 0.540 | 0.557 | 0.530 | 105 |
+| IsolationForest | 0.368 (0.308-0.434) | 0.360 | 0.570 | 0.229 | 43 |
+| KS + PSI (tuned cutoff) | 0.342 (0.282-0.407) | 0.396 | 0.728 | 0.237 | 22 |
+
+Duplicate explosion scores a perfect 1.00 only because my injector leaves a gap between harmless retries (up to 0.6% of rows) and real duplication (from 0.8%), so the second column, with those 39 cases removed, is the fairer headline. The random scorer falls only from 0.052 to 0.044.
 
 The headline hides **three failure modes**, all of them subtle defects that the model can't rank above clean batches:
 - distribution shift, per-type PR-AUC 0.47;
@@ -29,11 +31,15 @@ Per-type thresholds recover nothing for HGB (recall 0.767 to 0.767). Forcing 80%
 - **either signal:** recall 0.831;
 - **both signals:** precision 0.982.
 
+**Checking the checkers:**
+- **The explanation judge.** Its accuracy is measured on a second set of 28 hand-labelled explanations that it never saw while being corrected: accuracy 0.714, kappa 0.381. It handles column, number and citation, but misses wrong causes, direction errors and overclaims. The first set (27 items) is reported only as development, because the judge was fixed using it.
+- **The grounding check.** On 34 citations built to fool it, it rejects every fabricated, number-altered, truncated and paraphrased quote and accepts all 9 genuine ones. It cannot tell a real quote that is irrelevant from one that is relevant, so relevance is left to the judge. Catching truncated quotes required a fix; the first version missed all five.
+
 The full story is in [report/report.md](report/report.md), section 5.
 
 ## PARTIAL items
 
-- **Live LLM calls.** The OPENROUTER_API_KEY available to me is rejected with `HTTP 401 API key expired.`, so every agent result in this repo comes from the deterministic offline stand-in. Model selection did run against the live OpenRouter list ([results/llm_models.json](results/llm_models.json): 14 free tool-calling models, top-ranked `nvidia/nemotron-3-ultra-550b-a55b:free`). With a valid key, `python -m datapact.agents.pipeline` and `python -m datapact.evaluate` use it automatically.
+- **Live LLM calls.** OPENROUTER_API_KEY is set in the Windows user environment, and the shell inherits that same value (checked 2026-12-05). OpenRouter's key endpoint rejects that exact key with `HTTP 401 API key expired.`, so the key itself is the problem, not a missing environment variable. Every agent result in this repo comes from the deterministic offline stand-in. Model selection did run against the live OpenRouter list ([results/llm_models.json](results/llm_models.json): 14 free tool-calling models, top-ranked `nvidia/nemotron-3-ultra-550b-a55b:free`). With a valid key, `python -m datapact.agents.pipeline` and `python -m datapact.evaluate` use it automatically.
 - **Fresh-Colab run.** The notebook was executed top to bottom locally with nbclient, with only the clone/install and TensorBoard cells skipped. It has not been run on a real Colab runtime from here.
 - **Hugging Face Space.** The Space folder is built by `tools\make_space.ps1`, but publishing needs a Hugging Face account, so the link above is a placeholder.
 
@@ -122,7 +128,7 @@ The first run downloads `adult.zip` from UCI if it is missing. The committed cop
 | 4 | Agents: profiler, drafter, tester, explainer, orchestrator | [datapact/agents/](datapact/agents/) |
 | 4 | LLM client (live free-model selection, offline stand-in) | [datapact/agents/llm.py](datapact/agents/llm.py) |
 | 4 | Drafted contract | [results/contracts/](results/contracts/) |
-| 5 | Auto-evaluation, judge rubric, hand-labelled judge set | [datapact/evaluate.py](datapact/evaluate.py), [eval/judge_rubric.md](eval/judge_rubric.md), [eval/judge_set.json](eval/judge_set.json), [results/auto_eval.json](results/auto_eval.json) |
+| 5 | Auto-evaluation, judge rubric, hand-labelled judge set | [datapact/evaluate.py](datapact/evaluate.py), [eval/judge_rubric.md](eval/judge_rubric.md), [eval/judge_set.json](eval/judge_set.json) (development), [eval/judge_set_holdout.json](eval/judge_set_holdout.json) (held-out), [eval/grounding_adversarial.json](eval/grounding_adversarial.json), [results/auto_eval.json](results/auto_eval.json) |
 | 6 | MLOps artifacts (scoping, tracking, registry, validation, model card, monitoring, reproducibility) | [docs/mlops/](docs/mlops/README.md) |
 | 7 | CI pipeline | [../.github/workflows/datapact.yml](../.github/workflows/datapact.yml) |
 | 8 | Streamlit app and Space packaging | [app/streamlit_app.py](app/streamlit_app.py), [space/](space/), [tools/make_space.ps1](tools/make_space.ps1) |

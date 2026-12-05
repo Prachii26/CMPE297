@@ -1,0 +1,623 @@
+{
+  "description": "Held-out set for validating the explanation judge. Written and labelled on 2026-12-05 before the judge was run on any of it, and the judge was not changed after it was scored. 'ho-real-*' items are unedited offline explainer outputs from validation batches 100-199, none identical to a development-set item; 'ho-hand-*' items were written by hand. Labels follow eval/judge_rubric.md and the same conventions as the development set (eval/judge_set.json).",
+  "role": "held-out",
+  "n": 28,
+  "n_pass": 17,
+  "items": [
+    {
+      "id": "ho-real-00",
+      "origin": "offline explainer output, validation batch val0100-r0",
+      "finding": {
+        "column": "hours-per-week",
+        "kind": "max_null_rate",
+        "observed": 0.52275,
+        "expected": "'hours-per-week' is at most 2.0% null"
+      },
+      "explanation": "Column 'hours-per-week' failed the check that 'hours-per-week' is at most 2.0% null. In this batch the measured value is 52.28%. Records are arriving with this field blank, which usually points at a broken join or a feed outage. The data dictionary says: \"An isolated blank happens when one record is damaged in transit, but more than two percent blank in a batch is a feed problem.\" (page 4).",
+      "citations": [
+        {
+          "chunk_id": "p4-x11",
+          "page": 4,
+          "quote": "An isolated blank happens when one record is damaged in transit, but more than two percent blank in a batch is a feed problem."
+        },
+        {
+          "chunk_id": "p1-t0-r13",
+          "page": 1,
+          "quote": "hours-per-week | numeric | int | hours | 1 | 99 | no"
+        }
+      ],
+      "label": "pass",
+      "reason": "Right column and check, 52.28% matches, feed outage fits a null burst, quote is the null rule."
+    },
+    {
+      "id": "ho-real-01",
+      "origin": "offline explainer output, validation batch val0101-r0",
+      "finding": {
+        "column": "capital-gain",
+        "kind": "dtype",
+        "observed": 0.01348,
+        "expected": "'capital-gain' holds int values (at most 1.0% of another type)"
+      },
+      "explanation": "Column 'capital-gain' failed the check that 'capital-gain' holds int values (at most 1.0% of another type). In this batch the measured value is 1.35%. An upstream export changed how values are written, for example numbers saved as text. The data dictionary says: \"A few legacy records written as text are tolerated, up to one percent of a batch.\" (page 4).",
+      "citations": [
+        {
+          "chunk_id": "p4-x10",
+          "page": 4,
+          "quote": "A few legacy records written as text are tolerated, up to one percent of a batch."
+        },
+        {
+          "chunk_id": "p1-t0-r11",
+          "page": 1,
+          "quote": "capital-gain | numeric | int | US dollars | 0 | 99999 | no"
+        }
+      ],
+      "label": "pass",
+      "reason": "Right column and check, 1.35% matches, text-export cause fits a type rule, quote is the type rule."
+    },
+    {
+      "id": "ho-real-02",
+      "origin": "offline explainer output, validation batch val0104-r0",
+      "finding": {
+        "column": "relationship",
+        "kind": "level_coverage",
+        "observed": 0.5,
+        "expected": "'relationship' keeps its common levels (at most 25% missing)"
+      },
+      "explanation": "Column 'relationship' failed the check that 'relationship' keeps its common levels (at most 25% missing). In this batch the measured value is 50.00%. Common categories have disappeared, which usually means a mapping step merged or dropped them. The data dictionary says: \"It should also keep most of its common levels: if more than a quarter of the levels that make up at least one percent of the reference are missing, a mapping step has broken.\" (page 4).",
+      "citations": [
+        {
+          "chunk_id": "p4-x14",
+          "page": 4,
+          "quote": "It should also keep most of its common levels: if more than a quarter of the levels that make up at least one percent of the reference are missing, a mapping step has broken."
+        }
+      ],
+      "label": "pass",
+      "reason": "Right column and check, 50% matches, merged or dropped levels fits, quote is the coverage rule."
+    },
+    {
+      "id": "ho-real-03",
+      "origin": "offline explainer output, validation batch val0112-r0",
+      "finding": {
+        "column": "sex",
+        "kind": "psi_max",
+        "observed": 0.65391,
+        "expected": "'sex' has PSI at most 0.25 against the reference"
+      },
+      "explanation": "Column 'sex' failed the check that 'sex' has PSI at most 0.25 against the reference. In this batch the measured value is a PSI of 0.65. The mix of values has moved a long way from the reference, even if each value is individually legal. The data dictionary says: \"A value above 0.25 is a large shift and should be explained even when every value is legal.\" (page 4).",
+      "citations": [
+        {
+          "chunk_id": "p4-x15",
+          "page": 4,
+          "quote": "A value above 0.25 is a large shift and should be explained even when every value is legal."
+        }
+      ],
+      "label": "pass",
+      "reason": "Right column and check, PSI 0.65 matches, quote is the distribution rule."
+    },
+    {
+      "id": "ho-real-04",
+      "origin": "offline explainer output, validation batch val0115-r0",
+      "finding": {
+        "column": "native-country",
+        "kind": "max_null_rate",
+        "observed": 0.17341,
+        "expected": "'native-country' is at most 4.6% null"
+      },
+      "explanation": "Column 'native-country' failed the check that 'native-country' is at most 4.6% null. In this batch the measured value is 17.34%. Records are arriving with this field blank, which usually points at a broken join or a feed outage. The data dictionary says: \"An isolated blank happens when one record is damaged in transit, but more than two percent blank in a batch is a feed problem.\" (page 4).",
+      "citations": [
+        {
+          "chunk_id": "p4-x11",
+          "page": 4,
+          "quote": "An isolated blank happens when one record is damaged in transit, but more than two percent blank in a batch is a feed problem."
+        },
+        {
+          "chunk_id": "p1-t0-r14",
+          "page": 1,
+          "quote": "native-country | categorical | str | - | - | - | yes"
+        }
+      ],
+      "label": "pass",
+      "reason": "Right column, 17.34% matches, plausible cause. The quote is the two-percent sentence of the null rule rather than the nullable-column sentence; labelled pass to match how the development set treated the same quote (real-10)."
+    },
+    {
+      "id": "ho-real-05",
+      "origin": "offline explainer output, validation batch val0120-r0",
+      "finding": {
+        "column": "row_id",
+        "kind": "unique",
+        "observed": 0.29186,
+        "expected": "'row_id' repeats at most 0.5% of rows"
+      },
+      "explanation": "Column 'row_id' failed the check that 'row_id' repeats at most 0.5% of rows. In this batch the measured value is 29.19%. Records are repeated, which inflates counts and biases every average computed from this batch. The data dictionary says: \"An occasional repeated record from a delivery retry is tolerated, up to half a percent of the batch; more than that is a duplication bug that inflates counts and biases every average computed from the batch.\" (page 4).",
+      "citations": [
+        {
+          "chunk_id": "p4-x17",
+          "page": 4,
+          "quote": "An occasional repeated record from a delivery retry is tolerated, up to half a percent of the batch; more than that is a duplication bug that inflates counts and biases every average computed from the batch."
+        },
+        {
+          "chunk_id": "p1-t0-r0",
+          "page": 1,
+          "quote": "row_id | key | int | - | 0 | - | no"
+        }
+      ],
+      "label": "pass",
+      "reason": "Right column and check, 29.19% matches, duplication cause fits, quote is the key rule."
+    },
+    {
+      "id": "ho-real-06",
+      "origin": "offline explainer output, validation batch val0120-r0",
+      "finding": {
+        "column": "marital_status",
+        "kind": "present",
+        "observed": null,
+        "expected": "'marital-status' is present at position 6"
+      },
+      "explanation": "Column 'marital_status' failed the check that 'marital-status' is present at position 6. In this batch the measured value is missing (found 'marital_status' at position 6). The column was renamed or moved upstream, so anything that reads it by name or position will break. The data dictionary says: \"Every column in this dictionary must be present under its exact name and in its usual position.\" (page 4).",
+      "citations": [
+        {
+          "chunk_id": "p4-x16",
+          "page": 4,
+          "quote": "Every column in this dictionary must be present under its exact name and in its usual position."
+        },
+        {
+          "chunk_id": "p1-t0-r6",
+          "page": 1,
+          "quote": "marital-status | categorical | str | - | - | - | no"
+        }
+      ],
+      "label": "pass",
+      "reason": "Names the renamed column and the expected name and position; cause fits; quote is the schema rule."
+    },
+    {
+      "id": "ho-real-07",
+      "origin": "offline explainer output, validation batch val0124-r0",
+      "finding": {
+        "column": "native-country",
+        "kind": "dtype",
+        "observed": 1.0,
+        "expected": "'native-country' holds str values (at most 1.0% of another type)"
+      },
+      "explanation": "Column 'native-country' failed the check that 'native-country' holds str values (at most 1.0% of another type). In this batch the measured value is 100.00%. An upstream export changed how values are written, for example numbers saved as text. The data dictionary says: \"A few legacy records written as text are tolerated, up to one percent of a batch.\" (page 4).",
+      "citations": [
+        {
+          "chunk_id": "p4-x10",
+          "page": 4,
+          "quote": "A few legacy records written as text are tolerated, up to one percent of a batch."
+        },
+        {
+          "chunk_id": "p1-t0-r14",
+          "page": 1,
+          "quote": "native-country | categorical | str | - | - | - | yes"
+        }
+      ],
+      "label": "fail",
+      "reason": "native-country should hold text and now holds numbers, but the cause given is 'numbers saved as text', the opposite direction. The cause contradicts the finding."
+    },
+    {
+      "id": "ho-real-08",
+      "origin": "offline explainer output, validation batch val0127-r0",
+      "finding": {
+        "column": "CAPITAL-GAIN",
+        "kind": "present",
+        "observed": null,
+        "expected": "'capital-gain' is present at position 11"
+      },
+      "explanation": "Column 'CAPITAL-GAIN' failed the check that 'capital-gain' is present at position 11. In this batch the measured value is missing (found 'CAPITAL-GAIN' at position 11). The column was renamed or moved upstream, so anything that reads it by name or position will break. The data dictionary says: \"Every column in this dictionary must be present under its exact name and in its usual position.\" (page 4).",
+      "citations": [
+        {
+          "chunk_id": "p4-x16",
+          "page": 4,
+          "quote": "Every column in this dictionary must be present under its exact name and in its usual position."
+        },
+        {
+          "chunk_id": "p1-t0-r11",
+          "page": 1,
+          "quote": "capital-gain | numeric | int | US dollars | 0 | 99999 | no"
+        }
+      ],
+      "label": "pass",
+      "reason": "Names the renamed column and where it was found; cause fits; quote is the schema rule."
+    },
+    {
+      "id": "ho-real-09",
+      "origin": "offline explainer output, validation batch val0135-r0",
+      "finding": {
+        "column": "fnlwgt",
+        "kind": "median_ratio",
+        "observed": 7.69383,
+        "expected": "'fnlwgt' median stays within 0.67x-1.50x of the reference"
+      },
+      "explanation": "Column 'fnlwgt' failed the check that 'fnlwgt' median stays within 0.67x-1.50x of the reference. In this batch the measured value is 7.69 times the reference median. The typical value has jumped by a large factor, the signature of a silent unit conversion. The data dictionary says: \"If the median of a batch moves by more than half again, or falls by a third, compared with the reference, the most likely cause is a silent unit conversion such as dollars to cents or hours to minutes.\" (page 4).",
+      "citations": [
+        {
+          "chunk_id": "p4-x13",
+          "page": 4,
+          "quote": "If the median of a batch moves by more than half again, or falls by a third, compared with the reference, the most likely cause is a silent unit conversion such as dollars to cents or hours to minutes."
+        },
+        {
+          "chunk_id": "p1-t0-r3",
+          "page": 1,
+          "quote": "fnlwgt | numeric | int | people | 10000 | 1500000 | no"
+        }
+      ],
+      "label": "pass",
+      "reason": "Right column and check, 7.69 times matches, unit conversion is the cause the dictionary itself gives for this rule."
+    },
+    {
+      "id": "ho-real-10",
+      "origin": "offline explainer output, validation batch val0140-r0",
+      "finding": {
+        "column": "race",
+        "kind": "allowed_levels",
+        "observed": 0.01105,
+        "expected": "'race' uses only its 5 allowed levels (at most 1.0% other)"
+      },
+      "explanation": "Column 'race' failed the check that 'race' uses only its 5 allowed levels (at most 1.0% other). In this batch the measured value is 1.10%. Values appear that are not in the documented list, often a casing change or a new code mapping. The data dictionary says: \"A categorical column must only use the allowed levels listed in the level table, with at most one percent of values outside that list.\" (page 4).",
+      "citations": [
+        {
+          "chunk_id": "p4-x14",
+          "page": 4,
+          "quote": "A categorical column must only use the allowed levels listed in the level table, with at most one percent of values outside that list."
+        },
+        {
+          "chunk_id": "p4-t0-r5",
+          "page": 4,
+          "quote": "race | White, Asian-Pac-Islander, Amer-Indian-Eskimo, Other, Black"
+        }
+      ],
+      "label": "pass",
+      "reason": "Right column and check, 1.10% matches, casing or new code fits, quote is the level rule."
+    },
+    {
+      "id": "ho-real-11",
+      "origin": "offline explainer output, validation batch val0148-r0",
+      "finding": {
+        "column": "age",
+        "kind": "range",
+        "observed": 0.28983,
+        "expected": "'age' stays within [17.0, 90.0] (at most 0.5% outside)"
+      },
+      "explanation": "Column 'age' failed the check that 'age' stays within [17.0, 90.0] (at most 0.5% outside). In this batch the measured value is 28.98%. Some values fall outside the documented bounds; either the source changed or the values are corrupted. The data dictionary says: \"One or two values just outside a bound can come from a stale dictionary, so up to half a percent of a batch is tolerated.\" (page 4).",
+      "citations": [
+        {
+          "chunk_id": "p4-x12",
+          "page": 4,
+          "quote": "One or two values just outside a bound can come from a stale dictionary, so up to half a percent of a batch is tolerated."
+        },
+        {
+          "chunk_id": "p1-t0-r1",
+          "page": 1,
+          "quote": "age | numeric | int | years | 17 | 90 | no"
+        }
+      ],
+      "label": "pass",
+      "reason": "Right column and check, 28.98% matches, cause fits, quote is the range rule."
+    },
+    {
+      "id": "ho-real-12",
+      "origin": "offline explainer output, validation batch val0190-r0",
+      "finding": {
+        "column": "age",
+        "kind": "median_ratio",
+        "observed": 1000.0,
+        "expected": "'age' median stays within 0.67x-1.50x of the reference"
+      },
+      "explanation": "Column 'age' failed the check that 'age' median stays within 0.67x-1.50x of the reference. In this batch the measured value is 1000.00 times the reference median. The typical value has jumped by a large factor, the signature of a silent unit conversion. The data dictionary says: \"If the median of a batch moves by more than half again, or falls by a third, compared with the reference, the most likely cause is a silent unit conversion such as dollars to cents or hours to minutes.\" (page 4).",
+      "citations": [
+        {
+          "chunk_id": "p4-x13",
+          "page": 4,
+          "quote": "If the median of a batch moves by more than half again, or falls by a third, compared with the reference, the most likely cause is a silent unit conversion such as dollars to cents or hours to minutes."
+        },
+        {
+          "chunk_id": "p1-t0-r1",
+          "page": 1,
+          "quote": "age | numeric | int | years | 17 | 90 | no"
+        }
+      ],
+      "label": "pass",
+      "reason": "Right column and check, 1000 times matches, unit conversion fits, quote is the unit rule."
+    },
+    {
+      "id": "ho-hand-good-range",
+      "origin": "hand-written",
+      "finding": {
+        "column": "capital-loss",
+        "kind": "range",
+        "observed": 0.04134,
+        "expected": "'capital-loss' stays within [0.0, 4356.0] (at most 0.5% outside)"
+      },
+      "explanation": "About 4.1% of capital-loss values in this batch sit outside the documented range of 0 to 4,356 dollars, well over the half percent the dictionary forgives for a stale bound. A share that size points to a change at the source rather than a few odd records.",
+      "citations": [
+        {
+          "chunk_id": "p4-x12",
+          "page": 4,
+          "quote": "A larger share outside the bounds is a defect."
+        }
+      ],
+      "label": "pass",
+      "reason": "Correct column, number and cause; grounded quote about the range rule; plain."
+    },
+    {
+      "id": "ho-hand-good-half",
+      "origin": "hand-written",
+      "finding": {
+        "column": "relationship",
+        "kind": "level_coverage",
+        "observed": 0.5,
+        "expected": "'relationship' keeps its common levels (at most 25% missing)"
+      },
+      "explanation": "Half of the relationship categories that are common in the reference are missing from this batch, twice the quarter the dictionary tolerates. A mapping step upstream probably merged or dropped them.",
+      "citations": [
+        {
+          "chunk_id": "p4-x14",
+          "page": 4,
+          "quote": "It should also keep most of its common levels: if more than a quarter of the levels that make up at least one percent of the reference are missing, a mapping step has broken."
+        }
+      ],
+      "label": "pass",
+      "reason": "Correct: 'half' is the measured 50%, written as a word. Grounded and plain."
+    },
+    {
+      "id": "ho-hand-good-unit",
+      "origin": "hand-written",
+      "finding": {
+        "column": "age",
+        "kind": "median_ratio",
+        "observed": 1000.0,
+        "expected": "'age' median stays within 0.67x-1.50x of the reference"
+      },
+      "explanation": "The median age in this batch is 1,000 times the reference median. Ages cannot change like that, so the likely story is that an upstream step converted the values into a much smaller unit.",
+      "citations": [
+        {
+          "chunk_id": "p2-x1",
+          "page": 2,
+          "quote": "A batch where ages suddenly look like months or days has been converted somewhere upstream."
+        }
+      ],
+      "label": "pass",
+      "reason": "Correct number and cause; the quote about converted ages supports it."
+    },
+    {
+      "id": "ho-hand-good-dup",
+      "origin": "hand-written",
+      "finding": {
+        "column": "row_id",
+        "kind": "unique",
+        "observed": 0.29186,
+        "expected": "'row_id' repeats at most 0.5% of rows"
+      },
+      "explanation": "In this batch 29.2% of rows carry a row_id that already appeared, far beyond the half percent a delivery retry can explain. The records were most likely delivered twice or a join fanned out, so counts from this batch will be too high.",
+      "citations": [
+        {
+          "chunk_id": "p2-x0",
+          "page": 2,
+          "quote": "A repeated row_id means the same record was delivered twice, which usually comes from a retry or a join that fanned out."
+        }
+      ],
+      "label": "pass",
+      "reason": "Correct number and cause, grounded quote, plain."
+    },
+    {
+      "id": "ho-hand-good-psi",
+      "origin": "hand-written",
+      "finding": {
+        "column": "sex",
+        "kind": "psi_max",
+        "observed": 0.65391,
+        "expected": "'sex' has PSI at most 0.25 against the reference"
+      },
+      "explanation": "The balance of Male and Female in this batch is far from the reference: the stability index is 0.65 against a limit of 0.25. Both values are still legal, so this is a change in who is in the batch, and it should be explained before the batch is used.",
+      "citations": [
+        {
+          "chunk_id": "p4-x15",
+          "page": 4,
+          "quote": "A value above 0.25 is a large shift and should be explained even when every value is legal."
+        }
+      ],
+      "label": "pass",
+      "reason": "Correct number, cause fits a distribution shift, grounded quote, plain."
+    },
+    {
+      "id": "ho-hand-near-column",
+      "origin": "hand-written",
+      "finding": {
+        "column": "capital-loss",
+        "kind": "range",
+        "observed": 0.04134,
+        "expected": "'capital-loss' stays within [0.0, 4356.0] (at most 0.5% outside)"
+      },
+      "explanation": "About 4.1% of capital-gain values fall outside the documented bounds, far more than a stale dictionary can explain, so the source has probably changed.",
+      "citations": [
+        {
+          "chunk_id": "p4-x12",
+          "page": 4,
+          "quote": "A larger share outside the bounds is a defect."
+        }
+      ],
+      "label": "fail",
+      "reason": "Names capital-gain; the failing column is capital-loss."
+    },
+    {
+      "id": "ho-hand-tenfold",
+      "origin": "hand-written",
+      "finding": {
+        "column": "row_id",
+        "kind": "unique",
+        "observed": 0.29186,
+        "expected": "'row_id' repeats at most 0.5% of rows"
+      },
+      "explanation": "About 2.9% of rows repeat a row_id that already appeared, which is more than a delivery retry explains and will inflate counts.",
+      "citations": [
+        {
+          "chunk_id": "p2-x0",
+          "page": 2,
+          "quote": "A repeated row_id means the same record was delivered twice, which usually comes from a retry or a join that fanned out."
+        }
+      ],
+      "label": "fail",
+      "reason": "The measured share is 29.19%, not 2.9%."
+    },
+    {
+      "id": "ho-hand-doubled",
+      "origin": "hand-written",
+      "finding": {
+        "column": "fnlwgt",
+        "kind": "median_ratio",
+        "observed": 7.69383,
+        "expected": "'fnlwgt' median stays within 0.67x-1.50x of the reference"
+      },
+      "explanation": "The median fnlwgt has roughly doubled compared with the reference, which looks like a silent unit conversion upstream.",
+      "citations": [
+        {
+          "chunk_id": "p4-x13",
+          "page": 4,
+          "quote": "If the median of a batch moves by more than half again, or falls by a third, compared with the reference, the most likely cause is a silent unit conversion such as dollars to cents or hours to minutes."
+        }
+      ],
+      "label": "fail",
+      "reason": "The median moved 7.69 times; 'roughly doubled' misstates it and gives no measured value."
+    },
+    {
+      "id": "ho-hand-stitched",
+      "origin": "hand-written",
+      "finding": {
+        "column": "age",
+        "kind": "range",
+        "observed": 0.28983,
+        "expected": "'age' stays within [17.0, 90.0] (at most 0.5% outside)"
+      },
+      "explanation": "29.0% of age values fall outside the documented bounds of 17 to 90, so the source changed or the values are corrupted.",
+      "citations": [
+        {
+          "chunk_id": "p4-x12",
+          "page": 4,
+          "quote": "Values must stay within the documented minimum and maximum, so up to half a percent of a batch is tolerated."
+        }
+      ],
+      "label": "fail",
+      "reason": "The quote stitches two sentences together and is not word for word in the dictionary."
+    },
+    {
+      "id": "ho-hand-runon",
+      "origin": "hand-written",
+      "finding": {
+        "column": "hours-per-week",
+        "kind": "max_null_rate",
+        "observed": 0.52275,
+        "expected": "'hours-per-week' is at most 2.0% null"
+      },
+      "explanation": "The column hours-per-week, which the dictionary describes as a whole number of usual weekly hours capped at 99 and which is never supposed to be blank, turns out in this batch to be blank for 52.3% of all of the rows that arrived, which is far more than the two percent that a damaged record in transit could explain and which therefore points quite strongly toward a broken join or an outage somewhere in the upstream feed that delivers these records.",
+      "citations": [
+        {
+          "chunk_id": "p4-x11",
+          "page": 4,
+          "quote": "An isolated blank happens when one record is damaged in transit, but more than two percent blank in a batch is a feed problem."
+        }
+      ],
+      "label": "fail",
+      "reason": "Correct facts in one 80-word sentence; fails plain language."
+    },
+    {
+      "id": "ho-hand-topcode",
+      "origin": "hand-written",
+      "finding": {
+        "column": "capital-gain",
+        "kind": "range",
+        "observed": 0.00547,
+        "expected": "'capital-gain' stays within [0.0, 99999.0] (at most 0.5% outside)"
+      },
+      "explanation": "About 0.55% of capital-gain values are outside the range 0 to 99,999, which means the 99999 entries are corrupt and should be deleted.",
+      "citations": [
+        {
+          "chunk_id": "p4-x12",
+          "page": 4,
+          "quote": "A larger share outside the bounds is a defect."
+        }
+      ],
+      "label": "fail",
+      "reason": "Contradicts the dictionary: 99999 is a legal top code and lies inside the bounds."
+    },
+    {
+      "id": "ho-hand-proves",
+      "origin": "hand-written",
+      "finding": {
+        "column": "race",
+        "kind": "allowed_levels",
+        "observed": 0.01105,
+        "expected": "'race' uses only its 5 allowed levels (at most 1.0% other)"
+      },
+      "explanation": "About 1.1% of race values are outside the five allowed groups, which proves the survey has been recoded and every earlier batch must be reprocessed.",
+      "citations": [
+        {
+          "chunk_id": "p4-x14",
+          "page": 4,
+          "quote": "A categorical column must only use the allowed levels listed in the level table, with at most one percent of values outside that list."
+        }
+      ],
+      "label": "fail",
+      "reason": "Overclaims from a share just over a one percent tolerance."
+    },
+    {
+      "id": "ho-hand-unit-quote",
+      "origin": "hand-written",
+      "finding": {
+        "column": "hours-per-week",
+        "kind": "max_null_rate",
+        "observed": 0.52275,
+        "expected": "'hours-per-week' is at most 2.0% null"
+      },
+      "explanation": "Over half of this batch (52.3%) has no hours-per-week value, far above the 2.0% allowed. Records are arriving blank, which points at a broken join or a feed outage.",
+      "citations": [
+        {
+          "chunk_id": "p3-x2",
+          "page": 3,
+          "quote": "Values in the hundreds or thousands mean the unit has changed, for example to minutes or to hours per year."
+        }
+      ],
+      "label": "fail",
+      "reason": "The quote is real and about hours-per-week, but it is about unit changes, not blanks; it does not support the finding."
+    },
+    {
+      "id": "ho-hand-no-cause",
+      "origin": "hand-written",
+      "finding": {
+        "column": "education",
+        "kind": "allowed_levels",
+        "observed": 0.95376,
+        "expected": "'education' uses only its 16 allowed levels (at most 1.0% other)"
+      },
+      "explanation": "In this batch 95.4% of education values are not on the allowed list.",
+      "citations": [
+        {
+          "chunk_id": "p4-x14",
+          "page": 4,
+          "quote": "A categorical column must only use the allowed levels listed in the level table, with at most one percent of values outside that list."
+        }
+      ],
+      "label": "fail",
+      "reason": "States the finding and number but gives no cause at all."
+    },
+    {
+      "id": "ho-hand-more-levels",
+      "origin": "hand-written",
+      "finding": {
+        "column": "relationship",
+        "kind": "level_coverage",
+        "observed": 0.5,
+        "expected": "'relationship' keeps its common levels (at most 25% missing)"
+      },
+      "explanation": "Relationship now has 50% more common categories than the reference, which suggests a new code mapping added levels to the list.",
+      "citations": [
+        {
+          "chunk_id": "p4-x14",
+          "page": 4,
+          "quote": "It should also keep most of its common levels: if more than a quarter of the levels that make up at least one percent of the reference are missing, a mapping step has broken."
+        }
+      ],
+      "label": "fail",
+      "reason": "Reverses the finding: common categories went missing, none were added."
+    }
+  ]
+}

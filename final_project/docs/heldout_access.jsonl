@@ -13,3 +13,5 @@
 {"time": "2026-12-04T22:50:47", "what": "features", "caller": "train.py:main"}
 {"time": "2026-12-04T22:53:09", "what": "frames", "caller": "evaluate.py:evaluate_contract"}
 {"time": "2026-12-04T22:53:57", "what": "frames", "caller": "evaluate.py:evaluate_explanations"}
+{"time": "2026-12-05T11:49:52", "what": "frames", "caller": "evaluate.py:evaluate_contract"}
+{"time": "2026-12-05T11:50:18", "what": "frames", "caller": "evaluate.py:evaluate_explanations"}

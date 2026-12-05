@@ -15,8 +15,9 @@ Decided before building, and checked at the end:
 | Detector beats hand-written threshold rules on held-out PR-AUC | clear gap, intervals not overlapping | 0.856 vs 0.678, intervals 0.817-0.892 vs 0.627-0.730 |
 | Task is not trivially easy | best model below 0.95 PR-AUC | 0.856 after one injector rebuild (iteration 1 was 0.970) |
 | Few false alarms at the operating point | precision of at least 0.9 | 0.970 |
-| Every explanation cites a dictionary passage that exists | 100% of citations grounded | 100% (offline explainer) |
-| Explanation judge validated, not trusted | agreement with hand labels reported | accuracy 0.963, kappa 0.924 (judge v1) |
+| Every explanation cites a dictionary passage that exists | 100% of citations grounded | 100% (offline explainer, grounded by construction) |
+| The grounding check can actually fail | rejects fabricated, altered, truncated and paraphrased quotes | 20/20, and 9/9 genuine quotes accepted; it cannot judge relevance (0/5 irrelevant quotes caught, left to the judge) |
+| Explanation judge validated, not trusted | agreement with hand labels it was not tuned on | accuracy 0.714, kappa 0.381 on 28 held-out items: **not met**. The keyword judge misses semantic errors |
 | Full training on a laptop | under 10 minutes | about 100 seconds |
 | Costs nothing | free tools, free tier only | met |
 

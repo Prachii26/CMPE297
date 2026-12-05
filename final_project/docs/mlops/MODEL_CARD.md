@@ -29,6 +29,9 @@
 
 Headline: PR-AUC **0.856** (95% batch-bootstrap interval 0.817-0.892). A random scorer gets 0.052. At the chosen threshold: precision 0.970, recall 0.767.
 
+Without duplicate explosion: PR-AUC **0.820** (interval 0.772-0.864; random scorer 0.044). That type scores 1.00 only because the injector leaves a gap between harmless retries and real duplication, so the lower figure is the fairer one.
+
+
 | approach | PR-AUC | ROC-AUC | F1 |
 |---|---|---|---|
 | hgb | 0.856 | 0.961 | 0.857 |

@@ -1,4 +1,4 @@
-"""DataPact demo app (Streamlit). Live inference on a batch you pick, upload, or break on purpose.
+r"""DataPact demo app (Streamlit). Live inference on a batch you pick, upload, or break on purpose.
 
     .\.venv\Scripts\streamlit.exe run app\streamlit_app.py
 

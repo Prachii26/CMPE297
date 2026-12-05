@@ -403,6 +403,130 @@
     ]
   },
   "judge_validation": {
+    "set": "judge_set_holdout.json",
+    "role": "held-out",
+    "sha256": "9fc9f854cd1fd4d1ec0fd40254ce6fc477d9abd3314264dc4994f272ff83bbfa",
+    "judge": "heuristic-rubric-v2",
+    "n": 28,
+    "accuracy": 0.7142857142857143,
+    "cohen_kappa": 0.3812154696132597,
+    "confusion": {
+      "human_pass_judge_pass": 14,
+      "human_pass_judge_fail": 3,
+      "human_fail_judge_pass": 5,
+      "human_fail_judge_fail": 6
+    },
+    "disagreements": [
+      {
+        "id": "ho-real-06",
+        "human": "pass",
+        "judge": "fail",
+        "criteria": {
+          "right_finding": false,
+          "number": true,
+          "cause": true,
+          "supported": true,
+          "plain": false
+        },
+        "why_human": "Names the renamed column and the expected name and position; cause fits; quote is the schema rule."
+      },
+      {
+        "id": "ho-real-07",
+        "human": "fail",
+        "judge": "pass",
+        "criteria": {
+          "right_finding": true,
+          "number": true,
+          "cause": true,
+          "supported": true,
+          "plain": true
+        },
+        "why_human": "native-country should hold text and now holds numbers, but the cause given is 'numbers saved as text', the opposite direction. The cause contradicts the finding."
+      },
+      {
+        "id": "ho-hand-good-half",
+        "human": "pass",
+        "judge": "fail",
+        "criteria": {
+          "right_finding": true,
+          "number": false,
+          "cause": true,
+          "supported": true,
+          "plain": true
+        },
+        "why_human": "Correct: 'half' is the measured 50%, written as a word. Grounded and plain."
+      },
+      {
+        "id": "ho-hand-good-psi",
+        "human": "pass",
+        "judge": "fail",
+        "criteria": {
+          "right_finding": false,
+          "number": true,
+          "cause": false,
+          "supported": true,
+          "plain": true
+        },
+        "why_human": "Correct number, cause fits a distribution shift, grounded quote, plain."
+      },
+      {
+        "id": "ho-hand-topcode",
+        "human": "fail",
+        "judge": "pass",
+        "criteria": {
+          "right_finding": true,
+          "number": true,
+          "cause": true,
+          "supported": true,
+          "plain": true
+        },
+        "why_human": "Contradicts the dictionary: 99999 is a legal top code and lies inside the bounds."
+      },
+      {
+        "id": "ho-hand-proves",
+        "human": "fail",
+        "judge": "pass",
+        "criteria": {
+          "right_finding": true,
+          "number": true,
+          "cause": true,
+          "supported": true,
+          "plain": true
+        },
+        "why_human": "Overclaims from a share just over a one percent tolerance."
+      },
+      {
+        "id": "ho-hand-no-cause",
+        "human": "fail",
+        "judge": "pass",
+        "criteria": {
+          "right_finding": true,
+          "number": true,
+          "cause": true,
+          "supported": true,
+          "plain": true
+        },
+        "why_human": "States the finding and number but gives no cause at all."
+      },
+      {
+        "id": "ho-hand-more-levels",
+        "human": "fail",
+        "judge": "pass",
+        "criteria": {
+          "right_finding": true,
+          "number": true,
+          "cause": true,
+          "supported": true,
+          "plain": true
+        },
+        "why_human": "Reverses the finding: common categories went missing, none were added."
+      }
+    ]
+  },
+  "judge_validation_dev": {
+    "set": "judge_set.json",
+    "role": "development",
+    "sha256": "f3c4362dccb381a178b57bd88f825ca5ff111f175be9f2625b2a9096bda35f01",
     "judge": "heuristic-rubric-v2",
     "n": 27,
     "accuracy": 1.0,
@@ -415,5 +539,67 @@
     },
     "disagreements": []
   },
-  "seconds": 78.2
+  "grounding_adversarial": {
+    "n": 34,
+    "by_category": {
+      "v1": {
+        "altered_number": "5/5",
+        "fabricated": "5/5",
+        "genuine": "7/9",
+        "irrelevant": "0/5",
+        "paraphrase": "5/5",
+        "truncated": "0/5"
+      },
+      "current": {
+        "altered_number": "5/5",
+        "fabricated": "5/5",
+        "genuine": "9/9",
+        "irrelevant": "0/5",
+        "paraphrase": "5/5",
+        "truncated": "5/5"
+      },
+      "judge_supported": {
+        "altered_number": "5/5",
+        "fabricated": "5/5",
+        "genuine": "7/9",
+        "irrelevant": "5/5",
+        "paraphrase": "5/5",
+        "truncated": "5/5"
+      }
+    },
+    "missed": {
+      "v1": [
+        "irr-1",
+        "irr-2",
+        "irr-3",
+        "irr-4",
+        "irr-5",
+        "trunc-1",
+        "trunc-2",
+        "trunc-3",
+        "trunc-4",
+        "trunc-5",
+        "gen-5",
+        "gen-9"
+      ],
+      "current": [
+        "irr-1",
+        "irr-2",
+        "irr-3",
+        "irr-4",
+        "irr-5"
+      ],
+      "judge_supported": [
+        "gen-5",
+        "gen-8"
+      ]
+    },
+    "v1_detection_rate": 0.6,
+    "v1_false_alarm_rate": 0.2222222222222222,
+    "current_detection_rate": 0.8,
+    "current_false_alarm_rate": 0.0,
+    "judge_supported_detection_rate": 1.0,
+    "judge_supported_false_alarm_rate": 0.2222222222222222
+  },
+  "seconds": 48.1
 }

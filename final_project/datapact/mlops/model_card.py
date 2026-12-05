@@ -33,6 +33,13 @@ def build() -> Path:
                  f"false alarms; model or contract recall {c['model_or_contract']['recall']:.3f} at "
                  f"{c['model_or_contract']['false_alarms']} false alarms; model and contract precision "
                  f"{c['model_and_contract']['precision']:.3f}.\n")
+    nd = ex.get("headline_without_duplicate_explosion", {})
+    nodup = ""
+    if nd:
+        nodup = (f"\nWithout duplicate explosion: PR-AUC **{nd['hgb']['without']:.3f}** (interval "
+                 f"{nd['hgb']['without_ci95'][0]:.3f}-{nd['hgb']['without_ci95'][1]:.3f}; random scorer "
+                 f"{nd['positive_rate']['without']:.3f}). That type scores 1.00 only because the injector leaves a gap "
+                 f"between harmless retries and real duplication, so the lower figure is the fairer one.\n")
     champ = reg.get("champion", {})
     text = f"""# Model card: DataPact defect detector
 
@@ -64,6 +71,7 @@ def build() -> Path:
 ## Metrics (held-out)
 
 Headline: PR-AUC **{h['pr_auc']:.3f}** (95% batch-bootstrap interval {ci.get('ci_low', float('nan')):.3f}-{ci.get('ci_high', float('nan')):.3f}). A random scorer gets {m['positive_rate']['test']:.3f}. At the chosen threshold: precision {h['precision']:.3f}, recall {h['recall']:.3f}.
+{nodup}
 
 | approach | PR-AUC | ROC-AUC | F1 |
 |---|---|---|---|

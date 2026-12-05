@@ -100,3 +100,28 @@ def test_heuristic_judge_catches_the_planted_flaws(d):
     assert by_id["hand-wrong-number"]["criteria"]["number"] is False
     assert by_id["hand-jargon"]["criteria"]["plain"] is False
     assert by_id["hand-good-paraphrase-1"]["verdict"] == "pass"
+
+
+def test_grounding_rejects_quotes_cut_inside_a_number(d):
+    assert d.grounded("the largest value in the source is 4356", 3)
+    assert not d.grounded("the largest value in the source is 435", 3)
+    assert not d.grounded("age | numeric | int | years | 17 | 9", 1)
+    assert d.grounded("age | numeric | int | years | 17 | 90 | no", 1)
+
+
+def test_grounding_accepts_formatting_variants_but_not_altered_words(d):
+    assert d.grounded("an upstream export has changed the column’s type.", 4)   # curly apostrophe, lower-case start
+    assert not d.grounded("A value above 0.20 is a large shift", 4)
+    assert not d.grounded("Private and private are the same values.", 4)
+
+
+def test_judge_sets_are_disjoint_and_labelled():
+    import json
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent / "eval"
+    dev = json.loads((root / "judge_set.json").read_text(encoding="utf-8"))["items"]
+    held = json.loads((root / "judge_set_holdout.json").read_text(encoding="utf-8"))["items"]
+    assert 25 <= len(held) <= 30
+    assert not {it["explanation"] for it in dev} & {it["explanation"] for it in held}
+    assert {it["label"] for it in held} == {"pass", "fail"}
+    assert len({it["id"] for it in dev + held}) == len(dev) + len(held)

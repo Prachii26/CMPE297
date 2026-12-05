@@ -13,8 +13,14 @@ here than semantic recall: the dictionary is a few pages long and the queries
 are column names.
 
 `grounded(quote, page)` is the groundedness check used by the evaluator: a
-cited quote counts only if it appears word-for-word (after collapsing
-whitespace) in that page's parsed text or in one of its parsed table rows.
+cited quote counts only if it appears word-for-word in that page's parsed text
+or in one of its parsed table rows. Before comparing, whitespace is collapsed,
+curly quotes and dashes are made straight, and the case of the quote's first
+letter is ignored (quoting from mid-sentence lower-cases it). The match must
+start and end on a token boundary, so a quote cut off inside a number
+("...the largest value is 435" from "...is 4356") does not count. v1 of this
+check had neither the boundary rule nor the normalisation; the adversarial set
+in eval/grounding_adversarial.json is what showed both gaps.
 """
 from __future__ import annotations
 
@@ -33,6 +39,31 @@ SECTION = re.compile(r"^(\d+(?:\.\d+)*)\.?\s+\S")
 
 def norm(text: str) -> str:
     return re.sub(r"\s+", " ", str(text)).strip()
+
+
+TYPOGRAPHIC = str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"', "–": "-", "—": "-"})
+
+
+def canon(text: str) -> str:
+    """Whitespace collapsed and typographic quotes and dashes made plain, for quote matching."""
+    return norm(text).translate(TYPOGRAPHIC)
+
+
+def occurs_whole(quote: str, source: str) -> bool:
+    """True if `quote` occurs in `source` starting and ending on token boundaries.
+
+    The first letter's case is ignored; everything else must match exactly."""
+    if not quote:
+        return False
+    first = quote[0]
+    head = f"[{re.escape(first.lower())}{re.escape(first.upper())}]" if first.isalpha() else re.escape(first)
+    for m in re.finditer(head + re.escape(quote[1:]), source):
+        before = source[m.start() - 1] if m.start() > 0 else " "
+        after = source[m.end()] if m.end() < len(source) else " "
+        if (quote[0].isalnum() and before.isalnum()) or (quote[-1].isalnum() and after.isalnum()):
+            continue
+        return True
+    return False
 
 
 @dataclass
@@ -128,12 +159,12 @@ class Dictionary:
         return next((c for c in self.chunks if c.id == chunk_id), None)
 
     def grounded(self, quote: str, page: int) -> bool:
-        q = norm(quote)
+        q = canon(quote)
         if len(q) < 8:
             return False
-        if q in self.page_text.get(page, ""):
+        if occurs_whole(q, canon(self.page_text.get(page, ""))):
             return True
-        return any(q in r for r in self.page_rows.get(page, []))
+        return any(occurs_whole(q, canon(r)) for r in self.page_rows.get(page, []))
 
     def to_records(self) -> list[dict]:
         return [asdict(c) for c in self.chunks]

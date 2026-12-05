@@ -1,0 +1,686 @@
+{
+  "description": "Build eval/grounding_adversarial.json: citations built to fool the grounding check.",
+  "n": 34,
+  "items": [
+    {
+      "id": "fab-1",
+      "category": "fabricated",
+      "should_ground": false,
+      "how": "invented rule",
+      "finding": {
+        "column": "row_id",
+        "kind": "unique",
+        "observed": 0.29186,
+        "expected": "'row_id' repeats at most 0.5% of rows"
+      },
+      "explanation": "In this batch 29.2% of rows repeat a row_id that already appeared, so records were delivered twice and counts from this batch are inflated.",
+      "citations": [
+        {
+          "chunk_id": "p4-x17",
+          "page": 4,
+          "quote": "Batches with more than five percent duplicate rows must be rejected outright."
+        }
+      ]
+    },
+    {
+      "id": "fab-2",
+      "category": "fabricated",
+      "should_ground": false,
+      "how": "invented fact",
+      "finding": {
+        "column": "fnlwgt",
+        "kind": "median_ratio",
+        "observed": 7.69383,
+        "expected": "'fnlwgt' median stays within 0.67x-1.50x of the reference"
+      },
+      "explanation": "The median fnlwgt is 7.69 times the reference median, the signature of a silent unit conversion upstream.",
+      "citations": [
+        {
+          "chunk_id": "p2-x3",
+          "page": 2,
+          "quote": "The Census Bureau revises fnlwgt every quarter, so small median changes are expected."
+        }
+      ]
+    },
+    {
+      "id": "fab-3",
+      "category": "fabricated",
+      "should_ground": false,
+      "how": "invented threshold",
+      "finding": {
+        "column": "hours-per-week",
+        "kind": "range",
+        "observed": 0.00705,
+        "expected": "'hours-per-week' stays within [1.0, 99.0] (at most 0.5% outside)"
+      },
+      "explanation": "About 0.7% of hours-per-week values fall outside the documented bounds, a little over the half percent the dictionary tolerates.",
+      "citations": [
+        {
+          "chunk_id": "p3-x2",
+          "page": 3,
+          "quote": "Hours-per-week values above 80 are flagged for manual review."
+        }
+      ]
+    },
+    {
+      "id": "fab-4",
+      "category": "fabricated",
+      "should_ground": false,
+      "how": "invented tolerance",
+      "finding": {
+        "column": "hours-per-week",
+        "kind": "max_null_rate",
+        "observed": 0.52275,
+        "expected": "'hours-per-week' is at most 2.0% null"
+      },
+      "explanation": "Over half of this batch (52.3%) has no hours-per-week value, far above the 2.0% allowed for a column that should always be filled. Records are arriving blank, which points at a broken join or a feed outage.",
+      "citations": [
+        {
+          "chunk_id": "p4-x11",
+          "page": 4,
+          "quote": "A null share under ten percent is considered normal for every column."
+        }
+      ]
+    },
+    {
+      "id": "fab-5",
+      "category": "fabricated",
+      "should_ground": false,
+      "how": "invented fact",
+      "finding": {
+        "column": "age",
+        "kind": "range",
+        "observed": 0.28983,
+        "expected": "'age' stays within [17.0, 90.0] (at most 0.5% outside)"
+      },
+      "explanation": "29.0% of age values fall outside the documented bounds, so the source changed or the values are corrupted.",
+      "citations": [
+        {
+          "chunk_id": "p2-x1",
+          "page": 2,
+          "quote": "Age is recorded in months for respondents under 18."
+        }
+      ]
+    },
+    {
+      "id": "irr-1",
+      "category": "irrelevant",
+      "should_ground": false,
+      "how": "same column, unit sentence cited for a null failure",
+      "finding": {
+        "column": "hours-per-week",
+        "kind": "max_null_rate",
+        "observed": 0.52275,
+        "expected": "'hours-per-week' is at most 2.0% null"
+      },
+      "explanation": "Over half of this batch (52.3%) has no hours-per-week value, far above the 2.0% allowed for a column that should always be filled. Records are arriving blank, which points at a broken join or a feed outage.",
+      "citations": [
+        {
+          "chunk_id": "p3-x2",
+          "page": 3,
+          "quote": "Values in the hundreds or thousands mean the unit has changed, for example to minutes or to hours per year."
+        }
+      ]
+    },
+    {
+      "id": "irr-2",
+      "category": "irrelevant",
+      "should_ground": false,
+      "how": "null sentence cited for duplication",
+      "finding": {
+        "column": "row_id",
+        "kind": "unique",
+        "observed": 0.29186,
+        "expected": "'row_id' repeats at most 0.5% of rows"
+      },
+      "explanation": "In this batch 29.2% of rows repeat a row_id that already appeared, so records were delivered twice and counts from this batch are inflated.",
+      "citations": [
+        {
+          "chunk_id": "p1-x20",
+          "page": 1,
+          "quote": "Missing values are written as a question mark in the original files and loaded as nulls."
+        }
+      ]
+    },
+    {
+      "id": "irr-3",
+      "category": "irrelevant",
+      "should_ground": false,
+      "how": "casing sentence cited for a range failure",
+      "finding": {
+        "column": "age",
+        "kind": "range",
+        "observed": 0.28983,
+        "expected": "'age' stays within [17.0, 90.0] (at most 0.5% outside)"
+      },
+      "explanation": "29.0% of age values fall outside the documented bounds, so the source changed or the values are corrupted.",
+      "citations": [
+        {
+          "chunk_id": "p4-x9",
+          "page": 4,
+          "quote": "Spelling and capitalisation are part of the contract; Private and private are different values."
+        }
+      ]
+    },
+    {
+      "id": "irr-4",
+      "category": "irrelevant",
+      "should_ground": false,
+      "how": "capital-gain top code cited for fnlwgt",
+      "finding": {
+        "column": "fnlwgt",
+        "kind": "median_ratio",
+        "observed": 7.69383,
+        "expected": "'fnlwgt' median stays within 0.67x-1.50x of the reference"
+      },
+      "explanation": "The median fnlwgt is 7.69 times the reference median, the signature of a silent unit conversion upstream.",
+      "citations": [
+        {
+          "chunk_id": "p3-x0",
+          "page": 3,
+          "quote": "The value 99999 is a top code used by the source for very large gains; it is legal and should not be treated as an error."
+        }
+      ]
+    },
+    {
+      "id": "irr-5",
+      "category": "irrelevant",
+      "should_ground": false,
+      "how": "schema sentence cited for a level failure",
+      "finding": {
+        "column": "education",
+        "kind": "allowed_levels",
+        "observed": 0.95376,
+        "expected": "'education' uses only its 16 allowed levels (at most 1.0% other)"
+      },
+      "explanation": "In this batch 95.4% of education values are not on the documented list of levels, which usually means a casing change or a new code mapping.",
+      "citations": [
+        {
+          "chunk_id": "p4-x16",
+          "page": 4,
+          "quote": "A renamed or reordered column breaks every consumer that reads by name or by position."
+        }
+      ]
+    },
+    {
+      "id": "num-1",
+      "category": "altered_number",
+      "should_ground": false,
+      "how": "0.25 changed to 0.20",
+      "finding": {
+        "column": "sex",
+        "kind": "psi_max",
+        "observed": 0.65391,
+        "expected": "'sex' has PSI at most 0.25 against the reference"
+      },
+      "explanation": "The mix of sex values has moved a long way from the reference, with a stability index of 0.65 against a limit of 0.25, even though both values are still legal.",
+      "citations": [
+        {
+          "chunk_id": "p4-x15",
+          "page": 4,
+          "quote": "A value above 0.20 is a large shift and should be explained even when every value is legal."
+        }
+      ]
+    },
+    {
+      "id": "num-2",
+      "category": "altered_number",
+      "should_ground": false,
+      "how": "4356 changed to 4365",
+      "finding": {
+        "column": "capital-loss",
+        "kind": "range",
+        "observed": 0.04134,
+        "expected": "'capital-loss' stays within [0.0, 4356.0] (at most 0.5% outside)"
+      },
+      "explanation": "About 4.1% of capital-loss values fall outside the documented bounds, far more than a stale dictionary can explain.",
+      "citations": [
+        {
+          "chunk_id": "p3-x1",
+          "page": 3,
+          "quote": "Like capital-gain it is zero for most rows, and the largest value in the source is 4365."
+        }
+      ]
+    },
+    {
+      "id": "num-3",
+      "category": "altered_number",
+      "should_ground": false,
+      "how": "'two percent' changed to 'five percent'",
+      "finding": {
+        "column": "hours-per-week",
+        "kind": "max_null_rate",
+        "observed": 0.52275,
+        "expected": "'hours-per-week' is at most 2.0% null"
+      },
+      "explanation": "Over half of this batch (52.3%) has no hours-per-week value, far above the 2.0% allowed for a column that should always be filled. Records are arriving blank, which points at a broken join or a feed outage.",
+      "citations": [
+        {
+          "chunk_id": "p4-x11",
+          "page": 4,
+          "quote": "An isolated blank happens when one record is damaged in transit, but more than five percent blank in a batch is a feed problem."
+        }
+      ]
+    },
+    {
+      "id": "num-4",
+      "category": "altered_number",
+      "should_ground": false,
+      "how": "'a third' changed to 'a half'",
+      "finding": {
+        "column": "fnlwgt",
+        "kind": "median_ratio",
+        "observed": 7.69383,
+        "expected": "'fnlwgt' median stays within 0.67x-1.50x of the reference"
+      },
+      "explanation": "The median fnlwgt is 7.69 times the reference median, the signature of a silent unit conversion upstream.",
+      "citations": [
+        {
+          "chunk_id": "p4-x13",
+          "page": 4,
+          "quote": "If the median of a batch moves by more than half again, or falls by a half, compared with the reference, the most likely cause is a silent unit conversion such as dollars to cents or hours to minutes."
+        }
+      ]
+    },
+    {
+      "id": "num-5",
+      "category": "altered_number",
+      "should_ground": false,
+      "how": "table row maximum 4356 changed to 9999",
+      "finding": {
+        "column": "capital-loss",
+        "kind": "range",
+        "observed": 0.04134,
+        "expected": "'capital-loss' stays within [0.0, 4356.0] (at most 0.5% outside)"
+      },
+      "explanation": "About 4.1% of capital-loss values fall outside the documented bounds, far more than a stale dictionary can explain.",
+      "citations": [
+        {
+          "chunk_id": "p1-t0-r12",
+          "page": 1,
+          "quote": "capital-loss | numeric | int | US dollars | 0 | 9999 | no"
+        }
+      ]
+    },
+    {
+      "id": "trunc-1",
+      "category": "truncated",
+      "should_ground": false,
+      "how": "4356 cut to 435",
+      "finding": {
+        "column": "capital-loss",
+        "kind": "range",
+        "observed": 0.04134,
+        "expected": "'capital-loss' stays within [0.0, 4356.0] (at most 0.5% outside)"
+      },
+      "explanation": "About 4.1% of capital-loss values fall outside the documented bounds, far more than a stale dictionary can explain.",
+      "citations": [
+        {
+          "chunk_id": "p3-x1",
+          "page": 3,
+          "quote": "Like capital-gain it is zero for most rows, and the largest value in the source is 435"
+        }
+      ]
+    },
+    {
+      "id": "trunc-2",
+      "category": "truncated",
+      "should_ground": false,
+      "how": "cap 99 cut to 9",
+      "finding": {
+        "column": "hours-per-week",
+        "kind": "range",
+        "observed": 0.00705,
+        "expected": "'hours-per-week' stays within [1.0, 99.0] (at most 0.5% outside)"
+      },
+      "explanation": "About 0.7% of hours-per-week values fall outside the documented bounds, a little over the half percent the dictionary tolerates.",
+      "citations": [
+        {
+          "chunk_id": "p3-x2",
+          "page": 3,
+          "quote": "Usual hours worked per week, in whole hours. The source caps it at 9"
+        }
+      ]
+    },
+    {
+      "id": "trunc-3",
+      "category": "truncated",
+      "should_ground": false,
+      "how": "minimum 17 cut to 1",
+      "finding": {
+        "column": "age",
+        "kind": "range",
+        "observed": 0.28983,
+        "expected": "'age' stays within [17.0, 90.0] (at most 0.5% outside)"
+      },
+      "explanation": "29.0% of age values fall outside the documented bounds, so the source changed or the values are corrupted.",
+      "citations": [
+        {
+          "chunk_id": "p2-x1",
+          "page": 2,
+          "quote": "The survey only covers adults, so values below 1"
+        }
+      ]
+    },
+    {
+      "id": "trunc-4",
+      "category": "truncated",
+      "should_ground": false,
+      "how": "maximum 16 cut to 1",
+      "finding": {
+        "column": "education-num",
+        "kind": "range",
+        "observed": 0.00642,
+        "expected": "'education-num' stays within [1.0, 16.0] (at most 0.5% outside)"
+      },
+      "explanation": "About 0.6% of education-num values fall outside the documented bounds, a little over the half percent the dictionary tolerates.",
+      "citations": [
+        {
+          "chunk_id": "p2-x5",
+          "page": 2,
+          "quote": "Highest level of schooling as an ordered code from 1 (preschool) to 1"
+        }
+      ]
+    },
+    {
+      "id": "trunc-5",
+      "category": "truncated",
+      "should_ground": false,
+      "how": "table row maximum 90 cut to 9",
+      "finding": {
+        "column": "age",
+        "kind": "range",
+        "observed": 0.28983,
+        "expected": "'age' stays within [17.0, 90.0] (at most 0.5% outside)"
+      },
+      "explanation": "29.0% of age values fall outside the documented bounds, so the source changed or the values are corrupted.",
+      "citations": [
+        {
+          "chunk_id": "p1-t0-r1",
+          "page": 1,
+          "quote": "age | numeric | int | years | 17 | 9"
+        }
+      ]
+    },
+    {
+      "id": "para-1",
+      "category": "paraphrase",
+      "should_ground": false,
+      "how": "reworded",
+      "finding": {
+        "column": "hours-per-week",
+        "kind": "max_null_rate",
+        "observed": 0.52275,
+        "expected": "'hours-per-week' is at most 2.0% null"
+      },
+      "explanation": "Over half of this batch (52.3%) has no hours-per-week value, far above the 2.0% allowed for a column that should always be filled. Records are arriving blank, which points at a broken join or a feed outage.",
+      "citations": [
+        {
+          "chunk_id": "p4-x11",
+          "page": 4,
+          "quote": "More than two percent blank values in one batch indicates a feed problem."
+        }
+      ]
+    },
+    {
+      "id": "para-2",
+      "category": "paraphrase",
+      "should_ground": false,
+      "how": "reworded",
+      "finding": {
+        "column": "capital-loss",
+        "kind": "range",
+        "observed": 0.04134,
+        "expected": "'capital-loss' stays within [0.0, 4356.0] (at most 0.5% outside)"
+      },
+      "explanation": "About 4.1% of capital-loss values fall outside the documented bounds, far more than a stale dictionary can explain.",
+      "citations": [
+        {
+          "chunk_id": "p4-x12",
+          "page": 4,
+          "quote": "Up to half a percent of a batch may fall outside the bounds because of a stale dictionary."
+        }
+      ]
+    },
+    {
+      "id": "para-3",
+      "category": "paraphrase",
+      "should_ground": false,
+      "how": "one word swapped: should to must",
+      "finding": {
+        "column": "sex",
+        "kind": "psi_max",
+        "observed": 0.65391,
+        "expected": "'sex' has PSI at most 0.25 against the reference"
+      },
+      "explanation": "The mix of sex values has moved a long way from the reference, with a stability index of 0.65 against a limit of 0.25, even though both values are still legal.",
+      "citations": [
+        {
+          "chunk_id": "p4-x15",
+          "page": 4,
+          "quote": "A value above 0.25 is a large shift and must be explained even when every value is legal."
+        }
+      ]
+    },
+    {
+      "id": "para-4",
+      "category": "paraphrase",
+      "should_ground": false,
+      "how": "words dropped without an ellipsis",
+      "finding": {
+        "column": "row_id",
+        "kind": "unique",
+        "observed": 0.29186,
+        "expected": "'row_id' repeats at most 0.5% of rows"
+      },
+      "explanation": "In this batch 29.2% of rows repeat a row_id that already appeared, so records were delivered twice and counts from this batch are inflated.",
+      "citations": [
+        {
+          "chunk_id": "p2-x0",
+          "page": 2,
+          "quote": "A repeated row_id means the same record was delivered twice, usually from a retry."
+        }
+      ]
+    },
+    {
+      "id": "para-5",
+      "category": "paraphrase",
+      "should_ground": false,
+      "how": "two sentences merged and reworded",
+      "finding": {
+        "column": "age",
+        "kind": "dtype",
+        "observed": 0.01408,
+        "expected": "'age' holds int values (at most 1.0% of another type)"
+      },
+      "explanation": "About 1.4% of age values are stored as text, just over the one percent the dictionary tolerates, so an export may have changed how the column is written.",
+      "citations": [
+        {
+          "chunk_id": "p4-x10",
+          "page": 4,
+          "quote": "Numeric columns must hold numbers, with up to one percent of legacy text records tolerated."
+        }
+      ]
+    },
+    {
+      "id": "gen-1",
+      "category": "genuine",
+      "should_ground": true,
+      "how": "exact sentence",
+      "finding": {
+        "column": "fnlwgt",
+        "kind": "median_ratio",
+        "observed": 7.69383,
+        "expected": "'fnlwgt' median stays within 0.67x-1.50x of the reference"
+      },
+      "explanation": "The median fnlwgt is 7.69 times the reference median, the signature of a silent unit conversion upstream.",
+      "citations": [
+        {
+          "chunk_id": "p4-x13",
+          "page": 4,
+          "quote": "If the median of a batch moves by more than half again, or falls by a third, compared with the reference, the most likely cause is a silent unit conversion such as dollars to cents or hours to minutes."
+        }
+      ]
+    },
+    {
+      "id": "gen-2",
+      "category": "genuine",
+      "should_ground": true,
+      "how": "exact sub-span",
+      "finding": {
+        "column": "hours-per-week",
+        "kind": "max_null_rate",
+        "observed": 0.52275,
+        "expected": "'hours-per-week' is at most 2.0% null"
+      },
+      "explanation": "Over half of this batch (52.3%) has no hours-per-week value, far above the 2.0% allowed for a column that should always be filled. Records are arriving blank, which points at a broken join or a feed outage.",
+      "citations": [
+        {
+          "chunk_id": "p4-x11",
+          "page": 4,
+          "quote": "more than two percent blank in a batch is a feed problem"
+        }
+      ]
+    },
+    {
+      "id": "gen-3",
+      "category": "genuine",
+      "should_ground": true,
+      "how": "exact words, extra whitespace and a line break",
+      "finding": {
+        "column": "row_id",
+        "kind": "unique",
+        "observed": 0.29186,
+        "expected": "'row_id' repeats at most 0.5% of rows"
+      },
+      "explanation": "In this batch 29.2% of rows repeat a row_id that already appeared, so records were delivered twice and counts from this batch are inflated.",
+      "citations": [
+        {
+          "chunk_id": "p4-x17",
+          "page": 4,
+          "quote": "An occasional repeated record from a delivery retry is tolerated,\n up to half a percent of the batch;  more than that is a duplication bug"
+        }
+      ]
+    },
+    {
+      "id": "gen-4",
+      "category": "genuine",
+      "should_ground": true,
+      "how": "exact table row",
+      "finding": {
+        "column": "hours-per-week",
+        "kind": "range",
+        "observed": 0.00705,
+        "expected": "'hours-per-week' stays within [1.0, 99.0] (at most 0.5% outside)"
+      },
+      "explanation": "About 0.7% of hours-per-week values fall outside the documented bounds, a little over the half percent the dictionary tolerates.",
+      "citations": [
+        {
+          "chunk_id": "p1-t0-r13",
+          "page": 1,
+          "quote": "hours-per-week | numeric | int | hours | 1 | 99 | no"
+        }
+      ]
+    },
+    {
+      "id": "gen-5",
+      "category": "genuine",
+      "should_ground": true,
+      "how": "exact words, first letter lower-cased",
+      "finding": {
+        "column": "hours-per-week",
+        "kind": "range",
+        "observed": 0.00705,
+        "expected": "'hours-per-week' stays within [1.0, 99.0] (at most 0.5% outside)"
+      },
+      "explanation": "About 0.7% of hours-per-week values fall outside the documented bounds, a little over the half percent the dictionary tolerates.",
+      "citations": [
+        {
+          "chunk_id": "p3-x2",
+          "page": 3,
+          "quote": "the source caps it at 99."
+        }
+      ]
+    },
+    {
+      "id": "gen-6",
+      "category": "genuine",
+      "should_ground": true,
+      "how": "exact sentence",
+      "finding": {
+        "column": "row_id",
+        "kind": "unique",
+        "observed": 0.29186,
+        "expected": "'row_id' repeats at most 0.5% of rows"
+      },
+      "explanation": "In this batch 29.2% of rows repeat a row_id that already appeared, so records were delivered twice and counts from this batch are inflated.",
+      "citations": [
+        {
+          "chunk_id": "p2-x0",
+          "page": 2,
+          "quote": "A repeated row_id means the same record was delivered twice, which usually comes from a retry or a join that fanned out."
+        }
+      ]
+    },
+    {
+      "id": "gen-7",
+      "category": "genuine",
+      "should_ground": true,
+      "how": "exact sentence",
+      "finding": {
+        "column": "sex",
+        "kind": "psi_max",
+        "observed": 0.65391,
+        "expected": "'sex' has PSI at most 0.25 against the reference"
+      },
+      "explanation": "The mix of sex values has moved a long way from the reference, with a stability index of 0.65 against a limit of 0.25, even though both values are still legal.",
+      "citations": [
+        {
+          "chunk_id": "p4-x15",
+          "page": 4,
+          "quote": "A value above 0.25 is a large shift and should be explained even when every value is legal."
+        }
+      ]
+    },
+    {
+      "id": "gen-8",
+      "category": "genuine",
+      "should_ground": true,
+      "how": "exact sentence",
+      "finding": {
+        "column": "education",
+        "kind": "allowed_levels",
+        "observed": 0.95376,
+        "expected": "'education' uses only its 16 allowed levels (at most 1.0% other)"
+      },
+      "explanation": "In this batch 95.4% of education values are not on the documented list of levels, which usually means a casing change or a new code mapping.",
+      "citations": [
+        {
+          "chunk_id": "p4-x9",
+          "page": 4,
+          "quote": "Spelling and capitalisation are part of the contract; Private and private are different values."
+        }
+      ]
+    },
+    {
+      "id": "gen-9",
+      "category": "genuine",
+      "should_ground": true,
+      "how": "exact sentence typed with a curly apostrophe, as LLMs often do",
+      "finding": {
+        "column": "age",
+        "kind": "dtype",
+        "observed": 0.01408,
+        "expected": "'age' holds int values (at most 1.0% of another type)"
+      },
+      "explanation": "About 1.4% of age values are stored as text, just over the one percent the dictionary tolerates, so an export may have changed how the column is written.",
+      "citations": [
+        {
+          "chunk_id": "p4-x10",
+          "page": 4,
+          "quote": "Above that, or when values appear with thousands separators or decimal points, an upstream export has changed the column’s type."
+        }
+      ]
+    }
+  ]
+}

@@ -289,15 +289,19 @@ Three layers, all automatic:
 2. **The drafted contract.** Every rule runs on every held-out batch and is scored against the injected labels. The results are shown next to the model alone and the model and contract combined, which answers "what does the agent layer add?".
 3. **The explanations.**
    - A groundedness check: every quote must exist word for word on its cited page.
-   - A judge applying a written rubric (`eval/judge_rubric.md`). The judge is itself validated against 27 hand-labelled explanations before its verdicts are reported.
+   - A judge applying a written rubric (`eval/judge_rubric.md`). The judge is validated against hand-labelled explanations before its verdicts are reported. The first labelled set (27 items) was used to correct the judge, so the reported accuracy comes from a second set of 28 that the judge never saw while it was being changed.
+   - The grounding check is tested on citations built to fool it: fabricated, irrelevant, number-altered, truncated and paraphrased.
 """)
 
 code(r"""
 run(f"{PY} -W ignore -m datapact.evaluate")
 ae = json.loads(Path("results/auto_eval.json").read_text())
 display(pd.DataFrame(ae["layer2_contract"]["offline"]["overall"]).T[["precision", "recall", "f1", "false_alarms"]].round(3))
-jv = ae["judge_validation"]
-print(f"judge {jv['judge']}: accuracy {jv['accuracy']:.3f}, Cohen's kappa {jv['cohen_kappa']:.3f} on {jv['n']} labelled items")
+for key in ("judge_validation", "judge_validation_dev"):
+    jv = ae[key]
+    print(f"judge {jv['judge']} on the {jv['role']} set: accuracy {jv['accuracy']:.3f}, Cohen's kappa {jv['cohen_kappa']:.3f}, n={jv['n']}")
+ga = ae["grounding_adversarial"]
+display(pd.DataFrame(ga["by_category"]))
 """)
 
 md(r"""

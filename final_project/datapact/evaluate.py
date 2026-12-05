@@ -16,8 +16,17 @@
    applies eval/judge_rubric.md. The judge is the LLM when a working key is
    available. Otherwise it is a deterministic heuristic version of the same
    rubric, labelled as such. Either way, the judge is first scored against
-   the hand-labelled set in eval/judge_set.json (accuracy and Cohen's kappa),
-   so it is validated before its verdicts are reported.
+   hand-labelled explanations (accuracy and Cohen's kappa), so it is validated
+   before its verdicts are reported. There are two labelled sets:
+     eval/judge_set.json          development. The heuristic judge was corrected
+                                  after reading its mistakes on this set, so its
+                                  score here is optimistic.
+     eval/judge_set_holdout.json  held-out. Labelled before the judge ever saw it,
+                                  and the judge was not changed afterwards. This is
+                                  the judge's reported accuracy.
+   The grounding check is also tested on eval/grounding_adversarial.json:
+   fabricated, irrelevant, number-altered, truncated and paraphrased citations,
+   plus genuine controls, scored for both the current check and v1.
 
 Writes results/auto_eval.json.
 """
@@ -45,6 +54,8 @@ ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "results"
 RUBRIC = (ROOT / "eval" / "judge_rubric.md")
 JUDGE_SET = ROOT / "eval" / "judge_set.json"
+JUDGE_HOLDOUT = ROOT / "eval" / "judge_set_holdout.json"
+GROUNDING_SET = ROOT / "eval" / "grounding_adversarial.json"
 
 CAUSE_WORDS = {"present": ["renam", "moved", "missing", "position"], "dtype": ["text", "format", "type", "string"],
                "max_null_rate": ["blank", "missing", "null", "no "], "range": ["outside", "bound", "range"],
@@ -200,22 +211,57 @@ def judge_items(items, llm, d):
     return got, llm.info()["model"]
 
 
-def validate_judge(llm, d) -> dict:
-    doc = json.loads(JUDGE_SET.read_text(encoding="utf-8"))
-    items = doc["items"]
+def validate_judge(llm, d, path: Path = JUDGE_HOLDOUT) -> dict:
+    raw = path.read_bytes()
+    items = json.loads(raw.decode("utf-8"))["items"]
     verdicts, name = judge_items(items, llm, d)
     human = [it["label"] for it in items]
     judge = [verdicts[it["id"]]["verdict"] for it in items]
     agree = [h == j for h, j in zip(human, judge)]
     disagreements = [{"id": it["id"], "human": h, "judge": j, "criteria": verdicts[it["id"]]["criteria"],
                       "why_human": it["reason"]} for it, h, j in zip(items, human, judge) if h != j]
-    return {"judge": name, "n": len(items), "accuracy": float(np.mean(agree)),
+    role = "held-out" if path == JUDGE_HOLDOUT else "development"
+    return {"set": path.name, "role": role, "sha256": __import__("hashlib").sha256(raw).hexdigest(),
+            "judge": name, "n": len(items), "accuracy": float(np.mean(agree)),
             "cohen_kappa": float(cohen_kappa_score(human, judge)),
             "confusion": {"human_pass_judge_pass": sum(h == j == "pass" for h, j in zip(human, judge)),
                           "human_pass_judge_fail": sum(h == "pass" and j == "fail" for h, j in zip(human, judge)),
                           "human_fail_judge_pass": sum(h == "fail" and j == "pass" for h, j in zip(human, judge)),
                           "human_fail_judge_fail": sum(h == j == "fail" for h, j in zip(human, judge))},
             "disagreements": disagreements}
+
+
+def grounded_v1(d: index.Dictionary, quote: str, page: int) -> bool:
+    """The grounding check as first shipped: plain substring after collapsing whitespace."""
+    q = index.norm(quote)
+    if len(q) < 8:
+        return False
+    return q in d.page_text.get(page, "") or any(q in r for r in d.page_rows.get(page, []))
+
+
+def evaluate_grounding(d: index.Dictionary) -> dict:
+    """Detection rate of the grounding check on citations built to fool it.
+
+    'correct' means a non-genuine citation was rejected, or a genuine one accepted.
+    Reported for the existence check alone (v1 and current) and for the judge's
+    'supported' criterion, which adds a relevance test on top of existence."""
+    items = json.loads(GROUNDING_SET.read_text(encoding="utf-8"))["items"]
+    rows = []
+    for it in items:
+        c = it["citations"][0]
+        rows.append({"id": it["id"], "category": it["category"], "should_ground": it["should_ground"],
+                     "v1": grounded_v1(d, c["quote"], c["page"]), "current": d.grounded(c["quote"], c["page"]),
+                     "judge_supported": heuristic_judge(it, d)["criteria"]["supported"]})
+    df = pd.DataFrame(rows)
+    out = {"n": len(df), "by_category": {}, "missed": {}}
+    for check in ("v1", "current", "judge_supported"):
+        correct = df[check] == df["should_ground"]
+        out["by_category"][check] = {cat: f"{int(g.sum())}/{len(g)}" for cat, g in correct.groupby(df["category"])}
+        bad = ~df["should_ground"]
+        out[f"{check}_detection_rate"] = float(correct[bad].mean())
+        out[f"{check}_false_alarm_rate"] = float((~correct[~bad]).mean())
+        out["missed"][check] = df.loc[~correct, "id"].tolist()
+    return out
 
 
 def evaluate_explanations(contract, ref, llm, d, n_batches: int = 60) -> dict:
@@ -266,9 +312,11 @@ def main() -> dict:
         result["layer2_contract"][tag] = out
         df.assign(contract_kinds=df["contract_kinds"].map(",".join)).to_parquet(RES / f"contract_eval_{tag}.parquet",
                                                                              index=False)
-    result["judge_validation"] = validate_judge(llm, d)
+    result["judge_validation"] = validate_judge(llm, d, JUDGE_HOLDOUT)
+    result["judge_validation_dev"] = validate_judge(llm, d, JUDGE_SET)
     if not llm.offline:
-        result["judge_validation_heuristic"] = validate_judge(OfflineLLM(), d)
+        result["judge_validation_heuristic"] = validate_judge(OfflineLLM(), d, JUDGE_HOLDOUT)
+    result["grounding_adversarial"] = evaluate_grounding(d)
     result["layer3_explanations"] = evaluate_explanations(contracts.get("llm", contracts["offline"]), ref, llm, d)
     result["seconds"] = round(time.time() - t0, 1)
     (RES / "auto_eval.json").write_text(json.dumps(result, indent=2, default=str), encoding="utf-8")
@@ -278,8 +326,13 @@ def main() -> dict:
     print(f"{'detector':22s} {'prec':>6s} {'recall':>6s} {'F1':>6s} {'false alarms':>12s}")
     for k, v in o.items():
         print(f"{k:22s} {v['precision']:6.3f} {v['recall']:6.3f} {v['f1']:6.3f} {v['false_alarms']:12d}")
-    jv = result["judge_validation"]
-    print(f"judge ({jv['judge']}): accuracy {jv['accuracy']:.3f}, kappa {jv['cohen_kappa']:.3f} on {jv['n']} labelled items")
+    for key in ("judge_validation", "judge_validation_dev"):
+        jv = result[key]
+        print(f"judge ({jv['judge']}) on the {jv['role']} set: accuracy {jv['accuracy']:.3f}, "
+              f"kappa {jv['cohen_kappa']:.3f}, n={jv['n']}")
+    ga = result["grounding_adversarial"]
+    print(f"grounding check on adversarial citations: detection {ga['current_detection_rate']:.2f} "
+          f"(v1 {ga['v1_detection_rate']:.2f}), false alarms on genuine {ga['current_false_alarm_rate']:.2f}")
     ex = result["layer3_explanations"]
     print(f"explanations: {ex['n_explanations']}, grounded citations {ex['grounded_share']}, judge pass {ex['judge_pass_rate']}")
     print(f"{result['seconds']}s")
