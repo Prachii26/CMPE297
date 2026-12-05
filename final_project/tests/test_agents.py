@@ -1,0 +1,89 @@
+"""Agent layer: RAG parsing, contract validation, the four agents, and the offline pipeline."""
+import pytest
+
+from datapact import schema
+from datapact.agents import pipeline
+from datapact.agents.contract import validate_rule
+from datapact.agents.drafter import Drafter
+from datapact.agents.llm import OfflineLLM
+from datapact.agents.profiler import reference
+from datapact.agents.tester import Tester
+from datapact.rag.index import load
+
+
+@pytest.fixture(scope="module")
+def d():
+    return load()
+
+
+@pytest.fixture(scope="module")
+def contract(d):
+    return Drafter(OfflineLLM(), d, reference()).run()
+
+
+def test_pdf_has_text_and_table_chunks(d):
+    kinds = {c.kind for c in d.chunks}
+    assert kinds == {"text", "table_row"}
+    assert sum(c.kind == "table_row" for c in d.chunks) == len(schema.ORDER) + len(schema.CATEGORICAL)
+
+
+def test_drafter_reads_bounds_and_levels_from_the_pdf(d):
+    facts = Drafter(OfflineLLM(), d, reference()).column_facts()
+    for c in schema.NUMERIC:
+        assert (facts[c]["min"], facts[c]["max"]) == (schema.BY_NAME[c].low, schema.BY_NAME[c].high)
+    for c in schema.CATEGORICAL:
+        assert facts[c]["levels"] == list(schema.BY_NAME[c].levels)
+
+
+def test_every_tolerance_found_in_text_and_every_rule_cited(contract):
+    assert all(contract.meta["tolerances_found_in_text"].values())
+    assert all(r.citations for r in contract.rules)
+
+
+def test_grounded_accepts_real_quotes_and_rejects_edited_ones(d):
+    assert d.grounded("A value above 0.25 is a large shift", 4)
+    assert not d.grounded("A value above 0.35 is a large shift", 4)
+    assert not d.grounded("A value above 0.25 is a large shift", 1)     # right text, wrong page
+
+
+@pytest.mark.parametrize("bad", [
+    {"column": "age", "kind": "teleport", "params": {}},
+    {"column": "age", "kind": "range", "params": {"max_violation_rate": 0.01}},            # no bounds
+    {"column": "age", "kind": "max_null_rate", "params": {"max": 4}},                       # not a share
+    {"column": "age", "kind": "median_ratio", "params": {"low": 1.2, "high": 2}},           # excludes 1
+    {"column": "nope", "kind": "psi_max", "params": {"max": 0.25}},
+])
+def test_invalid_llm_rules_are_rejected(bad):
+    with pytest.raises(ValueError):
+        validate_rule(bad, known_columns=set(schema.ORDER))
+
+
+def test_clean_batch_mostly_passes_and_defects_fail(contract):
+    frame, truth = pipeline.demo_batch(defects=())
+    res = Tester(reference()).run(frame, contract)
+    assert res["n_failed"] <= 2                         # a skewed clean batch may trip a PSI rule
+    frame, truth = pipeline.demo_batch(defects=(("age", "unit_change", "obvious"),
+                                                ("occupation", "null_burst", "obvious")))
+    res = Tester(reference()).run(frame, contract)
+    assert {"age", "occupation"} <= set(res["failed_columns"])
+
+
+def test_rename_is_attributed_to_the_new_column(contract):
+    frame, _ = pipeline.demo_batch(defects=())
+    frame = frame.rename(columns={"age": "AGE"})
+    res = Tester(reference()).run(frame, contract)
+    assert "AGE" in res["failed_columns"]
+
+
+def test_offline_pipeline_end_to_end(contract):
+    frame, truth = pipeline.demo_batch(defects=(("age", "unit_change", "obvious"),))
+    rep = pipeline.run(frame, llm=OfflineLLM(), contract=contract, save=False)
+    assert rep["llm"]["model"] == "offline-deterministic-v1"
+    assert [s["step"] for s in rep["trace"]] == ["profiler", "tester", "explainer"]
+    assert "age" in rep["summary"]["both"]
+    ex = rep["explanations"]["explanations"]
+    assert ex and all(e["citations"] for e in ex)
+    d = load()
+    for e in ex:
+        for c in e["citations"]:
+            assert d.grounded(c["quote"], c["page"]), c

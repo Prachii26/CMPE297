@@ -1,0 +1,42 @@
+{
+  "checked": "2026-12-04T22:17:33",
+  "free_tool_models": 14,
+  "ranked": [
+    {
+      "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "size_hint": 550.0,
+      "context_length": 1000000,
+      "tool_choice": true
+    },
+    {
+      "id": "google/gemma-4-31b-it:free",
+      "size_hint": 31.0,
+      "context_length": 262144,
+      "tool_choice": true
+    },
+    {
+      "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "size_hint": 30.0,
+      "context_length": 256000,
+      "tool_choice": true
+    },
+    {
+      "id": "google/gemma-4-26b-a4b-it:free",
+      "size_hint": 26.0,
+      "context_length": 262144,
+      "tool_choice": true
+    },
+    {
+      "id": "stealth/tinsel-alpha",
+      "size_hint": 10.48576,
+      "context_length": 1048576,
+      "tool_choice": true
+    },
+    {
+      "id": "particle-ai/particle-1:free",
+      "size_hint": 10.48576,
+      "context_length": 1048576,
+      "tool_choice": true
+    }
+  ]
+}

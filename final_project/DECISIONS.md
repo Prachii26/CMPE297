@@ -56,3 +56,18 @@ One line per call I made without asking. Newest part at the bottom.
 - Colours follow the entity across every figure (HGB is always blue, and so on), using a palette checked for colour-blind separation.
 - The duplicate-explosion 1.00 is reported as an injector limitation and left unchanged, so the approved splits are not regenerated and the held-out set is not read again.
 - mlflow downgraded python-dateutil from 4.0 to 2.9 on install. pandas supports 2.9 and `pip check` is clean, so I kept the pin mlflow wants.
+
+## Part 4: agentic layer
+
+- The data dictionary PDF is generated from adult.names facts, with prose written by me, because UCI ships only a plain-text file. It has a column table, a level table and prose sections, so the parser has to handle both text and tables.
+- The dictionary states tolerances (for example "up to half a percent of a batch"), as real dictionaries usually do. A contract with zero tolerance would fire on every harmless retry or null blip.
+- pdfplumber parses the PDF. Table rows are kept with their header names, so "Maximum = 90" stays attached to "age".
+- Retrieval is TF-IDF with a column-name boost, not embeddings. The dictionary is four pages, queries are column names, and it runs offline in milliseconds with no model download.
+- The offline drafter parses every bound, level and tolerance out of the retrieved text rather than reading schema.py. A test checks that what it parses matches the schema exactly, so the RAG path is load-bearing.
+- LLM rules go through a closed set of rule kinds and a validator. Unknown kinds, missing bounds, shares outside [0, 1] and unknown columns are rejected, not executed.
+- The LLM can write `levels: "cited"` to take a level list from the cited table row, instead of copying 41 country names and risking typos.
+- The OpenRouter model is picked from the live /models list: free, lists "tools", ranked by the parameter count in its id (context length as a fallback). That is a rough proxy for "strongest" and is stated as one.
+- The API key is checked first (GET /key). A refused key drops to the offline stand-in, and the reason is written into every output that records the LLM.
+- PARTIAL: the OPENROUTER_API_KEY in my environment returns `HTTP 401 API key expired.` from every model. All agent results in this repo come from the offline stand-in. Model selection did run against the live list (results/llm_models.json); the generation calls themselves were never reached.
+- The contract is cached per dictionary hash and per LLM mode, because it doesn't depend on the batch. One drafting run serves any number of batches.
+- When the model flags a column that no rule caught, the explainer still reports it, labelled as a statistical warning rather than a rule breach.

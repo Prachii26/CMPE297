@@ -2,7 +2,9 @@
 
 DataPact ingests a tabular dataset and its documentation, then runs a multi-agent pipeline that profiles the data, drafts a contract of quality rules, tests them, and explains failures in plain language using RAG over the data dictionary. It is evaluated by injecting known defects and measuring detection rate against false positives, so the pipeline is scored the way a model would be.
 
-Status: Parts 1-3 are done (data, defect injector, detection models, metrics and figures). The agent layer, app and report come next.
+Status: Parts 1-4 are done (data, defect injector, detection models, metrics, and the four-agent layer with RAG). Auto-eval, MLOps, CI, the app, the Colab and the report come next.
+
+**PARTIAL: live LLM calls.** The OPENROUTER_API_KEY in my environment is rejected with `HTTP 401 API key expired.`, so every agent result here comes from the deterministic offline stand-in. The online path picks its model from the live OpenRouter list (see results/llm_models.json); with a valid key, `python -m datapact.agents.pipeline` uses it.
 
 ## Run it (Windows PowerShell)
 

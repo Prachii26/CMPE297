@@ -1,0 +1,1446 @@
+{
+  "meta": {
+    "agent": "rule_drafter",
+    "llm": {
+      "provider": "offline",
+      "model": "offline-deterministic-v1",
+      "served_models": [
+        "offline-deterministic-v1"
+      ]
+    },
+    "dictionary": "adult_data_dictionary.pdf",
+    "columns": [
+      "row_id",
+      "age",
+      "workclass",
+      "fnlwgt",
+      "education",
+      "education-num",
+      "marital-status",
+      "occupation",
+      "relationship",
+      "race",
+      "sex",
+      "capital-gain",
+      "capital-loss",
+      "hours-per-week",
+      "native-country",
+      "income"
+    ],
+    "tolerances": {
+      "dtype": 0.01,
+      "null_hard": 0.02,
+      "null_soft": 0.03,
+      "range": 0.005,
+      "unit_high": 1.5,
+      "unit_low": 0.6666666666666667,
+      "level_unknown": 0.01,
+      "level_missing": 0.25,
+      "psi": 0.25,
+      "key": 0.005
+    },
+    "tolerances_found_in_text": {
+      "dtype": true,
+      "null_hard": true,
+      "null_soft": true,
+      "range": true,
+      "unit_high": true,
+      "unit_low": true,
+      "level_unknown": true,
+      "level_missing": true,
+      "psi": true,
+      "key": true
+    },
+    "n_rules": 90,
+    "seconds": 0.03,
+    "dictionary_sha256_12": "9298db90a126"
+  },
+  "rules": [
+    {
+      "id": "row_id:present",
+      "column": "row_id",
+      "kind": "present",
+      "params": {
+        "position": 0
+      },
+      "citations": [
+        "p1-t0-r0",
+        "p4-x16"
+      ],
+      "rationale": "Schema rule: exact name and usual position.",
+      "source": "offline"
+    },
+    {
+      "id": "row_id:unique",
+      "column": "row_id",
+      "kind": "unique",
+      "params": {
+        "max_duplicate_rate": 0.005
+      },
+      "citations": [
+        "p1-t0-r0",
+        "p4-x17"
+      ],
+      "rationale": "Key rule: repeated records tolerated only up to the stated share.",
+      "source": "offline"
+    },
+    {
+      "id": "age:present",
+      "column": "age",
+      "kind": "present",
+      "params": {
+        "position": 1
+      },
+      "citations": [
+        "p1-t0-r1",
+        "p4-x16"
+      ],
+      "rationale": "Schema rule: exact name and usual position.",
+      "source": "offline"
+    },
+    {
+      "id": "age:dtype",
+      "column": "age",
+      "kind": "dtype",
+      "params": {
+        "dtype": "int",
+        "max_mismatch": 0.01
+      },
+      "citations": [
+        "p1-t0-r1",
+        "p4-x10"
+      ],
+      "rationale": "Column table gives type int.",
+      "source": "offline"
+    },
+    {
+      "id": "age:nulls",
+      "column": "age",
+      "kind": "max_null_rate",
+      "params": {
+        "max": 0.02
+      },
+      "citations": [
+        "p1-t0-r1",
+        "p4-x11"
+      ],
+      "rationale": "Not nullable.",
+      "source": "offline"
+    },
+    {
+      "id": "age:range",
+      "column": "age",
+      "kind": "range",
+      "params": {
+        "min": 17.0,
+        "max": 90.0,
+        "max_violation_rate": 0.005
+      },
+      "citations": [
+        "p1-t0-r1",
+        "p4-x12"
+      ],
+      "rationale": "Documented bounds 17.0 to 90.0.",
+      "source": "offline"
+    },
+    {
+      "id": "age:unit",
+      "column": "age",
+      "kind": "median_ratio",
+      "params": {
+        "low": 0.6667,
+        "high": 1.5
+      },
+      "citations": [
+        "p4-x13",
+        "p1-t0-r1"
+      ],
+      "rationale": "Unit rule against reference median 37.",
+      "source": "offline"
+    },
+    {
+      "id": "age:psi",
+      "column": "age",
+      "kind": "psi_max",
+      "params": {
+        "max": 0.25
+      },
+      "citations": [
+        "p4-x15"
+      ],
+      "rationale": "Distribution rule.",
+      "source": "offline"
+    },
+    {
+      "id": "workclass:present",
+      "column": "workclass",
+      "kind": "present",
+      "params": {
+        "position": 2
+      },
+      "citations": [
+        "p1-t0-r2",
+        "p4-x16"
+      ],
+      "rationale": "Schema rule: exact name and usual position.",
+      "source": "offline"
+    },
+    {
+      "id": "workclass:dtype",
+      "column": "workclass",
+      "kind": "dtype",
+      "params": {
+        "dtype": "str",
+        "max_mismatch": 0.01
+      },
+      "citations": [
+        "p1-t0-r2",
+        "p4-x10"
+      ],
+      "rationale": "Column table gives type str.",
+      "source": "offline"
+    },
+    {
+      "id": "workclass:nulls",
+      "column": "workclass",
+      "kind": "max_null_rate",
+      "params": {
+        "max": 0.0865
+      },
+      "citations": [
+        "p1-t0-r2",
+        "p4-x11"
+      ],
+      "rationale": "Nullable; reference null share 0.056 plus the stated margin.",
+      "source": "offline"
+    },
+    {
+      "id": "workclass:levels",
+      "column": "workclass",
+      "kind": "allowed_levels",
+      "params": {
+        "levels": [
+          "Private",
+          "Self-emp-not-inc",
+          "Self-emp-inc",
+          "Federal-gov",
+          "Local-gov",
+          "State-gov",
+          "Without-pay",
+          "Never-worked"
+        ],
+        "max_unknown_rate": 0.01
+      },
+      "citations": [
+        "p4-t0-r0",
+        "p4-x14"
+      ],
+      "rationale": "Allowed levels from the level table.",
+      "source": "offline"
+    },
+    {
+      "id": "workclass:coverage",
+      "column": "workclass",
+      "kind": "level_coverage",
+      "params": {
+        "max_missing_common": 0.25
+      },
+      "citations": [
+        "p4-x14"
+      ],
+      "rationale": "Level rule: keep most common levels.",
+      "source": "offline"
+    },
+    {
+      "id": "workclass:psi",
+      "column": "workclass",
+      "kind": "psi_max",
+      "params": {
+        "max": 0.25
+      },
+      "citations": [
+        "p4-x15"
+      ],
+      "rationale": "Distribution rule.",
+      "source": "offline"
+    },
+    {
+      "id": "fnlwgt:present",
+      "column": "fnlwgt",
+      "kind": "present",
+      "params": {
+        "position": 3
+      },
+      "citations": [
+        "p1-t0-r3",
+        "p4-x16"
+      ],
+      "rationale": "Schema rule: exact name and usual position.",
+      "source": "offline"
+    },
+    {
+      "id": "fnlwgt:dtype",
+      "column": "fnlwgt",
+      "kind": "dtype",
+      "params": {
+        "dtype": "int",
+        "max_mismatch": 0.01
+      },
+      "citations": [
+        "p1-t0-r3",
+        "p4-x10"
+      ],
+      "rationale": "Column table gives type int.",
+      "source": "offline"
+    },
+    {
+      "id": "fnlwgt:nulls",
+      "column": "fnlwgt",
+      "kind": "max_null_rate",
+      "params": {
+        "max": 0.02
+      },
+      "citations": [
+        "p1-t0-r3",
+        "p4-x11"
+      ],
+      "rationale": "Not nullable.",
+      "source": "offline"
+    },
+    {
+      "id": "fnlwgt:range",
+      "column": "fnlwgt",
+      "kind": "range",
+      "params": {
+        "min": 10000.0,
+        "max": 1500000.0,
+        "max_violation_rate": 0.005
+      },
+      "citations": [
+        "p1-t0-r3",
+        "p4-x12"
+      ],
+      "rationale": "Documented bounds 10000.0 to 1500000.0.",
+      "source": "offline"
+    },
+    {
+      "id": "fnlwgt:unit",
+      "column": "fnlwgt",
+      "kind": "median_ratio",
+      "params": {
+        "low": 0.6667,
+        "high": 1.5
+      },
+      "citations": [
+        "p4-x13",
+        "p1-t0-r3"
+      ],
+      "rationale": "Unit rule against reference median 177560.",
+      "source": "offline"
+    },
+    {
+      "id": "fnlwgt:psi",
+      "column": "fnlwgt",
+      "kind": "psi_max",
+      "params": {
+        "max": 0.25
+      },
+      "citations": [
+        "p4-x15"
+      ],
+      "rationale": "Distribution rule.",
+      "source": "offline"
+    },
+    {
+      "id": "education:present",
+      "column": "education",
+      "kind": "present",
+      "params": {
+        "position": 4
+      },
+      "citations": [
+        "p1-t0-r4",
+        "p4-x16"
+      ],
+      "rationale": "Schema rule: exact name and usual position.",
+      "source": "offline"
+    },
+    {
+      "id": "education:dtype",
+      "column": "education",
+      "kind": "dtype",
+      "params": {
+        "dtype": "str",
+        "max_mismatch": 0.01
+      },
+      "citations": [
+        "p1-t0-r4",
+        "p4-x10"
+      ],
+      "rationale": "Column table gives type str.",
+      "source": "offline"
+    },
+    {
+      "id": "education:nulls",
+      "column": "education",
+      "kind": "max_null_rate",
+      "params": {
+        "max": 0.02
+      },
+      "citations": [
+        "p1-t0-r4",
+        "p4-x11"
+      ],
+      "rationale": "Not nullable.",
+      "source": "offline"
+    },
+    {
+      "id": "education:levels",
+      "column": "education",
+      "kind": "allowed_levels",
+      "params": {
+        "levels": [
+          "Bachelors",
+          "Some-college",
+          "11th",
+          "HS-grad",
+          "Prof-school",
+          "Assoc-acdm",
+          "Assoc-voc",
+          "9th",
+          "7th-8th",
+          "12th",
+          "Masters",
+          "1st-4th",
+          "10th",
+          "Doctorate",
+          "5th-6th",
+          "Preschool"
+        ],
+        "max_unknown_rate": 0.01
+      },
+      "citations": [
+        "p4-t0-r1",
+        "p4-x14"
+      ],
+      "rationale": "Allowed levels from the level table.",
+      "source": "offline"
+    },
+    {
+      "id": "education:coverage",
+      "column": "education",
+      "kind": "level_coverage",
+      "params": {
+        "max_missing_common": 0.25
+      },
+      "citations": [
+        "p4-x14"
+      ],
+      "rationale": "Level rule: keep most common levels.",
+      "source": "offline"
+    },
+    {
+      "id": "education:psi",
+      "column": "education",
+      "kind": "psi_max",
+      "params": {
+        "max": 0.25
+      },
+      "citations": [
+        "p4-x15"
+      ],
+      "rationale": "Distribution rule.",
+      "source": "offline"
+    },
+    {
+      "id": "education-num:present",
+      "column": "education-num",
+      "kind": "present",
+      "params": {
+        "position": 5
+      },
+      "citations": [
+        "p1-t0-r5",
+        "p4-x16"
+      ],
+      "rationale": "Schema rule: exact name and usual position.",
+      "source": "offline"
+    },
+    {
+      "id": "education-num:dtype",
+      "column": "education-num",
+      "kind": "dtype",
+      "params": {
+        "dtype": "int",
+        "max_mismatch": 0.01
+      },
+      "citations": [
+        "p1-t0-r5",
+        "p4-x10"
+      ],
+      "rationale": "Column table gives type int.",
+      "source": "offline"
+    },
+    {
+      "id": "education-num:nulls",
+      "column": "education-num",
+      "kind": "max_null_rate",
+      "params": {
+        "max": 0.02
+      },
+      "citations": [
+        "p1-t0-r5",
+        "p4-x11"
+      ],
+      "rationale": "Not nullable.",
+      "source": "offline"
+    },
+    {
+      "id": "education-num:range",
+      "column": "education-num",
+      "kind": "range",
+      "params": {
+        "min": 1.0,
+        "max": 16.0,
+        "max_violation_rate": 0.005
+      },
+      "citations": [
+        "p1-t0-r5",
+        "p4-x12"
+      ],
+      "rationale": "Documented bounds 1.0 to 16.0.",
+      "source": "offline"
+    },
+    {
+      "id": "education-num:unit",
+      "column": "education-num",
+      "kind": "median_ratio",
+      "params": {
+        "low": 0.6667,
+        "high": 1.5
+      },
+      "citations": [
+        "p4-x13",
+        "p1-t0-r5"
+      ],
+      "rationale": "Unit rule against reference median 10.",
+      "source": "offline"
+    },
+    {
+      "id": "education-num:psi",
+      "column": "education-num",
+      "kind": "psi_max",
+      "params": {
+        "max": 0.25
+      },
+      "citations": [
+        "p4-x15"
+      ],
+      "rationale": "Distribution rule.",
+      "source": "offline"
+    },
+    {
+      "id": "marital-status:present",
+      "column": "marital-status",
+      "kind": "present",
+      "params": {
+        "position": 6
+      },
+      "citations": [
+        "p1-t0-r6",
+        "p4-x16"
+      ],
+      "rationale": "Schema rule: exact name and usual position.",
+      "source": "offline"
+    },
+    {
+      "id": "marital-status:dtype",
+      "column": "marital-status",
+      "kind": "dtype",
+      "params": {
+        "dtype": "str",
+        "max_mismatch": 0.01
+      },
+      "citations": [
+        "p1-t0-r6",
+        "p4-x10"
+      ],
+      "rationale": "Column table gives type str.",
+      "source": "offline"
+    },
+    {
+      "id": "marital-status:nulls",
+      "column": "marital-status",
+      "kind": "max_null_rate",
+      "params": {
+        "max": 0.02
+      },
+      "citations": [
+        "p1-t0-r6",
+        "p4-x11"
+      ],
+      "rationale": "Not nullable.",
+      "source": "offline"
+    },
+    {
+      "id": "marital-status:levels",
+      "column": "marital-status",
+      "kind": "allowed_levels",
+      "params": {
+        "levels": [
+          "Married-civ-spouse",
+          "Divorced",
+          "Never-married",
+          "Separated",
+          "Widowed",
+          "Married-spouse-absent",
+          "Married-AF-spouse"
+        ],
+        "max_unknown_rate": 0.01
+      },
+      "citations": [
+        "p4-t0-r2",
+        "p4-x14"
+      ],
+      "rationale": "Allowed levels from the level table.",
+      "source": "offline"
+    },
+    {
+      "id": "marital-status:coverage",
+      "column": "marital-status",
+      "kind": "level_coverage",
+      "params": {
+        "max_missing_common": 0.25
+      },
+      "citations": [
+        "p4-x14"
+      ],
+      "rationale": "Level rule: keep most common levels.",
+      "source": "offline"
+    },
+    {
+      "id": "marital-status:psi",
+      "column": "marital-status",
+      "kind": "psi_max",
+      "params": {
+        "max": 0.25
+      },
+      "citations": [
+        "p4-x15"
+      ],
+      "rationale": "Distribution rule.",
+      "source": "offline"
+    },
+    {
+      "id": "occupation:present",
+      "column": "occupation",
+      "kind": "present",
+      "params": {
+        "position": 7
+      },
+      "citations": [
+        "p1-t0-r7",
+        "p4-x16"
+      ],
+      "rationale": "Schema rule: exact name and usual position.",
+      "source": "offline"
+    },
+    {
+      "id": "occupation:dtype",
+      "column": "occupation",
+      "kind": "dtype",
+      "params": {
+        "dtype": "str",
+        "max_mismatch": 0.01
+      },
+      "citations": [
+        "p1-t0-r7",
+        "p4-x10"
+      ],
+      "rationale": "Column table gives type str.",
+      "source": "offline"
+    },
+    {
+      "id": "occupation:nulls",
+      "column": "occupation",
+      "kind": "max_null_rate",
+      "params": {
+        "max": 0.0867
+      },
+      "citations": [
+        "p1-t0-r7",
+        "p4-x11"
+      ],
+      "rationale": "Nullable; reference null share 0.057 plus the stated margin.",
+      "source": "offline"
+    },
+    {
+      "id": "occupation:levels",
+      "column": "occupation",
+      "kind": "allowed_levels",
+      "params": {
+        "levels": [
+          "Tech-support",
+          "Craft-repair",
+          "Other-service",
+          "Sales",
+          "Exec-managerial",
+          "Prof-specialty",
+          "Handlers-cleaners",
+          "Machine-op-inspct",
+          "Adm-clerical",
+          "Farming-fishing",
+          "Transport-moving",
+          "Priv-house-serv",
+          "Protective-serv",
+          "Armed-Forces"
+        ],
+        "max_unknown_rate": 0.01
+      },
+      "citations": [
+        "p4-t0-r3",
+        "p4-x14"
+      ],
+      "rationale": "Allowed levels from the level table.",
+      "source": "offline"
+    },
+    {
+      "id": "occupation:coverage",
+      "column": "occupation",
+      "kind": "level_coverage",
+      "params": {
+        "max_missing_common": 0.25
+      },
+      "citations": [
+        "p4-x14"
+      ],
+      "rationale": "Level rule: keep most common levels.",
+      "source": "offline"
+    },
+    {
+      "id": "occupation:psi",
+      "column": "occupation",
+      "kind": "psi_max",
+      "params": {
+        "max": 0.25
+      },
+      "citations": [
+        "p4-x15"
+      ],
+      "rationale": "Distribution rule.",
+      "source": "offline"
+    },
+    {
+      "id": "relationship:present",
+      "column": "relationship",
+      "kind": "present",
+      "params": {
+        "position": 8
+      },
+      "citations": [
+        "p1-t0-r8",
+        "p4-x16"
+      ],
+      "rationale": "Schema rule: exact name and usual position.",
+      "source": "offline"
+    },
+    {
+      "id": "relationship:dtype",
+      "column": "relationship",
+      "kind": "dtype",
+      "params": {
+        "dtype": "str",
+        "max_mismatch": 0.01
+      },
+      "citations": [
+        "p1-t0-r8",
+        "p4-x10"
+      ],
+      "rationale": "Column table gives type str.",
+      "source": "offline"
+    },
+    {
+      "id": "relationship:nulls",
+      "column": "relationship",
+      "kind": "max_null_rate",
+      "params": {
+        "max": 0.02
+      },
+      "citations": [
+        "p1-t0-r8",
+        "p4-x11"
+      ],
+      "rationale": "Not nullable.",
+      "source": "offline"
+    },
+    {
+      "id": "relationship:levels",
+      "column": "relationship",
+      "kind": "allowed_levels",
+      "params": {
+        "levels": [
+          "Wife",
+          "Own-child",
+          "Husband",
+          "Not-in-family",
+          "Other-relative",
+          "Unmarried"
+        ],
+        "max_unknown_rate": 0.01
+      },
+      "citations": [
+        "p4-t0-r4",
+        "p4-x14"
+      ],
+      "rationale": "Allowed levels from the level table.",
+      "source": "offline"
+    },
+    {
+      "id": "relationship:coverage",
+      "column": "relationship",
+      "kind": "level_coverage",
+      "params": {
+        "max_missing_common": 0.25
+      },
+      "citations": [
+        "p4-x14"
+      ],
+      "rationale": "Level rule: keep most common levels.",
+      "source": "offline"
+    },
+    {
+      "id": "relationship:psi",
+      "column": "relationship",
+      "kind": "psi_max",
+      "params": {
+        "max": 0.25
+      },
+      "citations": [
+        "p4-x15"
+      ],
+      "rationale": "Distribution rule.",
+      "source": "offline"
+    },
+    {
+      "id": "race:present",
+      "column": "race",
+      "kind": "present",
+      "params": {
+        "position": 9
+      },
+      "citations": [
+        "p1-t0-r9",
+        "p4-x16"
+      ],
+      "rationale": "Schema rule: exact name and usual position.",
+      "source": "offline"
+    },
+    {
+      "id": "race:dtype",
+      "column": "race",
+      "kind": "dtype",
+      "params": {
+        "dtype": "str",
+        "max_mismatch": 0.01
+      },
+      "citations": [
+        "p1-t0-r9",
+        "p4-x10"
+      ],
+      "rationale": "Column table gives type str.",
+      "source": "offline"
+    },
+    {
+      "id": "race:nulls",
+      "column": "race",
+      "kind": "max_null_rate",
+      "params": {
+        "max": 0.02
+      },
+      "citations": [
+        "p1-t0-r9",
+        "p4-x11"
+      ],
+      "rationale": "Not nullable.",
+      "source": "offline"
+    },
+    {
+      "id": "race:levels",
+      "column": "race",
+      "kind": "allowed_levels",
+      "params": {
+        "levels": [
+          "White",
+          "Asian-Pac-Islander",
+          "Amer-Indian-Eskimo",
+          "Other",
+          "Black"
+        ],
+        "max_unknown_rate": 0.01
+      },
+      "citations": [
+        "p4-t0-r5",
+        "p4-x14"
+      ],
+      "rationale": "Allowed levels from the level table.",
+      "source": "offline"
+    },
+    {
+      "id": "race:coverage",
+      "column": "race",
+      "kind": "level_coverage",
+      "params": {
+        "max_missing_common": 0.25
+      },
+      "citations": [
+        "p4-x14"
+      ],
+      "rationale": "Level rule: keep most common levels.",
+      "source": "offline"
+    },
+    {
+      "id": "race:psi",
+      "column": "race",
+      "kind": "psi_max",
+      "params": {
+        "max": 0.25
+      },
+      "citations": [
+        "p4-x15"
+      ],
+      "rationale": "Distribution rule.",
+      "source": "offline"
+    },
+    {
+      "id": "sex:present",
+      "column": "sex",
+      "kind": "present",
+      "params": {
+        "position": 10
+      },
+      "citations": [
+        "p1-t0-r10",
+        "p4-x16"
+      ],
+      "rationale": "Schema rule: exact name and usual position.",
+      "source": "offline"
+    },
+    {
+      "id": "sex:dtype",
+      "column": "sex",
+      "kind": "dtype",
+      "params": {
+        "dtype": "str",
+        "max_mismatch": 0.01
+      },
+      "citations": [
+        "p1-t0-r10",
+        "p4-x10"
+      ],
+      "rationale": "Column table gives type str.",
+      "source": "offline"
+    },
+    {
+      "id": "sex:nulls",
+      "column": "sex",
+      "kind": "max_null_rate",
+      "params": {
+        "max": 0.02
+      },
+      "citations": [
+        "p1-t0-r10",
+        "p4-x11"
+      ],
+      "rationale": "Not nullable.",
+      "source": "offline"
+    },
+    {
+      "id": "sex:levels",
+      "column": "sex",
+      "kind": "allowed_levels",
+      "params": {
+        "levels": [
+          "Female",
+          "Male"
+        ],
+        "max_unknown_rate": 0.01
+      },
+      "citations": [
+        "p4-t0-r6",
+        "p4-x14"
+      ],
+      "rationale": "Allowed levels from the level table.",
+      "source": "offline"
+    },
+    {
+      "id": "sex:coverage",
+      "column": "sex",
+      "kind": "level_coverage",
+      "params": {
+        "max_missing_common": 0.25
+      },
+      "citations": [
+        "p4-x14"
+      ],
+      "rationale": "Level rule: keep most common levels.",
+      "source": "offline"
+    },
+    {
+      "id": "sex:psi",
+      "column": "sex",
+      "kind": "psi_max",
+      "params": {
+        "max": 0.25
+      },
+      "citations": [
+        "p4-x15"
+      ],
+      "rationale": "Distribution rule.",
+      "source": "offline"
+    },
+    {
+      "id": "capital-gain:present",
+      "column": "capital-gain",
+      "kind": "present",
+      "params": {
+        "position": 11
+      },
+      "citations": [
+        "p1-t0-r11",
+        "p4-x16"
+      ],
+      "rationale": "Schema rule: exact name and usual position.",
+      "source": "offline"
+    },
+    {
+      "id": "capital-gain:dtype",
+      "column": "capital-gain",
+      "kind": "dtype",
+      "params": {
+        "dtype": "int",
+        "max_mismatch": 0.01
+      },
+      "citations": [
+        "p1-t0-r11",
+        "p4-x10"
+      ],
+      "rationale": "Column table gives type int.",
+      "source": "offline"
+    },
+    {
+      "id": "capital-gain:nulls",
+      "column": "capital-gain",
+      "kind": "max_null_rate",
+      "params": {
+        "max": 0.02
+      },
+      "citations": [
+        "p1-t0-r11",
+        "p4-x11"
+      ],
+      "rationale": "Not nullable.",
+      "source": "offline"
+    },
+    {
+      "id": "capital-gain:range",
+      "column": "capital-gain",
+      "kind": "range",
+      "params": {
+        "min": 0.0,
+        "max": 99999.0,
+        "max_violation_rate": 0.005
+      },
+      "citations": [
+        "p1-t0-r11",
+        "p4-x12"
+      ],
+      "rationale": "Documented bounds 0.0 to 99999.0.",
+      "source": "offline"
+    },
+    {
+      "id": "capital-gain:psi",
+      "column": "capital-gain",
+      "kind": "psi_max",
+      "params": {
+        "max": 0.25
+      },
+      "citations": [
+        "p4-x15"
+      ],
+      "rationale": "Distribution rule.",
+      "source": "offline"
+    },
+    {
+      "id": "capital-loss:present",
+      "column": "capital-loss",
+      "kind": "present",
+      "params": {
+        "position": 12
+      },
+      "citations": [
+        "p1-t0-r12",
+        "p4-x16"
+      ],
+      "rationale": "Schema rule: exact name and usual position.",
+      "source": "offline"
+    },
+    {
+      "id": "capital-loss:dtype",
+      "column": "capital-loss",
+      "kind": "dtype",
+      "params": {
+        "dtype": "int",
+        "max_mismatch": 0.01
+      },
+      "citations": [
+        "p1-t0-r12",
+        "p4-x10"
+      ],
+      "rationale": "Column table gives type int.",
+      "source": "offline"
+    },
+    {
+      "id": "capital-loss:nulls",
+      "column": "capital-loss",
+      "kind": "max_null_rate",
+      "params": {
+        "max": 0.02
+      },
+      "citations": [
+        "p1-t0-r12",
+        "p4-x11"
+      ],
+      "rationale": "Not nullable.",
+      "source": "offline"
+    },
+    {
+      "id": "capital-loss:range",
+      "column": "capital-loss",
+      "kind": "range",
+      "params": {
+        "min": 0.0,
+        "max": 4356.0,
+        "max_violation_rate": 0.005
+      },
+      "citations": [
+        "p1-t0-r12",
+        "p4-x12"
+      ],
+      "rationale": "Documented bounds 0.0 to 4356.0.",
+      "source": "offline"
+    },
+    {
+      "id": "capital-loss:psi",
+      "column": "capital-loss",
+      "kind": "psi_max",
+      "params": {
+        "max": 0.25
+      },
+      "citations": [
+        "p4-x15"
+      ],
+      "rationale": "Distribution rule.",
+      "source": "offline"
+    },
+    {
+      "id": "hours-per-week:present",
+      "column": "hours-per-week",
+      "kind": "present",
+      "params": {
+        "position": 13
+      },
+      "citations": [
+        "p1-t0-r13",
+        "p4-x16"
+      ],
+      "rationale": "Schema rule: exact name and usual position.",
+      "source": "offline"
+    },
+    {
+      "id": "hours-per-week:dtype",
+      "column": "hours-per-week",
+      "kind": "dtype",
+      "params": {
+        "dtype": "int",
+        "max_mismatch": 0.01
+      },
+      "citations": [
+        "p1-t0-r13",
+        "p4-x10"
+      ],
+      "rationale": "Column table gives type int.",
+      "source": "offline"
+    },
+    {
+      "id": "hours-per-week:nulls",
+      "column": "hours-per-week",
+      "kind": "max_null_rate",
+      "params": {
+        "max": 0.02
+      },
+      "citations": [
+        "p1-t0-r13",
+        "p4-x11"
+      ],
+      "rationale": "Not nullable.",
+      "source": "offline"
+    },
+    {
+      "id": "hours-per-week:range",
+      "column": "hours-per-week",
+      "kind": "range",
+      "params": {
+        "min": 1.0,
+        "max": 99.0,
+        "max_violation_rate": 0.005
+      },
+      "citations": [
+        "p1-t0-r13",
+        "p4-x12"
+      ],
+      "rationale": "Documented bounds 1.0 to 99.0.",
+      "source": "offline"
+    },
+    {
+      "id": "hours-per-week:unit",
+      "column": "hours-per-week",
+      "kind": "median_ratio",
+      "params": {
+        "low": 0.6667,
+        "high": 1.5
+      },
+      "citations": [
+        "p4-x13",
+        "p1-t0-r13"
+      ],
+      "rationale": "Unit rule against reference median 40.",
+      "source": "offline"
+    },
+    {
+      "id": "hours-per-week:psi",
+      "column": "hours-per-week",
+      "kind": "psi_max",
+      "params": {
+        "max": 0.25
+      },
+      "citations": [
+        "p4-x15"
+      ],
+      "rationale": "Distribution rule.",
+      "source": "offline"
+    },
+    {
+      "id": "native-country:present",
+      "column": "native-country",
+      "kind": "present",
+      "params": {
+        "position": 14
+      },
+      "citations": [
+        "p1-t0-r14",
+        "p4-x16"
+      ],
+      "rationale": "Schema rule: exact name and usual position.",
+      "source": "offline"
+    },
+    {
+      "id": "native-country:dtype",
+      "column": "native-country",
+      "kind": "dtype",
+      "params": {
+        "dtype": "str",
+        "max_mismatch": 0.01
+      },
+      "citations": [
+        "p1-t0-r14",
+        "p4-x10"
+      ],
+      "rationale": "Column table gives type str.",
+      "source": "offline"
+    },
+    {
+      "id": "native-country:nulls",
+      "column": "native-country",
+      "kind": "max_null_rate",
+      "params": {
+        "max": 0.0462
+      },
+      "citations": [
+        "p1-t0-r14",
+        "p4-x11"
+      ],
+      "rationale": "Nullable; reference null share 0.016 plus the stated margin.",
+      "source": "offline"
+    },
+    {
+      "id": "native-country:levels",
+      "column": "native-country",
+      "kind": "allowed_levels",
+      "params": {
+        "levels": [
+          "United-States",
+          "Cambodia",
+          "England",
+          "Puerto-Rico",
+          "Canada",
+          "Germany",
+          "Outlying-US(Guam-USVI-etc)",
+          "India",
+          "Japan",
+          "Greece",
+          "South",
+          "China",
+          "Cuba",
+          "Iran",
+          "Honduras",
+          "Philippines",
+          "Italy",
+          "Poland",
+          "Jamaica",
+          "Vietnam",
+          "Mexico",
+          "Portugal",
+          "Ireland",
+          "France",
+          "Dominican-Republic",
+          "Laos",
+          "Ecuador",
+          "Taiwan",
+          "Haiti",
+          "Columbia",
+          "Hungary",
+          "Guatemala",
+          "Nicaragua",
+          "Scotland",
+          "Thailand",
+          "Yugoslavia",
+          "El-Salvador",
+          "Trinadad&Tobago",
+          "Peru",
+          "Hong",
+          "Holand-Netherlands"
+        ],
+        "max_unknown_rate": 0.01
+      },
+      "citations": [
+        "p4-t0-r7",
+        "p4-x14"
+      ],
+      "rationale": "Allowed levels from the level table.",
+      "source": "offline"
+    },
+    {
+      "id": "native-country:coverage",
+      "column": "native-country",
+      "kind": "level_coverage",
+      "params": {
+        "max_missing_common": 0.25
+      },
+      "citations": [
+        "p4-x14"
+      ],
+      "rationale": "Level rule: keep most common levels.",
+      "source": "offline"
+    },
+    {
+      "id": "native-country:psi",
+      "column": "native-country",
+      "kind": "psi_max",
+      "params": {
+        "max": 0.25
+      },
+      "citations": [
+        "p4-x15"
+      ],
+      "rationale": "Distribution rule.",
+      "source": "offline"
+    },
+    {
+      "id": "income:present",
+      "column": "income",
+      "kind": "present",
+      "params": {
+        "position": 15
+      },
+      "citations": [
+        "p1-t0-r15",
+        "p4-x16"
+      ],
+      "rationale": "Schema rule: exact name and usual position.",
+      "source": "offline"
+    },
+    {
+      "id": "income:dtype",
+      "column": "income",
+      "kind": "dtype",
+      "params": {
+        "dtype": "str",
+        "max_mismatch": 0.01
+      },
+      "citations": [
+        "p1-t0-r15",
+        "p4-x10"
+      ],
+      "rationale": "Column table gives type str.",
+      "source": "offline"
+    },
+    {
+      "id": "income:nulls",
+      "column": "income",
+      "kind": "max_null_rate",
+      "params": {
+        "max": 0.02
+      },
+      "citations": [
+        "p1-t0-r15",
+        "p4-x11"
+      ],
+      "rationale": "Not nullable.",
+      "source": "offline"
+    },
+    {
+      "id": "income:levels",
+      "column": "income",
+      "kind": "allowed_levels",
+      "params": {
+        "levels": [
+          "<=50K",
+          ">50K"
+        ],
+        "max_unknown_rate": 0.01
+      },
+      "citations": [
+        "p4-t0-r8",
+        "p4-x14"
+      ],
+      "rationale": "Allowed levels from the level table.",
+      "source": "offline"
+    },
+    {
+      "id": "income:coverage",
+      "column": "income",
+      "kind": "level_coverage",
+      "params": {
+        "max_missing_common": 0.25
+      },
+      "citations": [
+        "p4-x14"
+      ],
+      "rationale": "Level rule: keep most common levels.",
+      "source": "offline"
+    },
+    {
+      "id": "income:psi",
+      "column": "income",
+      "kind": "psi_max",
+      "params": {
+        "max": 0.25
+      },
+      "citations": [
+        "p4-x15"
+      ],
+      "rationale": "Distribution rule.",
+      "source": "offline"
+    }
+  ]
+}
