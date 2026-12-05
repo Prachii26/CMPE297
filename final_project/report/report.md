@@ -1,0 +1,407 @@
+# DataPact: Catching Broken Columns Before They Reach Anyone, and Saying Why
+
+**Author:** Prachi Gupta
+**Course:** CMPE 297, final project, December 2026
+**Code, figures and artifacts:** the `final_project` folder of the course repository
+
+---
+
+## Abstract
+
+Data feeds break quietly. A column changes units, a join starts dropping values, a category list collapses, and nobody notices until a dashboard or a model goes wrong. DataPact is a data-quality system with a trained defect detector at its core and a multi-agent layer on top. For each column of an incoming batch it predicts whether the column is defective and what kind of defect it has. It then drafts a data contract from the feed's PDF data dictionary using retrieval, tests the contract, and explains each failure in plain language with a cited passage.
+
+To score the system like a model, I built a defect injector that plants eight labelled defect types at three severities into batches of the UCI Adult census table. The first version was too easy (0.970 PR-AUC), so I rebuilt it until subtle defects overlapped with harmless noise. On a held-out split that is guarded in code, gradient boosting reaches 0.856 PR-AUC (95% interval 0.817-0.892). A PyTorch MLP reaches 0.788, logistic regression 0.572, hand-written threshold rules 0.678, KS/PSI tests 0.342 and IsolationForest 0.368, against a random baseline of 0.052.
+
+The headline hides three failure modes: subtle distribution shift (per-type PR-AUC 0.47), subtle unit change (0.67) and small null bursts (0.69). Per-type PR-AUC matches recall for each, so these are ranking failures rather than threshold failures. Per-type thresholds recover nothing, and forcing 80% recall on distribution shift would add 309 false alarms. The drafted contract is noisy on its own (precision 0.33) but catches defects the model misses. Taking either signal lifts recall from 0.767 to 0.831, and requiring both raises precision to 0.982. The explanation judge agrees with 27 hand-labelled items at Cohen's kappa 0.92. Live LLM calls could not be evaluated because the available API key had expired.
+
+---
+
+## 1. Introduction (10%)
+
+Most of the data that machine-learning systems eat comes from somewhere else: another team's export, a vendor's API, a nightly join. When that upstream source changes, the downstream system usually keeps running. A unit conversion from dollars to cents still gives numbers, a broken join still gives rows (with blanks), and a renamed column is just "missing" to code that reads by name. The failure shows up much later as a strange metric or a slow decline in model accuracy, and by then the bad data has spread.
+
+The common defences each fail in a predictable way:
+
+- **Hand-written checks** ("age between 17 and 90") are precise when they fire, but someone has to think of them in advance. They go stale, and they miss whatever wasn't imagined.
+- **Drift statistics** such as PSI or the KS test catch anything that moves, which is the problem. A batch that happens to come from one region or one week moves too, and an alarm that fires on healthy batches gets ignored.
+- **A learned detector** can weigh many signals at once, but it is only as good as its labels, and it can't explain itself to the person who owns the data.
+
+DataPact combines the three and treats the whole thing as a model to be evaluated, not as a set of rules to be trusted. Its core is a supervised classifier over column profiles. Around it, four agents form a pipeline:
+
+1. a Profiler that computes profiles and runs the classifier;
+2. a Rule drafter that writes a data contract using retrieval over the feed's PDF data dictionary;
+3. a Tester that runs the contract;
+4. an Explainer that turns each failure into a short explanation citing the dictionary passage it relied on.
+
+Because real labelled data-quality incidents are scarce, labels come from a defect injector, and the system is scored on detection against false alarms on a held-out split.
+
+This report makes four contributions:
+
+1. **A deliberately hard benchmark.** It has eight defect types, three severities, benign noise and skewed-but-clean batches. It was rebuilt once because the first version was too easy.
+2. **A comparison of six detectors** on that benchmark, with batch-level confidence intervals.
+3. **An analysis of where the best model fails and why.** The failures are ranking failures, not threshold failures, which tells us that more labels or better features would help and retuning the threshold would not.
+4. **A measurement of what the agent layer adds** on top of the model: rule-level precision and recall of the drafted contract against known defects, a groundedness check on every citation, and a judge validated against hand labels.
+
+---
+
+## 2. Related Work (10%)
+
+**Data validation in production.**
+
+- Polyzotis, Zinkevich, Roy, Breck and Whang describe Google's data validation for machine learning [1]: schemas inferred from data, checked on every batch, and maintained by engineers. Their main lesson is that validation has to be cheap to maintain or it stops being used.
+- Schelter et al. present Deequ [2], which expresses data-quality checks as declarative constraints over large datasets and suggests constraints automatically from profiles.
+- Polyzotis et al.'s survey of data lifecycle challenges [3] frames validation as one stage of a longer pipeline.
+- Sculley et al. [4] explain why it matters: data dependencies are a large and hard-to-see part of technical debt in ML systems.
+
+DataPact follows this line in using profiles and explicit contracts, but it drafts the contract from the documentation, and it adds a learned detector for defects that no single rule describes.
+
+**Detecting shift.**
+
+- Rabanser, Günnemann and Lipton [5] study how to detect dataset shift with two-sample tests and find that simple univariate tests on the right representation are hard to beat.
+- Gama et al. [6] and Lu et al. [7] survey concept drift, where the relationship between inputs and labels changes over time.
+
+These works ask "has the distribution moved?". DataPact asks a narrower question, "is this column broken?", and the difference is exactly the hard negatives: a batch can move a lot without being wrong. That is why a KS/PSI baseline is included, and why it does poorly here.
+
+**Imbalanced evaluation and anomaly baselines.**
+
+- Davis and Goadrich [8] and Saito and Rehmsmeier [9] show that precision-recall curves are more informative than ROC when positives are rare. That is the reason PR-AUC is the headline metric in this project.
+- Isolation Forest [10] is the standard unsupervised anomaly baseline.
+- Gradient-boosted trees, in the histogram-based form popularised by LightGBM [11], are a strong default for tabular features.
+
+**Retrieval and LLM-as-judge.**
+
+- Retrieval-augmented generation [12] grounds a model's output in retrieved documents.
+- RAGAS [13] proposes automatic checks of whether generated text is faithful to the retrieved passages, which is the idea behind DataPact's groundedness check.
+- Zheng et al. [14] and Liu et al. [15] study language models as judges and report useful but imperfect agreement with humans, with biases such as favouring longer answers.
+- Shankar et al. [16] argue that the judge itself has to be validated against human labels, and that the criteria often shift once people see real outputs. DataPact follows that advice: its judge is scored against a hand-labelled set before its verdicts are reported. One of its versions was revised after reading its mistakes, and both numbers are reported.
+
+**Documentation.** The model card follows Mitchell et al. [17]. The MLOps artifacts (scoping, tracking, registry, validation gate, monitoring) follow Wilson's *Machine Learning Engineering in Action* [18].
+
+---
+
+## 3. Data (10%)
+
+### 3.1 Source
+
+The base table is UCI Adult [19]: 48,842 rows from the 1994 US Current Population Survey after joining the two published files. It has six numeric columns (age, fnlwgt, education-num, capital-gain, capital-loss, hours-per-week) and nine categorical ones, including the income label. I added a `row_id` key, because Adult has none and "duplicate explosion" needs a key to be visible on.
+
+The table has some real quirks that make it a fair test:
+- three columns have natural missing values (workclass 5.7%, occupation 5.8%, native-country 1.8%);
+- capital-gain uses 99999 as a top code;
+- hours-per-week is capped at 99.
+
+The archive is committed with its SHA-256. The loader refuses a file that doesn't match, so everything after the first download runs offline against a pinned copy.
+
+The **data dictionary** is a four-page PDF I generated from the facts in the original `adult.names` file. All of its prose is my own. It contains an overview, a column table (type, unit, bounds, nullability), a description of each column, a table of allowed levels, and a section of quality expectations with stated tolerances, for example "up to half a percent of a batch is tolerated". UCI ships only a text file, and a real team's dictionary is more often a PDF with tables, which is what the retrieval layer has to handle.
+
+### 3.2 Splits
+
+Rows are first split into three disjoint pools (60/20/20, seed 7). Batches of 300 to 3,000 rows are then sampled inside each pool. Splitting rows before forming batches means a test batch can never contain a row that appeared in training. Splitting by batch keeps the unit of evaluation whole.
+
+The reference profile that every feature is measured against is a 6,000-row sample of the training pool.
+
+| split | batches | column-batches | defective |
+|---|---|---|---|
+| train | 500, each injected twice | 16,000 | 5.7% |
+| validation | 200 | 3,200 | 5.6% |
+| held-out test | 300 | 4,800 | 5.2% (249) |
+
+The held-out split is protected in code, not by convention:
+- `load_split("test")` raises an error unless it is called with `purpose="final_evaluation"`;
+- every read is appended to an access ledger with time and caller;
+- a unit test checks that only the final-evaluation code makes that call, and only after every threshold has been saved.
+
+### 3.3 The defect injector
+
+The injector is both the labelling mechanism and the augmentation. Per batch it plants 0, 1, 2 or 3 defects (probabilities 0.40/0.35/0.18/0.07), one per column, each at a severity drawn from subtle 50%, moderate 30% and obvious 20%:
+
+| defect | subtle | obvious |
+|---|---|---|
+| type drift | 0.5-2.5% of values written as plain strings | 60-100%, with decimals, padding or thousands separators |
+| null burst | +1.2-3.5 points of nulls | +30-70 points |
+| unit change | x1.1-1.25 on 10-30% of rows | x100 or x1000 on every row |
+| range violation | 0.2-0.8% of rows just past a bound | 10-30% far outside |
+| cardinality collapse | 1-3 rare levels merged into the top level | one level left |
+| distribution shift | tilted resampling, about 0.2 sd | about 1.3 sd |
+| duplicate explosion | 0.8-2.5% of rows duplicated | 40-80% |
+| schema edit | two similar numeric columns swap values | a numeric and a categorical column swap |
+
+A moderate schema edit is a rename. A swap labels both columns. Duplicates are labelled on the key.
+
+Two things keep the task from being a lookup:
+- **Benign noise** goes on clean batches and keeps them labelled clean: a few legacy string values, casing slips, small null blips, retried rows, and once in a while a value just past a documented bound.
+- **Half of all batches are skewed** by oversampling one category two to six times.
+
+These are the hard negatives. Without them, "any type mismatch" or "any null in a non-nullable column" would be a perfect detector, which no real feed allows.
+
+**Iteration.** The first injector gave HGB a held-out PR-AUC of 0.970. Per-type recall showed five defect types caught 97-100% of the time even at subtle severity, because their subtle forms never overlapped with anything a clean batch did. Iteration 2 shifted the severity mix toward subtle, shrank the subtle sizes, and widened the benign noise until the two overlapped. I made the decision to stop on validation (HGB 0.906 to 0.848). All three splits were regenerated with new seeds, so the iteration-1 test batches were retired, not reused.
+
+---
+
+## 4. Methods (30%)
+
+### 4.1 Features
+
+Each column-batch becomes 34 numbers, most of them relative to the reference:
+
+- **Missing values and cardinality:** null rate and its change, distinct ratio and its log-change.
+- **Type mix:** type-mismatch share and numeric parse failures.
+- **Numeric summary:** mean, minimum, maximum and the 1st and 99th percentiles expressed as z-scores against the reference, the log-ratio of standard deviations, and the share of values outside the documented bounds and outside the reference's 0.5-99.5% range.
+- **String lengths:** mean, change in mean, change in spread.
+- **Entropy** and its change.
+- **Distribution distances:** the two-sample KS statistic, PSI and Jensen-Shannon divergence against the reference distribution.
+- **Categorical columns:** the share of common reference levels missing, the share of unseen values, the cardinality ratio, and the change in mode share.
+- **Schema:** whether the column name is known and in its usual position.
+- **Batch-level signals:** whether the column is the key, whether it is numeric, the log of the batch size, and the share of duplicate rows.
+
+A column whose name is unknown, such as a rename, is profiled against the reference column in the same position.
+
+### 4.2 Detectors
+
+Three learned model families, each with a binary head (defective or clean) and a type head (which of the eight defects):
+
+- **HistGradientBoosting (HGB).** 300 trees, learning rate 0.06, 31 leaves, L2 1.0, `class_weight="balanced"`, raw features. I chose scikit-learn's HistGradientBoosting over LightGBM because it is already in scikit-learn, which leaves one fewer dependency to pin on Windows, and on tabular data of this size the two behave alike [11]. The two heads are separate models.
+- **PyTorch MLP.** One network with a shared trunk (34 → 128 → 64, each layer Linear, LayerNorm, ReLU, dropout 0.2) and two linear heads. It is trained with AdamW (learning rate 1e-3, weight decay 1e-4, batch 512), with early stopping on validation PR-AUC (patience 30, cap 400 epochs). Training loss, validation loss and validation PR-AUC are logged to TensorBoard every epoch.
+- **Logistic regression.** C = 1, `class_weight="balanced"`, as the linear floor.
+
+Three non-learned baselines, which are the "alternatives explored":
+
+- **Fixed threshold rules.** Hand-set once and never tuned: a 5-point null jump, 1% type mismatch, any out-of-bound value, KS 0.2, PSI 0.25, 30% of common levels missing, 2% unseen values, 2% duplicate rows on the key, an unknown column name. The score is how far the most-violated rule is past its threshold.
+- **Statistical tests only.** KS and PSI, with the two cutoffs grid-searched for F1 on validation.
+- **IsolationForest.** 300 trees, fitted on training features without labels.
+
+### 4.3 Why these choices
+
+**Loss and class imbalance.** About 1 in 18 column-batches is defective. An unweighted loss would reward a model for saying "clean" every time.
+- HGB and logistic regression use balanced class weights.
+- The MLP's binary head uses `BCEWithLogitsLoss` with `pos_weight` equal to negatives over positives, so in the gradient a missed defect costs about 17 times a false alarm.
+- The MLP's type head uses cross-entropy with inverse-square-root class weights; full inverse weights let the rarest types swamp the clean class.
+- The total loss is the binary loss plus 0.5 times the type loss, since the binary decision is what gets reported.
+
+I chose weighting over resampling because resampling copies whole column-batches and made early stopping noisier.
+
+**Activation.** ReLU. The inputs are quantile-normalised and the network is two layers deep, so vanishing gradients and dead units are not real risks, and the simplest well-behaved choice is enough.
+
+**Normalisation.** The features are heavy-tailed; PSI runs from 0.001 to above 10.
+- For the MLP, logistic regression and IsolationForest, inputs go through median imputation and a QuantileTransformer to a normal shape, inside a scikit-learn `Pipeline` fitted on training rows only. A standard scaler would let a few extreme rows set the scale.
+- Inside the MLP I used LayerNorm rather than BatchNorm. A mini-batch of 512 contains only about 30 positives, and batch statistics on that are unstable.
+- HGB gets raw features, since trees are invariant to monotone rescaling.
+
+**Augmentation.** The injector is the augmentation. Each training batch is injected twice with different seeds, so the same clean rows produce new defect placements, types and severities. The benign noise and the skewed clean batches are augmentation too: they show the model what not to flag.
+
+**Splits.** Rows are split before batches so no row crosses splits, and batches are never cut. Thresholds, early stopping and the KS/PSI cutoffs use validation only. The held-out split is read through the guard after everything is saved.
+
+**Thresholds.** Every learned model's decision threshold maximises F1 on validation. HGB's is 0.842.
+
+### 4.4 The agent layer
+
+Four agents run as a fixed workflow. Each one's output is a plain record that becomes the next one's input, and every run is traced with timings and the LLM that served each step.
+
+1. **Profiler.** Computes the 34 features for every column and runs both HGB heads.
+2. **Rule drafter.** Retrieves passages from the dictionary and drafts a typed contract.
+   - Rules come from a closed set of nine kinds: column present at its position, value type, maximum null share, bounds, allowed levels, coverage of common levels, PSI limit, median ratio (for unit changes), and key uniqueness.
+   - Each rule cites the chunk ids it relies on.
+   - The **offline drafter** parses every bound, level and tolerance out of the retrieved text: "up to half a percent" becomes 0.005, and "Maximum = 90" in a table row becomes the upper bound. It never reads the code's own schema, and a test checks that what it parses from the PDF matches the schema exactly, so the retrieval is load-bearing.
+   - The **LLM drafter** sends the retrieved passages and reference statistics to the model and requires an answer through a `submit_contract` tool call. A validator rejects unknown rule kinds, missing bounds, shares outside [0, 1] and unknown columns, and strips citation ids that don't exist. A column with no valid rule falls back to the offline rules, marked as such.
+3. **Tester.** Runs every rule against the batch. A rename is attributed to the unexpected column found at the missing column's position.
+4. **Explainer.** Writes two to four plain sentences for each failed rule: what failed, the measured value, the likely cause, and a word-for-word quote with its page. It also explains columns the model flagged but no rule caught, labelled as a statistical warning rather than a rule breach.
+
+**Retrieval and the multimodal element.** pdfplumber parses the PDF into 56 chunks: paragraphs of prose, plus one chunk per table row with its header names attached, so that "Maximum = 90" stays tied to "age". Retrieval is TF-IDF with cosine similarity and a boost for chunks that name the column. The multimodal part is exactly this, a document with text and tables, and nothing more; there are no images.
+
+**LLM access.** The client asks OpenRouter's live model list for free models that support tool calling, and ranks them by the parameter count in the model id, which is a rough proxy for strength. It checks the key first. A refused key drops to a deterministic offline stand-in, and the reason is written into every output that records the LLM.
+
+### 4.5 Evaluation design
+
+- **Layer 1: the model.** PR-AUC is the headline. ROC-AUC is reported beside it, along with precision, recall and F1 at the validation threshold, calibration, per-type and per-severity results, and 95% intervals from resampling whole test batches.
+- **Layer 2: the contract.** Every rule runs on every held-out batch. A column-batch counts as flagged when any rule attributed to it fails, and the flags are scored against the injected labels. The contract contains nothing fitted to any split, so scoring it on held-out batches is a fair final test.
+- **Layer 3: the explanations.** Every citation is checked to exist word for word on its cited page of the parsed PDF. A judge then applies a five-part written rubric: right finding, right number, plausible cause, supported by the dictionary, plain language. The judge is the LLM when a working key is available, and otherwise a deterministic encoding of the same rubric, labelled as such. Either way it is first scored against 27 explanations I labelled by hand: 13 unedited explainer outputs and 14 written by hand, most with one deliberate flaw, some of them subtle (an invented fact, a direction error, an overclaim).
+
+---
+
+## 5. Experiments and Results (30%)
+
+All numbers are on the held-out split unless stated otherwise. The positive rate there is 0.052, which is also the PR-AUC of a random scorer.
+
+### 5.1 Six approaches
+
+| approach | PR-AUC (95% CI) | ROC-AUC | precision | recall | F1 |
+|---|---|---|---|---|---|
+| HistGradientBoosting | **0.856** (0.817-0.892) | 0.961 | 0.970 | 0.767 | 0.857 |
+| PyTorch MLP (re-tuned) | 0.788 (0.744-0.830) | 0.945 | 0.958 | 0.639 | 0.766 |
+| Fixed threshold rules | 0.678 (0.627-0.730) | 0.911 | 0.410 | 0.647 | 0.502 |
+| Logistic regression | 0.572 (0.514-0.631) | 0.878 | 0.557 | 0.530 | 0.543 |
+| IsolationForest | 0.368 (0.308-0.434) | 0.800 | 0.570 | 0.229 | 0.327 |
+| KS + PSI, tuned cutoff | 0.342 (0.282-0.407) | 0.651 | 0.728 | 0.237 | 0.358 |
+
+Figures 01-03 show the comparison and the PR and ROC curves.
+
+**The model over the rules.** HGB beats the hand-written rules by 0.18 PR-AUC, and the intervals don't overlap. At its operating point it raises 6 false alarms on 4,551 clean held-out column-batches, against 232 for the rules, while catching more defects (recall 0.767 vs 0.647).
+
+**Why PR, not ROC.** Every approach looks respectable on ROC: even the rules score 0.911. With 4,551 clean column-batches, a 1% false-positive rate is already 45 false alarms, about as many as a fifth of all real defects. ROC divides by the huge clean class and hides that cost. Precision does not.
+
+**Drift tests alone fail.** KS and PSI with the best validation cutoffs reach 0.342. They cannot tell a skewed healthy batch from a broken one (figure 14), and they don't see nulls, duplicates or renames at all.
+
+**Calibration.** The models over-state risk in the middle of the range (figure 08), the cost of class weighting. The Brier scores are HGB 0.016, MLP 0.055 and LR 0.111. The app therefore shows scores as rankings, not probabilities.
+
+**Which features matter.** Permutation importance (on validation, scored by PR-AUC, figure 09) puts the change in null rate first, then the change in distinct ratio, PSI and type mismatch.
+
+### 5.2 Where the 0.856 comes from: easy types and three failure modes
+
+Recall by severity is 0.57 for subtle defects, 0.92 for moderate and 0.98 for obvious, so the misses are almost all subtle. By type, the picture splits in two (figure 06):
+
+| defect type | PR-AUC vs clean | recall at threshold | held-out cases |
+|---|---|---|---|
+| duplicate explosion | 1.000 | 1.00 | 39 |
+| schema edit | 0.988 | 0.97 | 32 |
+| range violation | 0.947 | 0.95 | 19 |
+| cardinality collapse | 0.783 | 0.78 | 27 |
+| type drift | 0.759 | 0.74 | 38 |
+| **null burst** | **0.692** | **0.65** | 34 |
+| **unit change** | **0.671** | **0.61** | 31 |
+| **distribution shift** | **0.473** | **0.45** | 29 |
+
+The top of the table needs a warning. Duplicate explosion's 1.00 is an artefact of my injector: harmless retries stop at 0.6% of rows and real duplication starts at 0.8%, so the key's distinct ratio separates them perfectly. Schema edits are near-perfect for a more legitimate reason. A renamed column cannot match the reference, and the swapped pairs have very different ranges. Neither number should be read as a model achievement.
+
+The three failure modes at the bottom are what the rest of this section is about.
+
+**Failure mode 1: subtle distribution shift (PR-AUC 0.47).**
+- A subtle shift tilts a column's mix by about 0.2 standard deviations while every value stays legal. Recall is 0.17 on subtle cases, 0.57 on moderate and 1.00 on obvious.
+- A naturally skewed clean batch, one where a single category is oversampled, moves the same statistics. Figure 11 shows subtle-shift scores spread across the whole range, many in the same bins as clean batches.
+- The type head calls 16 of the 29 shifts "clean" outright (figure 05).
+- This is the one type where batch size helps. Subtle-shift recall rises from 0.12 in batches under 1,000 rows to 0.22 and then 0.27 in larger ones (figure 12), which fits a sampling-noise explanation: a small tilt is easier to see in 2,500 rows than in 400.
+
+**Failure mode 2: subtle unit change (PR-AUC 0.67).**
+- A subtle unit change multiplies 10-30% of a column's rows by 1.1-1.25, which moves the mean by a few percent, inside normal batch-to-batch variation.
+- Recall is 0.40 on subtle cases and 1.00 on moderate and obvious.
+- Batch size does not help here. Subtle recall goes 0.40, 0.31, 0.25 across the size bins, but each cell holds about ten cases, and I don't read a trend into it.
+
+**Failure mode 3: small null bursts (PR-AUC 0.69).**
+- A subtle burst adds 1.2-3.5 points of nulls, and the benign noise adds blips of up to 2.5 points, so the two overlap by design. Recall is 0.25 on subtle cases.
+
+**Ranking or threshold?** A type whose scores cluster below a single global threshold could look undetectable even if the model ranks it well. Per-type PR-AUC separates the two cases. For all three types it matches recall at the global threshold almost exactly (0.47 vs 0.45, 0.67 vs 0.61, 0.69 vs 0.65), on test and on validation (0.45, 0.50, 0.73). The model is not ranking these defects well and then cutting them off; it cannot separate them from clean batches.
+
+**Ablation: global vs per-type thresholds.** I tested this directly (figures 07 and 15). Per-type thresholds were set on validation by routing each column through the type head's most likely defect, then applied once on test.
+
+| setting | recall | false alarms | F1 |
+|---|---|---|---|
+| HGB, one global threshold | 0.767 | 6 | 0.857 |
+| HGB, per-type thresholds | 0.767 | 7 | 0.855 |
+| MLP, one global threshold | 0.639 | 7 | 0.766 |
+| MLP, per-type thresholds | 0.679 | 59 | 0.709 |
+
+For HGB, per-type thresholds change nothing. For the MLP they buy 4 points of recall for 52 extra false alarms and a lower F1.
+
+The cost curve makes the same point from the other side. I took the threshold that gave 80% recall of each type on validation and applied it on test:
+- for distribution shift it adds 309 false alarms, and precision falls from 0.97 to 0.40;
+- for null burst it adds 724;
+- for unit change it adds 861.
+
+None of the three is threshold-starved. Improving them needs better features or more data, not a different cutoff.
+
+### 5.3 Is the MLP undertrained, or smaller in capacity?
+
+The first MLP reached its best validation PR-AUC at epoch 71 of an 80-epoch cap, which suggested it had simply stopped too early. I gave it one tuning round on validation only: a 400-epoch cap, early stopping on validation PR-AUC with patience 30, and five configurations.
+
+| configuration | validation PR-AUC | best epoch |
+|---|---|---|
+| original (80-epoch cap) | 0.784 | 71 (cap) |
+| same network, allowed to converge | **0.819** | 157 |
+| wider (256 → 128) | 0.813 | 185 |
+| slower learning rate (3e-4) | 0.792 | 219 |
+| deeper (256 → 128 → 64) | 0.792 | 45 |
+
+The first network was undertrained. Allowed to converge, it gained 0.035 on validation and 0.021 on held-out (0.767 to 0.788). More width or depth did not help.
+
+After converging, it still trails HGB by 0.068 PR-AUC on held-out. Validation loss starts rising around epoch 40 while PR-AUC keeps improving (figure 10), so the network is not short of capacity to fit the data. It is short of the right inductive bias. Tree splits on a few threshold-like features (null change above some value, any out-of-bound value) match this task better than smooth functions of quantile-normalised inputs.
+
+The type heads are a different story. Macro-F1 on defective columns is HGB 0.833, MLP 0.840 and logistic regression 0.897. Once a column is known to be broken, telling the type is easy even for a linear model. The hard part is noticing.
+
+### 5.4 What the agent layer adds
+
+The drafted contract has 90 rules, all derived from the dictionary text, and all 10 tolerances were found in the text. Scored on the held-out column-batches:
+
+| detector | precision | recall | false alarms |
+|---|---|---|---|
+| model alone (HGB) | 0.970 | 0.767 | 6 |
+| contract alone | 0.331 | 0.739 | 372 |
+| fixed-rules baseline | 0.410 | 0.647 | 232 |
+| model **or** contract | 0.356 | **0.831** | 375 |
+| model **and** contract | **0.982** | 0.675 | 3 |
+
+**The contract alone is a noisy detector.** Two rule kinds account for most of its 372 false alarms:
+- the null rule fires 196 times with precision 0.17, raising a false alarm on 163 clean column-batches;
+- the type rule fires 185 times with precision 0.17, raising a false alarm on 153.
+
+Both apply the dictionary's tolerances literally (2% nulls, 1% text values), and the benign noise crosses those lines. The structural rules are precise:
+- presence, level coverage and median ratio: precision 1.00;
+- bounds: 0.97;
+- allowed levels: 0.83;
+- key uniqueness: 0.80.
+
+**But it catches different things.** The contract catches 16 defects the model misses, mostly small null bursts (6) and subtle type drift (5). The model catches 23 the contract misses, mostly unit changes (9) and distribution shifts (6). On the three failure modes:
+- for null burst, the contract (0.82 recall) beats the model (0.65);
+- the union lifts distribution shift from 0.45 to 0.55 and unit change from 0.61 to 0.65;
+- subtle-defect recall rises from 0.57 to 0.70.
+
+So the answer to "what does the agentic layer add over the model alone" has two parts:
+1. **As a detector, used either way.** Requiring both signals cuts false alarms from 6 to 3 at precision 0.982. Accepting either signal lifts recall by 6.4 points, at a large false-alarm cost unless the noisy null and type rules are loosened. A deployment would page on the model and on the high-precision rule kinds, and log the rest.
+2. **What the model cannot give.** For every failure, the contract and explainer produce a sentence a data owner can act on, with a measured number and a cited passage. In a 60-batch held-out sample the explainer wrote 135 explanations, and 100% of their citations were found word for word on the cited page.
+
+The second number is guaranteed by construction for the offline explainer, which copies its quotes from the chunks, so it shows the plumbing works rather than the quality of the writing.
+
+**The judge.** The first version of the rubric judge agreed with my 27 hand labels on 26 items (accuracy 0.963, Cohen's kappa 0.924). Its one miss let a wrong number through. Reading its verdicts turned up that bug and two more, and the fixed version agrees on all 27. That second number is optimistic, because the fixes were made after seeing the errors, so 0.963 / 0.924 is the honest figure. The hand-written fabricated-quote and wrong-page items are rejected by the groundedness check, which is the failure an LLM explainer is most likely to have.
+
+**What could not be measured.** The OpenRouter key available to me returns `HTTP 401 API key expired`. Model selection ran against the live list: 14 free tool-calling models, top-ranked `nvidia/nemotron-3-ultra-550b-a55b:free`. No generation call succeeded, so the LLM-drafted contract, LLM explanations and LLM judge are implemented and tested offline but not evaluated. This is marked PARTIAL in the README.
+
+### 5.5 Monitoring
+
+Treating the validation batches as a production stream (figure 16):
+- a plain PSI alarm (any column above 0.25) fires on 17% of clean batches;
+- the model raises an alert on 2% of clean batches and on 77% of batches that contain a defect;
+- the model's rolling alert rate stays inside its control band for all 200 batches;
+- the score distribution on the held-out split matches validation (PSI 0.004).
+
+This is why the monitoring design pages on the model's output and on the high-precision rule kinds, not on raw drift.
+
+### 5.6 Cost and reproducibility
+
+- Training all six approaches takes 107 seconds on a laptop CPU.
+- The whole pipeline (validation gate, training, figures, auto-evaluation, monitoring, model card, MLflow logging and the regression gate) runs in about six minutes with one command, and reproduced every number exactly on a second run.
+- The same steps run in GitHub Actions on every push. The build fails if held-out PR-AUC falls below the registered champion's.
+
+---
+
+## 6. Conclusion (5%)
+
+DataPact shows that data-quality checking can be built and scored like a model. On a deliberately hard benchmark, a gradient-boosted detector over column profiles beats hand-written rules by a wide margin (0.856 vs 0.678 PR-AUC) with 6 false alarms instead of 232. Drift tests on their own are close to useless, because healthy batches drift too.
+
+The more useful finding is where it fails. Subtle distribution shifts, partial unit changes and small null bursts are ranking failures. No threshold rescues them, and only better signals will. The drafted contract is one such signal: noisy alone, but complementary to the model, and the only part of the system that can tell a data owner in a sentence what broke and where the rule came from.
+
+The main limitations are that the defects are injected rather than observed, that one dataset was used, that duplicate detection is easy for an artificial reason, and that the LLM path could not be evaluated live. The obvious next steps:
+- validate the judge on a fresh labelled set and score real LLM-written contracts and explanations;
+- close the duplicate gap in the injector;
+- add features aimed at the three failure modes, such as comparing a batch with recent accepted batches rather than one fixed reference, which should help tell a real shift from ordinary skew.
+
+---
+
+## References
+
+1. N. Polyzotis, M. Zinkevich, S. Roy, E. Breck, S. Whang. *Data Validation for Machine Learning.* MLSys 2019. https://proceedings.mlsys.org/paper_files/paper/2019/hash/928f1160e52192e3e0017fb63ab65391-Abstract.html
+2. S. Schelter, D. Lange, P. Schmidt, M. Celikel, F. Biessmann, A. Grafberger. *Automating Large-Scale Data Quality Verification.* PVLDB 11(12), 2018. https://www.vldb.org/pvldb/vol11/p1781-schelter.pdf
+3. N. Polyzotis, S. Roy, S. Whang, M. Zinkevich. *Data Lifecycle Challenges in Production Machine Learning: A Survey.* SIGMOD Record 47(2), 2018. https://doi.org/10.1145/3299887.3299891
+4. D. Sculley et al. *Hidden Technical Debt in Machine Learning Systems.* NeurIPS 2015. https://papers.nips.cc/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html
+5. S. Rabanser, S. Günnemann, Z. Lipton. *Failing Loudly: An Empirical Study of Methods for Detecting Dataset Shift.* NeurIPS 2019. https://arxiv.org/abs/1810.11953
+6. J. Gama, I. Žliobaitė, A. Bifet, M. Pechenizkiy, A. Bouchachia. *A Survey on Concept Drift Adaptation.* ACM Computing Surveys 46(4), 2014. https://doi.org/10.1145/2523813
+7. J. Lu, A. Liu, F. Dong, F. Gu, J. Gama, G. Zhang. *Learning under Concept Drift: A Review.* IEEE TKDE, 2019. https://arxiv.org/abs/2004.05785
+8. J. Davis, M. Goadrich. *The Relationship Between Precision-Recall and ROC Curves.* ICML 2006. https://doi.org/10.1145/1143844.1143874
+9. T. Saito, M. Rehmsmeier. *The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets.* PLoS ONE, 2015. https://doi.org/10.1371/journal.pone.0118432
+10. F. T. Liu, K. M. Ting, Z.-H. Zhou. *Isolation Forest.* ICDM 2008. https://doi.org/10.1109/ICDM.2008.17
+11. G. Ke et al. *LightGBM: A Highly Efficient Gradient Boosting Decision Tree.* NeurIPS 2017. https://papers.nips.cc/paper/2017/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html
+12. P. Lewis et al. *Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks.* NeurIPS 2020. https://arxiv.org/abs/2005.11401
+13. S. Es, J. James, L. Espinosa-Anke, S. Schockaert. *RAGAS: Automated Evaluation of Retrieval Augmented Generation.* 2023. https://arxiv.org/abs/2309.15217
+14. L. Zheng et al. *Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena.* NeurIPS 2023. https://arxiv.org/abs/2306.05685
+15. Y. Liu et al. *G-Eval: NLG Evaluation using GPT-4 with Better Human Alignment.* EMNLP 2023. https://arxiv.org/abs/2303.16634
+16. S. Shankar, J. D. Zamfirescu-Pereira, B. Hartmann, A. Parameswaran, I. Arawjo. *Who Validates the Validators? Aligning LLM-Assisted Evaluation of LLM Outputs with Human Preferences.* UIST 2024. https://arxiv.org/abs/2404.12272
+17. M. Mitchell et al. *Model Cards for Model Reporting.* FAT* 2019. https://arxiv.org/abs/1810.03993
+18. B. Wilson. *Machine Learning Engineering in Action.* Manning, 2022. https://www.manning.com/books/machine-learning-engineering-in-action
+19. B. Becker, R. Kohavi. *Adult* (Census Income) dataset. UCI Machine Learning Repository, 1996. https://doi.org/10.24432/C5XW20

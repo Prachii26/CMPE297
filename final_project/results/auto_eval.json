@@ -1,6 +1,6 @@
 {
   "llm": {
-    "provider": "offline (OpenRouter key refused: HTTP 401 API key expired.)",
+    "provider": "offline",
     "model": "offline-deterministic-v1",
     "served_models": [
       "offline-deterministic-v1"
@@ -415,5 +415,5 @@
     },
     "disagreements": []
   },
-  "seconds": 67.3
+  "seconds": 78.2
 }

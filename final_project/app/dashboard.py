@@ -23,7 +23,7 @@ SECTIONS = [
                                  "15_threshold_ablation.png", "12_subtle_by_batch_size.png"]),
     ("What the model looks at", ["09_permutation_importance.png"]),
     ("Training", ["10_mlp_learning_curves.png"]),
-    ("Drift: reference vs current", ["13_drift_reference_vs_current.png", "14_psi_heatmap.png"]),
+    ("Drift: reference vs current", ["13_drift_reference_vs_current.png", "14_psi_heatmap.png", "16_monitoring.png"]),
 ]
 
 

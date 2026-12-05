@@ -1,0 +1,230 @@
+{
+  "time": "2026-12-04T22:45:41",
+  "passed": true,
+  "n_checks": 41,
+  "failed": [],
+  "checks": [
+    {
+      "check": "archive_sha256",
+      "passed": true,
+      "detail": "7537312dd56c2b98"
+    },
+    {
+      "check": "columns",
+      "passed": true,
+      "detail": [
+        "row_id",
+        "age",
+        "workclass",
+        "fnlwgt",
+        "education",
+        "education-num",
+        "marital-status",
+        "occupation",
+        "relationship",
+        "race",
+        "sex",
+        "capital-gain",
+        "capital-loss",
+        "hours-per-week",
+        "native-country",
+        "income"
+      ]
+    },
+    {
+      "check": "row_count",
+      "passed": true,
+      "detail": 48842
+    },
+    {
+      "check": "age:numeric",
+      "passed": true,
+      "detail": "0 unparsable"
+    },
+    {
+      "check": "age:bounds",
+      "passed": true,
+      "detail": "0 outside [17, 90]"
+    },
+    {
+      "check": "fnlwgt:numeric",
+      "passed": true,
+      "detail": "0 unparsable"
+    },
+    {
+      "check": "fnlwgt:bounds",
+      "passed": true,
+      "detail": "0 outside [10000, 1500000]"
+    },
+    {
+      "check": "education-num:numeric",
+      "passed": true,
+      "detail": "0 unparsable"
+    },
+    {
+      "check": "education-num:bounds",
+      "passed": true,
+      "detail": "0 outside [1, 16]"
+    },
+    {
+      "check": "capital-gain:numeric",
+      "passed": true,
+      "detail": "0 unparsable"
+    },
+    {
+      "check": "capital-gain:bounds",
+      "passed": true,
+      "detail": "0 outside [0, 99999]"
+    },
+    {
+      "check": "capital-loss:numeric",
+      "passed": true,
+      "detail": "0 unparsable"
+    },
+    {
+      "check": "capital-loss:bounds",
+      "passed": true,
+      "detail": "0 outside [0, 4356]"
+    },
+    {
+      "check": "hours-per-week:numeric",
+      "passed": true,
+      "detail": "0 unparsable"
+    },
+    {
+      "check": "hours-per-week:bounds",
+      "passed": true,
+      "detail": "0 outside [1, 99]"
+    },
+    {
+      "check": "workclass:levels",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "education:levels",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "marital-status:levels",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "occupation:levels",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "relationship:levels",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "race:levels",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "sex:levels",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "native-country:levels",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "income:levels",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "row_id:nulls",
+      "passed": true,
+      "detail": 0.0
+    },
+    {
+      "check": "age:nulls",
+      "passed": true,
+      "detail": 0.0
+    },
+    {
+      "check": "workclass:nulls",
+      "passed": true,
+      "detail": 0.0573
+    },
+    {
+      "check": "fnlwgt:nulls",
+      "passed": true,
+      "detail": 0.0
+    },
+    {
+      "check": "education:nulls",
+      "passed": true,
+      "detail": 0.0
+    },
+    {
+      "check": "education-num:nulls",
+      "passed": true,
+      "detail": 0.0
+    },
+    {
+      "check": "marital-status:nulls",
+      "passed": true,
+      "detail": 0.0
+    },
+    {
+      "check": "occupation:nulls",
+      "passed": true,
+      "detail": 0.0575
+    },
+    {
+      "check": "relationship:nulls",
+      "passed": true,
+      "detail": 0.0
+    },
+    {
+      "check": "race:nulls",
+      "passed": true,
+      "detail": 0.0
+    },
+    {
+      "check": "sex:nulls",
+      "passed": true,
+      "detail": 0.0
+    },
+    {
+      "check": "capital-gain:nulls",
+      "passed": true,
+      "detail": 0.0
+    },
+    {
+      "check": "capital-loss:nulls",
+      "passed": true,
+      "detail": 0.0
+    },
+    {
+      "check": "hours-per-week:nulls",
+      "passed": true,
+      "detail": 0.0
+    },
+    {
+      "check": "native-country:nulls",
+      "passed": true,
+      "detail": 0.0175
+    },
+    {
+      "check": "income:nulls",
+      "passed": true,
+      "detail": 0.0
+    },
+    {
+      "check": "row_id:unique",
+      "passed": true,
+      "detail": 0
+    }
+  ]
+}

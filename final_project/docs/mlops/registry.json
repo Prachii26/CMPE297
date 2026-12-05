@@ -1,0 +1,38 @@
+{
+  "history": [
+    {
+      "time": "2026-12-04T22:33:06",
+      "model": "datapact-detector",
+      "version": 1,
+      "run_id": "ef5aea2c0d264a4b8d02183d06cecfe4",
+      "held_out_pr_auc": 0.855795,
+      "incumbent_pr_auc": null,
+      "decision": "promoted"
+    },
+    {
+      "time": "2026-12-04T22:42:13",
+      "model": "datapact-detector",
+      "version": 2,
+      "run_id": "08af11c45d7e49e9b0fc32ecdbda0aed",
+      "held_out_pr_auc": 0.855795,
+      "incumbent_pr_auc": 0.855795,
+      "decision": "kept incumbent (did not beat it)"
+    },
+    {
+      "time": "2026-12-04T22:55:28",
+      "model": "datapact-detector",
+      "version": 3,
+      "run_id": "3636801246074babbe19cd5d2dfdba53",
+      "held_out_pr_auc": 0.855795,
+      "incumbent_pr_auc": 0.855795,
+      "decision": "kept incumbent (did not beat it)"
+    }
+  ],
+  "champion": {
+    "version": 1,
+    "run_id": "ef5aea2c0d264a4b8d02183d06cecfe4",
+    "held_out_pr_auc": 0.855795,
+    "time": "2026-12-04T22:33:06"
+  },
+  "rule": "a new version gets the 'champion' alias only if its held-out PR-AUC is strictly higher than the champion's"
+}

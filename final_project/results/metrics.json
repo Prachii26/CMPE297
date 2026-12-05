@@ -855,14 +855,14 @@
     }
   },
   "timings_seconds": {
-    "hgb": 6.4,
-    "hgb_type": 17.3,
-    "logreg": 1.0,
-    "logreg_type": 16.0,
-    "mlp": 55.8,
-    "iforest": 0.9,
-    "train_and_tune_total": 99.9,
-    "end_to_end": 101.5
+    "hgb": 11.6,
+    "hgb_type": 26.8,
+    "logreg": 1.4,
+    "logreg_type": 25.8,
+    "mlp": 81.8,
+    "iforest": 1.2,
+    "train_and_tune_total": 151.7,
+    "end_to_end": 153.7
   },
   "mlp_best_epoch": 157,
   "stats_cutoffs": {

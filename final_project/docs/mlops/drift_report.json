@@ -1,0 +1,38 @@
+{
+  "stream": "validation batches in order, standing in for production",
+  "n_batches": 200,
+  "model_threshold": 0.8423381150261086,
+  "input_drift": {
+    "psi_alarm_rate_all_batches": 0.305,
+    "psi_alarm_rate_on_clean_batches": 0.1744186046511628,
+    "psi_alarm_rate_by_column": {
+      "relationship": 0.07,
+      "marital-status": 0.0505,
+      "sex": 0.05,
+      "occupation": 0.0302,
+      "age": 0.03,
+      "fnlwgt": 0.025,
+      "income": 0.025,
+      "race": 0.025,
+      "hours-per-week": 0.02,
+      "workclass": 0.02,
+      "native-country": 0.015,
+      "education": 0.01,
+      "education-num": 0.01,
+      "capital-gain": 0.005,
+      "capital-loss": 0.005,
+      "row_id": 0.0
+    }
+  },
+  "output_drift": {
+    "mean_alert_rate": 0.0415625,
+    "control_upper": 0.07970281476672095,
+    "batches_out_of_band": 0,
+    "model_alert_rate_on_clean_batches": 0.023255813953488372,
+    "model_alert_rate_on_defective_batches": 0.7719298245614035
+  },
+  "score_drift": {
+    "psi_val_vs_test_scores": 0.0038889152582767175,
+    "status": "stable"
+  }
+}

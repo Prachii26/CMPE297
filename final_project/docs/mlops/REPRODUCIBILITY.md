@@ -51,3 +51,9 @@ Every read of the held-out split is appended to docs/heldout_access.jsonl with t
 - the auto-evaluation reads of the replayed held-out batches.
 
 None of these reads fed back into a model setting.
+
+## Checks actually run
+
+- **One-command rerun.** `python -m datapact.run_all` took 358 s and reproduced every held-out number exactly. The registry recorded the rerun as version 2 and kept version 1 as champion, because v2 did not beat it.
+- **Notebook.** Executed top to bottom with nbclient in 597 s with zero errors, rebuilding the data and retraining. It reproduced the same numbers and registered version 3, again not promoted. The clone/install and TensorBoard cells were skipped in this local check.
+- **Tests.** 37 passed, offline, including the app smoke test.

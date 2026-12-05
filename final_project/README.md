@@ -2,9 +2,76 @@
 
 DataPact ingests a tabular dataset and its documentation, then runs a multi-agent pipeline that profiles the data, drafts a contract of quality rules, tests them, and explains failures in plain language using RAG over the data dictionary. It is evaluated by injecting known defects and measuring detection rate against false positives, so the pipeline is scored the way a model would be.
 
-Status: Parts 1-4 are done (data, defect injector, detection models, metrics, and the four-agent layer with RAG). Auto-eval, MLOps, CI, the app, the Colab and the report come next.
+- **Video walkthrough:** YOUTUBE_VIDEO_LINK
+- **Live demo (Hugging Face Space):** HUGGINGFACE_SPACE_LINK
+- **Colab notebook (retrain + infer):** COLAB_LINK
+- **Report:** [report/report.md](report/report.md)
 
-**PARTIAL: live LLM calls.** The OPENROUTER_API_KEY in my environment is rejected with `HTTP 401 API key expired.`, so every agent result here comes from the deterministic offline stand-in. The online path picks its model from the live OpenRouter list (see results/llm_models.json); with a valid key, `python -m datapact.agents.pipeline` uses it.
+## Results at a glance
+
+On a held-out split that is guarded in code (4,800 column-batches, 5.2% defective, so a random scorer gets 0.052):
+
+| approach | PR-AUC (95% CI) | precision | recall | false alarms |
+|---|---|---|---|---|
+| **HistGradientBoosting** | **0.856** (0.817-0.892) | 0.970 | 0.767 | 6 |
+| PyTorch MLP | 0.788 (0.744-0.830) | 0.958 | 0.639 | 7 |
+| Fixed threshold rules | 0.678 (0.627-0.730) | 0.410 | 0.647 | 232 |
+| Logistic regression | 0.572 (0.514-0.631) | 0.557 | 0.530 | 105 |
+| IsolationForest | 0.368 (0.308-0.434) | 0.570 | 0.229 | 43 |
+| KS + PSI (tuned cutoff) | 0.342 (0.282-0.407) | 0.728 | 0.237 | 22 |
+
+The headline hides **three failure modes**, all of them subtle defects that the model can't rank above clean batches:
+- distribution shift, per-type PR-AUC 0.47;
+- unit change, 0.67;
+- null burst, 0.69.
+
+Per-type thresholds recover nothing for HGB (recall 0.767 to 0.767). Forcing 80% recall on distribution shift would cost 309 extra false alarms. The drafted contract is noisy on its own, but it catches different defects from the model:
+- **either signal:** recall 0.831;
+- **both signals:** precision 0.982.
+
+The full story is in [report/report.md](report/report.md), section 5.
+
+## PARTIAL items
+
+- **Live LLM calls.** The OPENROUTER_API_KEY available to me is rejected with `HTTP 401 API key expired.`, so every agent result in this repo comes from the deterministic offline stand-in. Model selection did run against the live OpenRouter list ([results/llm_models.json](results/llm_models.json): 14 free tool-calling models, top-ranked `nvidia/nemotron-3-ultra-550b-a55b:free`). With a valid key, `python -m datapact.agents.pipeline` and `python -m datapact.evaluate` use it automatically.
+- **Fresh-Colab run.** The notebook was executed top to bottom locally with nbclient, with only the clone/install and TensorBoard cells skipped. It has not been run on a real Colab runtime from here.
+- **Hugging Face Space.** The Space folder is built by `tools\make_space.ps1`, but publishing needs a Hugging Face account, so the link above is a placeholder.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph data["Data and labels"]
+        RAW["UCI Adult<br/>pinned zip + SHA-256"] --> GATE{"Data validation<br/>gate"}
+        GATE --> POOLS["Disjoint row pools<br/>train / val / test"]
+        POOLS --> INJ["Defect injector<br/>8 types x 3 severities<br/>+ benign noise"]
+        INJ --> FEAT["Column profiles<br/>34 features vs reference"]
+    end
+    subgraph model["Trained detector"]
+        FEAT --> HGB["HGB / MLP / LR<br/>binary + type heads"]
+        FEAT --> BASE["Rules / KS+PSI /<br/>IsolationForest"]
+        HGB --> EVAL["Held-out eval<br/>(guarded, logged)"]
+        BASE --> EVAL
+    end
+    subgraph agents["Agent pipeline (per batch)"]
+        BATCH["Incoming batch"] --> PROF["1 Profiler<br/>profiles + model"]
+        PDF["Data dictionary PDF<br/>text + tables"] --> RAG["pdfplumber chunks<br/>TF-IDF retrieval"]
+        RAG --> DRAFT["2 Rule drafter<br/>typed contract + citations"]
+        PROF --> TEST["3 Tester"]
+        DRAFT --> TEST
+        TEST --> EXPL["4 Explainer<br/>plain language + quotes"]
+        RAG --> EXPL
+        LLM["OpenRouter free model<br/>or offline stand-in"] -.-> DRAFT
+        LLM -.-> EXPL
+    end
+    HGB --> PROF
+    EVAL --> AUTO["Auto-eval<br/>model / rules / explanations"]
+    EXPL --> AUTO
+    AUTO --> OPS["MLflow tracking + registry<br/>model card, drift report"]
+    OPS --> CI["GitHub Actions<br/>regression gate"]
+    PROF --> APP["Streamlit app<br/>(break it live)"]
+    EXPL --> APP
+```
 
 ## Run it (Windows PowerShell)
 
@@ -12,22 +79,64 @@ Status: Parts 1-4 are done (data, defect injector, detection models, metrics, an
 cd final_project
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m datapact.dataset     # builds the labelled column-batches (~1 min)
-.\.venv\Scripts\python.exe -m datapact.train       # trains all six approaches, scores held-out once (~1 min)
+
+# everything, in the order CI runs it (about 6 minutes)
+.\.venv\Scripts\python.exe -m datapact.run_all --rebuild
+
+# or step by step
+.\.venv\Scripts\python.exe -m datapact.validate          # data validation gate
+.\.venv\Scripts\python.exe -m datapact.dataset           # labelled column-batches (~1 min)
+.\.venv\Scripts\python.exe -m datapact.tune_mlp          # optional: the MLP tuning round, validation only
+.\.venv\Scripts\python.exe -m datapact.train             # six approaches, held-out read once (~2 min)
+.\.venv\Scripts\python.exe -m datapact.metrics           # 15 figures + captions
+.\.venv\Scripts\python.exe -m datapact.evaluate          # contract + explanation evaluation
+.\.venv\Scripts\python.exe -m datapact.mlops.tracking    # MLflow runs, registry, promotion
+
+# inference and the agents
+.\.venv\Scripts\python.exe -m datapact.infer --demo --inject age:unit_change:obvious
+.\.venv\Scripts\python.exe -m datapact.agents.pipeline --offline
+
+# app, dashboard, curves, tests
+.\.venv\Scripts\streamlit.exe run app\streamlit_app.py
+.\.venv\Scripts\tensorboard.exe --logdir runs
+.\.venv\Scripts\mlflow.exe ui --backend-store-uri sqlite:///mlruns/mlflow.db
 .\.venv\Scripts\python.exe -m pytest -q tests
-.\.venv\Scripts\tensorboard.exe --logdir runs      # MLP loss and PR-AUC curves
 ```
 
-The first run downloads `adult.zip` from the UCI repository if it is missing. The copy in `data/raw` is checked against its SHA-256, and after that nothing needs the network.
+The first run downloads `adult.zip` from UCI if it is missing. The committed copy in `data/raw` is checked against its SHA-256, and after that nothing needs the network except the optional LLM calls. Set `DATAPACT_OFFLINE=1` to force the offline agents.
+
+## What's where
+
+| part | what | where |
+|---|---|---|
+| 1 | Data loader, documented schema, row pools, batches | [datapact/data.py](datapact/data.py), [schema.py](datapact/schema.py), [batches.py](datapact/batches.py) |
+| 1 | Defect injector (8 types, 3 severities, benign noise) | [datapact/injector.py](datapact/injector.py) |
+| 1 | Feature build and held-out guard | [datapact/dataset.py](datapact/dataset.py), ledger [docs/heldout_access.jsonl](docs/heldout_access.jsonl) |
+| 2 | Profiles (34 features) | [datapact/profile.py](datapact/profile.py) |
+| 2 | Six approaches, training, MLP tuning | [datapact/models.py](datapact/models.py), [train.py](datapact/train.py), [tune_mlp.py](datapact/tune_mlp.py) |
+| 3 | Metrics and figures, with captions | [datapact/metrics.py](datapact/metrics.py), [results/figures/FIGURES.md](results/figures/FIGURES.md) |
+| 3 | Dashboard | [app/dashboard.py](app/dashboard.py) |
+| 3 | Numbers I checked before reporting | [results/INVESTIGATIONS.md](results/INVESTIGATIONS.md) |
+| 4 | Data dictionary PDF and its generator | [docs/data_dictionary/adult_data_dictionary.pdf](docs/data_dictionary/adult_data_dictionary.pdf), [datapact/rag/make_dictionary.py](datapact/rag/make_dictionary.py) |
+| 4 | PDF parsing (text + tables), retrieval, groundedness | [datapact/rag/index.py](datapact/rag/index.py) |
+| 4 | Agents: profiler, drafter, tester, explainer, orchestrator | [datapact/agents/](datapact/agents/) |
+| 4 | LLM client (live free-model selection, offline stand-in) | [datapact/agents/llm.py](datapact/agents/llm.py) |
+| 4 | Drafted contract | [results/contracts/](results/contracts/) |
+| 5 | Auto-evaluation, judge rubric, hand-labelled judge set | [datapact/evaluate.py](datapact/evaluate.py), [eval/judge_rubric.md](eval/judge_rubric.md), [eval/judge_set.json](eval/judge_set.json), [results/auto_eval.json](results/auto_eval.json) |
+| 6 | MLOps artifacts (scoping, tracking, registry, validation, model card, monitoring, reproducibility) | [docs/mlops/](docs/mlops/README.md) |
+| 7 | CI pipeline | [../.github/workflows/datapact.yml](../.github/workflows/datapact.yml) |
+| 8 | Streamlit app and Space packaging | [app/streamlit_app.py](app/streamlit_app.py), [space/](space/), [tools/make_space.ps1](tools/make_space.ps1) |
+| 9 | Colab notebook | [notebooks/DataPact_Colab.ipynb](notebooks/DataPact_Colab.ipynb) (built by [build_notebook.py](notebooks/build_notebook.py)) |
+| 10 | Report | [report/report.md](report/report.md) |
+| — | Every judgement call, one line each | [DECISIONS.md](DECISIONS.md) |
+| — | Prompts for this project | [PROMPTS.md](PROMPTS.md) |
 
 ## How the task is set up
 
-The unit we classify is a **column-batch**: one column of one incoming batch of rows. For each one we compute a profile (null rate, distinct ratio, type mix, numeric stats, string-length stats, entropy, and KS, PSI and JS divergence against a reference sample). Then we ask two questions: is this column broken, and if so, how?
-
-Batches are 300 to 3,000 rows drawn from Adult. Every split draws from its own disjoint pool of rows. Each batch goes through two steps:
+The unit we classify is a **column-batch**: one column of one incoming batch of rows. Batches are 300 to 3,000 rows drawn from UCI Adult. Every split draws from its own disjoint pool of rows. Each batch goes through two steps:
 
 1. **Benign noise**, which keeps the label clean: skewed category mixes, a few legacy string values, casing slips, small null blips, retried rows, and the odd value just past a stale documented bound.
-2. **The injector**, which plants 0 to 3 of eight labelled defects: type drift, null burst, unit change, range violation, cardinality collapse, distribution shift, duplicate explosion and schema edit. Each comes at a subtle, moderate or obvious severity.
+2. **The injector**, which plants 0 to 3 of eight labelled defects at a subtle, moderate or obvious severity.
 
 | split | batches | column-batches | defective |
 |---|---|---|---|
@@ -35,7 +144,13 @@ Batches are 300 to 3,000 rows drawn from Adult. Every split draws from its own d
 | val | 200 | 3,200 | 5.6% |
 | test (held-out) | 300 | 4,800 | 5.2% |
 
-The test split can only be loaded with `purpose="final_evaluation"`. Every read is logged in [docs/heldout_access.jsonl](docs/heldout_access.jsonl). There are three reads: one per injector iteration, and one after the MLP was re-tuned on validation (below).
+The test split can only be loaded with `purpose="final_evaluation"`, and every read is logged in [docs/heldout_access.jsonl](docs/heldout_access.jsonl). The ledger records:
+- one model read per injector iteration;
+- one after the MLP was re-tuned on validation;
+- the reruns of the frozen pipeline (one-command check, notebook check);
+- the contract and explanation evaluation.
+
+No read fed back into a model setting.
 
 ## Injector iterations
 
@@ -69,44 +184,14 @@ The brief said that if the first model beat 0.95 PR-AUC, the injector was too ea
 | KS + PSI (tuned cutoff) | 0.394 | 0.505 | 0.339 | **0.342** | 0.651 | 0.728 | 0.237 | 0.358 |
 | IsolationForest | 0.471 | 0.634 | 0.446 | **0.368** | 0.800 | 0.570 | 0.229 | 0.327 |
 
-\* The first iteration-2 MLP scored 0.784 on validation and 0.767 on test. It had hit its 80-epoch cap, so it was re-tuned on validation only (see below), and the row shows the re-tuned model.
-
-A random scorer gets a PR-AUC equal to the positive rate, 0.052. Precision, recall and F1 use each approach's validation-chosen threshold. Full numbers are in [results/metrics.json](results/metrics.json), and iteration 1's are in [results/iterations/](results/iterations/).
-
-HGB recall on held-out by severity is subtle 0.57, moderate 0.92 and obvious 0.98. By defect type:
-
-- easiest: duplicate explosion 1.00, schema edit 0.97, range violation 0.95;
-- hardest: distribution shift 0.45, unit change 0.61, null burst 0.65.
-
-Distribution shift is the hard one by design. A subtle tilt looks a lot like a naturally skewed batch.
-
-## Models and why
-
-- **HGB:** binary head plus a separate multi-class head, `class_weight="balanced"`.
-- **MLP:** one network with two heads, a shared trunk of 128 → 64 units, LayerNorm, ReLU and dropout 0.2.
-  - Loss is BCE with `pos_weight` for the binary head plus 0.5 × weighted cross-entropy for the type head.
-  - Trained with AdamW, with early stopping on validation PR-AUC. The curves are in `runs/mlp`.
-- **Logistic regression:** binary and multi-class heads, `class_weight="balanced"`.
-- **Baselines:**
-  - hand-set threshold rules;
-  - KS/PSI with cutoffs tuned on validation;
-  - IsolationForest fit without labels.
-
-Preprocessing for the scale-sensitive models is median imputation plus a quantile-to-normal transform, inside a scikit-learn Pipeline. The reasoning for the loss, activation, normalisation, augmentation and split choices is in [DECISIONS.md](DECISIONS.md).
-
-Defect-type macro-F1 on held-out defective columns: HGB 0.833, MLP 0.840, LR 0.897. LR's type head does well once you already know a column is broken. Its weakness is the binary decision.
+\* The first iteration-2 MLP scored 0.784 on validation and 0.767 on test. It had hit its 80-epoch cap, so it was re-tuned on validation only, and the row shows the re-tuned model.
 
 ## Follow-ups after the 0.856 review
 
-**Per-type PR-AUC: ranking or threshold?** I measured PR-AUC separately for each defect type against all clean rows. For distribution shift (0.47 vs recall 0.45), unit change (0.67 vs 0.61) and null burst (0.69 vs 0.65), PR-AUC tracks recall at the global threshold almost exactly. That means the model cannot rank these defects; a threshold set too high is not what's hiding them. I ran the per-type threshold ablation anyway, with thresholds set on validation, and it confirmed this:
-- Routing by the type head and using one threshold per type changes HGB's recall by 0.000 and adds one false alarm.
-- Forcing 80% recall on distribution shift adds 309 false alarms on 4,551 clean held-out rows. Precision falls from 0.97 to 0.40.
+**Per-type PR-AUC: ranking or threshold?** For distribution shift (0.47 vs recall 0.45), unit change (0.67 vs 0.61) and null burst (0.69 vs 0.65), per-type PR-AUC tracks recall at the global threshold almost exactly. So the model cannot rank these defects; a threshold set too high is not what's hiding them. The per-type threshold ablation confirms it:
+- thresholds set on validation, one per type, change HGB's recall by 0.000;
+- forcing 80% recall on distribution shift adds 309 false alarms.
 
-**MLP tuning (validation only).** Every config got a 400-epoch cap and early stopping on validation PR-AUC with patience 30.
-- The original network converged at epoch 157, and validation PR-AUC went from 0.784 to 0.819. It had been undertrained.
-- Wider (0.813), deeper (0.792) and a slower learning rate (0.792) did not beat it.
-- Held-out PR-AUC moved from 0.767 to 0.788. After converging it still trails HGB (0.856). That gap is a capacity and inductive-bias finding, not an artefact of training it too briefly.
+**MLP tuning (validation only).** With a 400-epoch cap and patience 30, the original network converged at epoch 157, and validation PR-AUC went from 0.784 to 0.819. Wider and deeper networks did no better. Held-out PR-AUC rose from 0.767 to 0.788, and the model still trails HGB. That gap is an inductive-bias finding, not undertraining.
 
-## Metrics and figures
-
-`python -m datapact.metrics` draws 15 figures from the saved scores into [results/figures/](results/figures/FIGURES.md). Each one has a caption generated from the numbers it shows. The dashboard (`streamlit run app/dashboard.py`, also a page of the app) shows them with the headline table. [results/INVESTIGATIONS.md](results/INVESTIGATIONS.md) covers the numbers that looked too good and what I found. For example, duplicate explosion's 1.00 comes from a gap in my injector's ranges, not from the model.
+**HistGradientBoosting over LightGBM.** HGB is already in scikit-learn, which leaves one fewer dependency to pin on Windows, and on tabular data of this size the two perform alike. The report's Methods section says the same.
