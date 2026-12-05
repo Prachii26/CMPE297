@@ -1,0 +1,104 @@
+{
+  "configs": {
+    "original_80ep": {
+      "params": {
+        "hidden": [
+          128,
+          64
+        ],
+        "dropout": 0.2,
+        "lr": 0.001,
+        "epochs": 80,
+        "patience": 10
+      },
+      "best_val_pr_auc": 0.7837439949351974,
+      "best_epoch": 71,
+      "epochs_run": 80,
+      "stopped_by": "epoch cap",
+      "seconds": 20.3
+    },
+    "baseline": {
+      "params": {
+        "hidden": [
+          128,
+          64
+        ],
+        "dropout": 0.2,
+        "lr": 0.001,
+        "epochs": 400,
+        "patience": 30
+      },
+      "best_val_pr_auc": 0.8188994205529206,
+      "best_epoch": 157,
+      "epochs_run": 188,
+      "stopped_by": "patience",
+      "seconds": 42.7
+    },
+    "wider": {
+      "params": {
+        "hidden": [
+          256,
+          128
+        ],
+        "dropout": 0.2,
+        "lr": 0.001,
+        "epochs": 400,
+        "patience": 30
+      },
+      "best_val_pr_auc": 0.8130233173779612,
+      "best_epoch": 185,
+      "epochs_run": 216,
+      "stopped_by": "patience",
+      "seconds": 83.0
+    },
+    "slower_lr": {
+      "params": {
+        "hidden": [
+          128,
+          64
+        ],
+        "dropout": 0.2,
+        "lr": 0.0003,
+        "epochs": 400,
+        "patience": 30
+      },
+      "best_val_pr_auc": 0.7918310997205895,
+      "best_epoch": 219,
+      "epochs_run": 250,
+      "stopped_by": "patience",
+      "seconds": 65.1
+    },
+    "deeper": {
+      "params": {
+        "hidden": [
+          256,
+          128,
+          64
+        ],
+        "dropout": 0.1,
+        "lr": 0.0005,
+        "epochs": 400,
+        "patience": 30
+      },
+      "best_val_pr_auc": 0.7915903031359313,
+      "best_epoch": 45,
+      "epochs_run": 76,
+      "stopped_by": "patience",
+      "seconds": 34.7
+    }
+  },
+  "chosen": {
+    "name": "baseline",
+    "params": {
+      "hidden": [
+        128,
+        64
+      ],
+      "dropout": 0.2,
+      "lr": 0.001,
+      "epochs": 400,
+      "patience": 30
+    }
+  },
+  "note": "validation only; selection by best validation PR-AUC among converged configs"
+}

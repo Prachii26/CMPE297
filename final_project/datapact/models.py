@@ -177,9 +177,21 @@ class TorchMLP(BaseEstimator, ClassifierMixin):
         return torch.softmax(self._logits(X)[1], dim=1).numpy()
 
 
-def fit_mlp(Xtr, ytype_tr, Xva, ytype_va, log_dir: str | None = None) -> Pipeline:
+def mlp_config() -> dict:
+    """The MLP settings chosen by datapact.tune_mlp on validation (falls back to the original ones)."""
+    import json
+    path = Path(__file__).resolve().parent.parent / "results" / "mlp_tuning.json"
+    if path.exists():
+        return json.loads(path.read_text(encoding="utf-8"))["chosen"]["params"]
+    return {}
+
+
+def fit_mlp(Xtr, ytype_tr, Xva, ytype_va, log_dir: str | None = None, **params) -> Pipeline:
     pre = Pipeline(preprocess()).fit(Xtr)
-    mlp = TorchMLP(log_dir=log_dir).fit(pre.transform(Xtr), ytype_tr, pre.transform(Xva), ytype_va)
+    params = {**mlp_config(), **params}
+    if "hidden" in params:
+        params["hidden"] = tuple(params["hidden"])
+    mlp = TorchMLP(log_dir=log_dir, **params).fit(pre.transform(Xtr), ytype_tr, pre.transform(Xva), ytype_va)
     return Pipeline(pre.steps + [("model", mlp)])
 
 

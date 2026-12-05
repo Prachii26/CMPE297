@@ -2,7 +2,7 @@
 
 DataPact ingests a tabular dataset and its documentation, then runs a multi-agent pipeline that profiles the data, drafts a contract of quality rules, tests them, and explains failures in plain language using RAG over the data dictionary. It is evaluated by injecting known defects and measuring detection rate against false positives, so the pipeline is scored the way a model would be.
 
-Status: Parts 1 and 2 are done (data, defect injector, detection models). The agent layer, app and report come next.
+Status: Parts 1-3 are done (data, defect injector, detection models, metrics and figures). The agent layer, app and report come next.
 
 ## Run it (Windows PowerShell)
 
@@ -33,7 +33,7 @@ Batches are 300 to 3,000 rows drawn from Adult. Every split draws from its own d
 | val | 200 | 3,200 | 5.6% |
 | test (held-out) | 300 | 4,800 | 5.2% |
 
-The test split can only be loaded with `purpose="final_evaluation"`. Every read is logged in [docs/heldout_access.jsonl](docs/heldout_access.jsonl), and there are two reads, one per injector iteration.
+The test split can only be loaded with `purpose="final_evaluation"`. Every read is logged in [docs/heldout_access.jsonl](docs/heldout_access.jsonl). There are three reads: one per injector iteration, and one after the MLP was re-tuned on validation (below).
 
 ## Injector iterations
 
@@ -61,11 +61,13 @@ The brief said that if the first model beat 0.95 PR-AUC, the injector was too ea
 | approach | iter 1 val | iter 1 test | iter 2 val | **iter 2 test PR-AUC** | test ROC-AUC | precision | recall | F1 |
 |---|---|---|---|---|---|---|---|---|
 | HistGradientBoosting | 0.906 | 0.970 | 0.848 | **0.856** | 0.961 | 0.970 | 0.767 | 0.857 |
-| PyTorch MLP | 0.879 | 0.933 | 0.784 | **0.767** | 0.946 | 0.924 | 0.631 | 0.749 |
+| PyTorch MLP, re-tuned* | 0.879 | 0.933 | 0.819 | **0.788** | 0.945 | 0.958 | 0.639 | 0.766 |
 | Logistic regression | 0.695 | 0.776 | 0.615 | **0.572** | 0.878 | 0.557 | 0.530 | 0.543 |
 | Fixed rules | 0.813 | 0.900 | 0.696 | **0.678** | 0.911 | 0.410 | 0.647 | 0.502 |
 | KS + PSI (tuned cutoff) | 0.394 | 0.505 | 0.339 | **0.342** | 0.651 | 0.728 | 0.237 | 0.358 |
 | IsolationForest | 0.471 | 0.634 | 0.446 | **0.368** | 0.800 | 0.570 | 0.229 | 0.327 |
+
+\* The first iteration-2 MLP scored 0.784 on validation and 0.767 on test. It had hit its 80-epoch cap, so it was re-tuned on validation only (see below), and the row shows the re-tuned model.
 
 A random scorer gets a PR-AUC equal to the positive rate, 0.052. Precision, recall and F1 use each approach's validation-chosen threshold. Full numbers are in [results/metrics.json](results/metrics.json), and iteration 1's are in [results/iterations/](results/iterations/).
 
@@ -90,4 +92,19 @@ Distribution shift is the hard one by design. A subtle tilt looks a lot like a n
 
 Preprocessing for the scale-sensitive models is median imputation plus a quantile-to-normal transform, inside a scikit-learn Pipeline. The reasoning for the loss, activation, normalisation, augmentation and split choices is in [DECISIONS.md](DECISIONS.md).
 
-Defect-type macro-F1 on held-out defective columns: HGB 0.833, MLP 0.810, LR 0.897. LR's type head does well once you already know a column is broken. Its weakness is the binary decision.
+Defect-type macro-F1 on held-out defective columns: HGB 0.833, MLP 0.840, LR 0.897. LR's type head does well once you already know a column is broken. Its weakness is the binary decision.
+
+## Follow-ups after the 0.856 review
+
+**Per-type PR-AUC: ranking or threshold?** I measured PR-AUC separately for each defect type against all clean rows. For distribution shift (0.47 vs recall 0.45), unit change (0.67 vs 0.61) and null burst (0.69 vs 0.65), PR-AUC tracks recall at the global threshold almost exactly. That means the model cannot rank these defects; a threshold set too high is not what's hiding them. I ran the per-type threshold ablation anyway, with thresholds set on validation, and it confirmed this:
+- Routing by the type head and using one threshold per type changes HGB's recall by 0.000 and adds one false alarm.
+- Forcing 80% recall on distribution shift adds 309 false alarms on 4,551 clean held-out rows. Precision falls from 0.97 to 0.40.
+
+**MLP tuning (validation only).** Every config got a 400-epoch cap and early stopping on validation PR-AUC with patience 30.
+- The original network converged at epoch 157, and validation PR-AUC went from 0.784 to 0.819. It had been undertrained.
+- Wider (0.813), deeper (0.792) and a slower learning rate (0.792) did not beat it.
+- Held-out PR-AUC moved from 0.767 to 0.788. After converging it still trails HGB (0.856). That gap is a capacity and inductive-bias finding, not an artefact of training it too briefly.
+
+## Metrics and figures
+
+`python -m datapact.metrics` draws 15 figures from the saved scores into [results/figures/](results/figures/FIGURES.md). Each one has a caption generated from the numbers it shows. The dashboard (`streamlit run app/dashboard.py`, also a page of the app) shows them with the headline table. [results/INVESTIGATIONS.md](results/INVESTIGATIONS.md) covers the numbers that looked too good and what I found. For example, duplicate explosion's 1.00 comes from a gap in my injector's ranges, not from the model.

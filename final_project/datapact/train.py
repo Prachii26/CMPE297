@@ -40,6 +40,19 @@ def _binary_metrics(y, score, thr) -> dict:
             "flagged": int(flag.sum())}
 
 
+def per_type_pr_auc(y, types, score) -> dict:
+    """PR-AUC of one defect type against all clean rows. It measures ranking quality for that
+    type alone, independent of any threshold; the base rate is listed beside it."""
+    out = {}
+    clean = types == 0
+    for t in range(1, len(models.TYPES)):
+        m = clean | (types == t)
+        if (types == t).any():
+            out[models.TYPES[t]] = {"pr_auc": float(average_precision_score(y[m], score[m])),
+                                    "base_rate": float((types == t).sum() / m.sum()), "n": int((types == t).sum())}
+    return out
+
+
 def main(evaluate_test: bool = True) -> dict:
     t0 = time.time()
     tr, va = dataset.load_split("train"), dataset.load_split("val")
@@ -75,10 +88,42 @@ def main(evaluate_test: bool = True) -> dict:
     for a in approaches:            # thresholds come from validation only
         thresholds[a] = 1.0 if a in ("rules", "stats") else models.f1_threshold(yva, val_scores[a])
 
+    def type_proba(a, F):
+        est = fitted[{"hgb": "hgb_type", "logreg": "logreg_type", "mlp": "mlp"}[a]]
+        if a == "mlp":
+            return est[-1].predict_type_proba(est[:-1].transform(F[FEATURES]))
+        return est.predict_proba(F[FEATURES])
+
+    # Per-type threshold ablation, frozen on validation before the test split is read.
+    # Routed: the type head names the most likely defect type; each routed group gets
+    # its own max-F1 threshold. Cost: for each type, the threshold that reaches 80%
+    # recall of that type on validation, applied globally, and the clean rows it flags.
+    per_type = {}
+    for a in ("hgb", "mlp"):
+        route_va = type_proba(a, va)[:, 1:].argmax(axis=1) + 1
+        thr_by_route = {}
+        for t in range(1, len(models.TYPES)):
+            m = route_va == t
+            if m.sum() and yva[m].sum():
+                thr_by_route[models.TYPES[t]] = models.f1_threshold(yva[m], val_scores[a][m])
+        recall80 = {}
+        for t in range(1, len(models.TYPES)):
+            s = np.sort(val_scores[a][tva == t])
+            if len(s):
+                recall80[models.TYPES[t]] = float(s[int(np.floor(0.2 * len(s)))])
+        per_type[a] = {"routed_thresholds": thr_by_route, "recall80_thresholds": recall80}
+
     for name, est in fitted.items():
         joblib.dump(est, out_dir / f"{name}.joblib")
     joblib.dump({"rules": models.RULES, "stats": {"ks_cut": stats.ks_cut, "psi_cut": stats.psi_cut},
-                 "thresholds": thresholds}, out_dir / "baselines.joblib")
+                 "thresholds": thresholds, "per_type": per_type}, out_dir / "baselines.joblib")
+    RESULTS.mkdir(exist_ok=True)
+    vframe = va[["batch_id", "column", "label", "defect", "severity", "n_rows", "skewed"]].copy()
+    for a in approaches:
+        vframe[a] = val_scores[a]
+    for a in ("hgb", "mlp", "logreg"):
+        vframe[f"{a}_type"] = [models.TYPES[i] for i in type_proba(a, va).argmax(axis=1)]
+    vframe.to_parquet(RESULTS / "val_scores.parquet", index=False)
     train_seconds = time.time() - t0
 
     if not evaluate_test:           # injector-hardness check: validation numbers only, test untouched
@@ -95,18 +140,47 @@ def main(evaluate_test: bool = True) -> dict:
     results = {"held_out": {}, "validation": {}, "positive_rate": {"train": float(ytr.mean()),
                "val": float(yva.mean()), "test": float(yte.mean())}}
     scores = pd.DataFrame({"batch_id": te["batch_id"], "column": te["column"], "label": yte,
-                           "defect": te["defect"], "severity": te["severity"]})
+                           "defect": te["defect"], "severity": te["severity"], "n_rows": te["n_rows"],
+                           "skewed": te["skewed"]})
     for a in approaches:
         s = score(a, te)
         scores[a] = s
         results["held_out"][a] = _binary_metrics(yte, s, thresholds[a])
         results["validation"][a] = _binary_metrics(yva, val_scores[a], thresholds[a])
+        for key, yy, tt, ss in (("held_out", yte, tte, s), ("validation", yva, tva, val_scores[a])):
+            results[key][a]["pr_auc_by_type"] = per_type_pr_auc(yy, tt, ss)
 
-    for a, key in (("hgb", "hgb_type"), ("logreg", "logreg_type"), ("mlp", "mlp")):
-        est = fitted[key]
-        proba = (est[-1].predict_type_proba(est[:-1].transform(te[FEATURES])) if a == "mlp"
-                 else est.predict_proba(te[FEATURES]))
+    for a in ("hgb", "logreg", "mlp"):
+        proba = type_proba(a, te)
         pred = proba.argmax(axis=1)
+        if a in per_type:           # apply the validation-frozen per-type thresholds
+            s = scores[a].to_numpy()
+            route = proba[:, 1:].argmax(axis=1) + 1
+            thr_route = np.array([per_type[a]["routed_thresholds"].get(models.TYPES[r], thresholds[a])
+                                  for r in route])
+            glob = s >= thresholds[a]
+            routed = s >= thr_route
+            clean = yte == 0
+            abl = {"global": {"recall": float(glob[~clean].mean()), "false_positives": int(glob[clean].sum()),
+                              "precision": float(precision_score(yte, glob, zero_division=0)),
+                              "f1": float(f1_score(yte, glob, zero_division=0)),
+                              "recall_by_type": {models.TYPES[t]: float(glob[tte == t].mean())
+                                                 for t in range(1, len(models.TYPES)) if (tte == t).any()}},
+                   "routed_per_type": {"recall": float(routed[~clean].mean()),
+                                       "false_positives": int(routed[clean].sum()),
+                                       "precision": float(precision_score(yte, routed, zero_division=0)),
+                                       "f1": float(f1_score(yte, routed, zero_division=0)),
+                                       "recall_by_type": {models.TYPES[t]: float(routed[tte == t].mean())
+                                                          for t in range(1, len(models.TYPES)) if (tte == t).any()}},
+                   "recall80_cost": {}}
+            for t_name, thr80 in per_type[a]["recall80_thresholds"].items():
+                t = models.TYPES.index(t_name)
+                flag = s >= min(thr80, thresholds[a])
+                abl["recall80_cost"][t_name] = {
+                    "threshold": float(min(thr80, thresholds[a])), "type_recall": float(flag[tte == t].mean()),
+                    "false_positives": int(flag[clean].sum()), "extra_false_positives": int(flag[clean].sum() - glob[clean].sum()),
+                    "precision": float(precision_score(yte, flag, zero_division=0))}
+            results.setdefault("ablation_per_type_threshold", {})[a] = abl
         defective = tte > 0
         results["held_out"][a]["type_macro_f1_on_defective"] = float(
             f1_score(tte[defective], pred[defective], average="macro", labels=list(range(1, len(models.TYPES)))))

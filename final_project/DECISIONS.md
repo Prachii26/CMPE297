@@ -37,3 +37,22 @@ One line per call I made without asking. Newest part at the bottom.
 - IsolationForest is fit on train features without labels, and its anomaly score is used as-is. It is the "no labels at all" reference point.
 - Seeds are fixed everywhere (numpy, torch, sklearn `random_state`). Full train and evaluation takes about 65 s on my laptop.
 - Generated features, models and TensorBoard runs are gitignored, since `python -m datapact.dataset` and `python -m datapact.train` rebuild them exactly. Metrics and per-batch test scores are committed.
+
+## Part 2 follow-ups
+
+- Per-type PR-AUC is computed as one type against all clean rows, so each type's ranking is judged on the same negatives the deployed model faces.
+- The per-type threshold ablation routes by the type head's most likely defect type. The true type is unknown at inference, so an oracle per-type threshold could not be deployed.
+- The "cost of 80% recall" threshold for each type is read off validation scores and then applied on test, so the false-alarm cost is a held-out number.
+- MLP tuning was one round of five configs, picked on validation PR-AUC, with every config given a 400-epoch cap and patience 30. Picking on the same validation set that drives early stopping makes the validation number a little optimistic, so the README quotes the held-out change.
+- The re-tuned MLP needed a third held-out read. It is logged in the ledger and stated in the README rather than hidden.
+- I kept HistGradientBoosting over LightGBM: one fewer dependency to pin on Windows, and it is already in scikit-learn. The report's Methods section says so too.
+
+## Part 3: metrics and figures
+
+- Figures are built only from saved scores and validation features, so drawing them never counts as another held-out read. Permutation importance runs on validation for that reason.
+- Confidence intervals resample whole batches, not rows, because columns of one batch share their rows and are not independent.
+- Permutation importance uses PR-AUC as the score, so "important" means "matters for the headline metric".
+- Captions are generated from the numbers. When an interpretation didn't hold up (the batch-size trend for unit change and null burst), the caption says so instead of forcing a story.
+- Colours follow the entity across every figure (HGB is always blue, and so on), using a palette checked for colour-blind separation.
+- The duplicate-explosion 1.00 is reported as an injector limitation and left unchanged, so the approved splits are not regenerated and the held-out set is not read again.
+- mlflow downgraded python-dateutil from 4.0 to 2.9 on install. pandas supports 2.9 and `pip check` is clean, so I kept the pin mlflow wants.

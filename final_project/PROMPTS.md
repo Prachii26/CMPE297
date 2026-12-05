@@ -174,3 +174,21 @@ Write all prose in plain direct student voice. Turnitin is used heavily, so ever
 1. Part 1 (data and defect injector) and Part 2 (the model), then STOP and report the held-out PR-AUC for all six approaches. If the numbers look too easy, we fix the injector before anything is built on top.
 2. Then metrics and visualization, the agentic layer, auto-eval, MLOps artifacts, the pipeline, the app, the Colab, and the report.
 ```
+
+---
+
+## Prompt 2
+
+```text
+0.856 approved. Three things before Part 3.
+
+1. Report per-type PR-AUC alongside per-type recall. Right now per-type recall is measured at one global threshold, so a type whose scores cluster lower will look undetectable even if the model ranks it well. Per-type PR-AUC separates "cannot rank this type" from "the global threshold is wrong for this type". Tell me which explanation fits distribution shift, unit change and null burst.
+
+If it turns out to be threshold starvation, add per-type thresholds as an ablation: global threshold versus per-type thresholds, with the cost in false positives. That is an ablation the rubric explicitly asks for and it comes almost free.
+
+2. Give the MLP one tuning round on validation only. Best epoch 71 of 80 suggests it stopped early. Raise the cap, add early stopping on validation PR-AUC with patience, and report whether it moves. If it still loses to HGB after converging, that is a real capacity finding worth stating. If it was just undertrained, the comparison needed fixing. Either answer is useful; do not touch the test split to decide.
+
+3. HistGradientBoosting over LightGBM is the right call and the reason is good. Keep it, and say so in the report's Methods section rather than only in DECISIONS.md — "one fewer dependency to pin on Windows, and already in scikit-learn" is a legitimate engineering choice and the rubric asks about alternatives considered.
+
+Then continue with Part 3 onward. The Experiments section should be built around the three failure modes with their numbers, not around the headline 0.856.
+```
