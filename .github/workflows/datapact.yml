@@ -1,0 +1,109 @@
+# DataPact production pipeline
+#
+# On every push to main that touches the final project, this workflow
+# rebuilds everything from the raw data and refuses to pass if the new
+# model is worse than the one in the registry.
+#
+#   validate data -> build batches -> retrain all six approaches -> evaluate on held-out
+#   -> figures + auto-eval -> regression gate -> publish artifacts + job summary
+#
+# Everything runs on the free GitHub-hosted runner, CPU only, offline except
+# for pip. The LLM layer uses its offline stand-in here (DATAPACT_OFFLINE=1),
+# so no secret is needed and nothing is sent anywhere.
+
+name: DataPact pipeline
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "final_project/**"
+      - ".github/workflows/datapact.yml"
+  workflow_dispatch: {}          # also runnable by hand from the Actions tab
+
+concurrency:                     # a newer push cancels an older run of the same branch
+  group: datapact-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  train-evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      DATAPACT_OFFLINE: "1"      # deterministic agents, no API key
+      PYTHONUNBUFFERED: "1"
+    defaults:
+      run:
+        working-directory: final_project
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: final_project/requirements.txt
+
+      - name: Install pinned dependencies
+        run: python -m pip install -r requirements.txt
+
+      # 1. Validate the data. The raw archive is committed and hash-checked;
+      #    this step exits non-zero, and stops the job, if any check fails.
+      - name: "1 · Validate the raw data (gate)"
+        run: python -m datapact.validate
+
+      # 2. Rebuild the labelled column-batches from scratch with the injector.
+      - name: "2 · Build labelled batches"
+        run: python -m datapact.dataset
+
+      # 3. Retrain all model families (HGB, PyTorch MLP, logistic regression)
+      #    and the three baselines; thresholds are set on validation, then the
+      #    held-out split is read once.
+      - name: "3 · Retrain all approaches and evaluate on held-out"
+        run: python -m datapact.train
+
+      - name: "3b · Draw figures and run the auto-evaluation"
+        run: |
+          python -m datapact.metrics
+          python -m datapact.evaluate
+          python -m datapact.mlops.monitoring
+          python -m datapact.mlops.model_card
+
+      - name: "3c · Unit tests"
+        run: python -m pytest -q tests
+
+      # 4. Fail the build if held-out PR-AUC falls below the registered champion
+      #    (docs/mlops/registry.json, committed) by more than 0.005.
+      - name: "4 · Regression gate against the registered champion"
+        run: python -m datapact.mlops.gate
+
+      - name: Log the run to MLflow (store kept as an artifact)
+        if: success()
+        run: python -m datapact.mlops.tracking
+
+      # 5. Publish metrics, figures and the model card, even if the gate failed,
+      #    so a regression can be inspected.
+      - name: "5 · Upload metrics, figures and model card"
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: datapact-results
+          path: |
+            final_project/results/metrics.json
+            final_project/results/metrics_extra.json
+            final_project/results/auto_eval.json
+            final_project/results/figures/
+            final_project/docs/mlops/MODEL_CARD.md
+            final_project/docs/mlops/data_validation_report.json
+            final_project/docs/mlops/drift_report.json
+            final_project/docs/mlops/registry.json
+            final_project/mlruns/
+          if-no-files-found: warn
+
+      # 6. Write the headline numbers to the job's summary page.
+      - name: "6 · Job summary"
+        if: always()
+        run: python -m datapact.mlops.ci_summary >> "$GITHUB_STEP_SUMMARY"
