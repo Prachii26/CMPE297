@@ -89,16 +89,40 @@ def build(n_jobs: int = -1) -> dict[str, pd.DataFrame]:
     return out
 
 
+def _guard(split: str, purpose: str, what: str) -> None:
+    if split != "test":
+        return
+    if purpose != "final_evaluation":
+        raise HeldOutAccessError(
+            f"the held-out test split may only be read for final evaluation (purpose={purpose!r})")
+    caller = inspect.stack()[2]
+    LEDGER.parent.mkdir(parents=True, exist_ok=True)
+    with open(LEDGER, "a", encoding="utf-8") as fh:
+        fh.write(json.dumps({"time": time.strftime("%Y-%m-%dT%H:%M:%S"), "what": what,
+                             "caller": f"{Path(caller.filename).name}:{caller.function}"}) + "\n")
+
+
+def iter_frames(split: str, purpose: str = "training", limit: int | None = None):
+    """Yield (batch_id, injected frame, labels) for a split, replaying exactly the seeds `build` used.
+
+    The rule evaluation needs the damaged batches themselves, not just their features.
+    The test split goes through the same guard and ledger as `load_split`."""
+    _guard(split, purpose, "frames")
+    df = data.load_adult()
+    pools = batches.make_pools(df)
+    rng = np.random.default_rng(SEEDS[split])
+    rounds = AUGMENT_ROUNDS if split == "train" else 1
+    for b in range(N_BATCHES[split] if limit is None else min(limit, N_BATCHES[split])):
+        batch = batches.sample_batch(pools[split], rng, f"{split}{b:04d}", split)
+        for r in range(rounds):
+            r_rng = np.random.default_rng(SEEDS[split] * 100_000 + b * 10 + r)
+            frame, _ = injector.benign_noise(batch.frame.copy(), r_rng)
+            out = injector.inject(frame, r_rng)
+            yield f"{batch.batch_id}-r{r}", out.frame, out.labels
+
+
 def load_split(split: str, purpose: str = "training") -> pd.DataFrame:
-    if split == "test":
-        if purpose != "final_evaluation":
-            raise HeldOutAccessError(
-                f"the held-out test split may only be read for final evaluation (purpose={purpose!r})")
-        caller = inspect.stack()[1]
-        LEDGER.parent.mkdir(parents=True, exist_ok=True)
-        with open(LEDGER, "a", encoding="utf-8") as fh:
-            fh.write(json.dumps({"time": time.strftime("%Y-%m-%dT%H:%M:%S"),
-                                 "caller": f"{Path(caller.filename).name}:{caller.function}"}) + "\n")
+    _guard(split, purpose, "features")
     path = FEATURE_DIR / f"{split}.parquet"
     if not path.exists():
         build()

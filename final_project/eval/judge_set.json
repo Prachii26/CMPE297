@@ -1,0 +1,576 @@
+{
+  "description": "Hand-labelled set for validating the explanation judge. 'real-*' items are unedited offline explainer outputs from validation-pool batches; 'hand-*' items were written by hand, most with one deliberate flaw. Every item was labelled pass/fail by reading it against eval/judge_rubric.md.",
+  "n": 27,
+  "n_pass": 15,
+  "items": [
+    {
+      "id": "real-00",
+      "origin": "offline explainer output",
+      "finding": {
+        "column": "workclass",
+        "kind": "level_coverage",
+        "observed": 0.83333,
+        "expected": "'workclass' keeps its common levels (at most 25% missing)"
+      },
+      "explanation": "Column 'workclass' failed the check that 'workclass' keeps its common levels (at most 25% missing). In this batch the measured value is 83.33%. Common categories have disappeared, which usually means a mapping step merged or dropped them. The data dictionary says: \"It should also keep most of its common levels: if more than a quarter of the levels that make up at least one percent of the reference are missing, a mapping step has broken.\" (page 4).",
+      "citations": [
+        {
+          "chunk_id": "p4-x14",
+          "page": 4,
+          "quote": "It should also keep most of its common levels: if more than a quarter of the levels that make up at least one percent of the reference are missing, a mapping step has broken."
+        }
+      ],
+      "label": "pass",
+      "reason": "Names the column and check, gives the measured value, plausible cause, quote supports the rule."
+    },
+    {
+      "id": "real-01",
+      "origin": "offline explainer output",
+      "finding": {
+        "column": "workclass",
+        "kind": "psi_max",
+        "observed": 1.78866,
+        "expected": "'workclass' has PSI at most 0.25 against the reference"
+      },
+      "explanation": "Column 'workclass' failed the check that 'workclass' has PSI at most 0.25 against the reference. In this batch the measured value is a PSI of 1.79. The mix of values has moved a long way from the reference, even if each value is individually legal. The data dictionary says: \"A value above 0.25 is a large shift and should be explained even when every value is legal.\" (page 4).",
+      "citations": [
+        {
+          "chunk_id": "p4-x15",
+          "page": 4,
+          "quote": "A value above 0.25 is a large shift and should be explained even when every value is legal."
+        }
+      ],
+      "label": "pass",
+      "reason": "Names the column and check, gives the measured value, plausible cause, quote supports the rule."
+    },
+    {
+      "id": "real-02",
+      "origin": "offline explainer output",
+      "finding": {
+        "column": "capital-gain",
+        "kind": "range",
+        "observed": 0.03933,
+        "expected": "'capital-gain' stays within [0.0, 99999.0] (at most 0.5% outside)"
+      },
+      "explanation": "Column 'capital-gain' failed the check that 'capital-gain' stays within [0.0, 99999.0] (at most 0.5% outside). In this batch the measured value is 3.93%. Some values fall outside the documented bounds; either the source changed or the values are corrupted. The data dictionary says: \"One or two values just outside a bound can come from a stale dictionary, so up to half a percent of a batch is tolerated.\" (page 4).",
+      "citations": [
+        {
+          "chunk_id": "p4-x12",
+          "page": 4,
+          "quote": "One or two values just outside a bound can come from a stale dictionary, so up to half a percent of a batch is tolerated."
+        },
+        {
+          "chunk_id": "p1-t0-r11",
+          "page": 1,
+          "quote": "capital-gain | numeric | int | US dollars | 0 | 99999 | no"
+        }
+      ],
+      "label": "pass",
+      "reason": "Names the column and check, gives the measured value, plausible cause, quote supports the rule."
+    },
+    {
+      "id": "real-03",
+      "origin": "offline explainer output",
+      "finding": {
+        "column": "fnlwgt",
+        "kind": "range",
+        "observed": 0.68782,
+        "expected": "'fnlwgt' stays within [10000.0, 1500000.0] (at most 0.5% outside)"
+      },
+      "explanation": "Column 'fnlwgt' failed the check that 'fnlwgt' stays within [10000.0, 1500000.0] (at most 0.5% outside). In this batch the measured value is 68.78%. Some values fall outside the documented bounds; either the source changed or the values are corrupted. The data dictionary says: \"One or two values just outside a bound can come from a stale dictionary, so up to half a percent of a batch is tolerated.\" (page 4).",
+      "citations": [
+        {
+          "chunk_id": "p4-x12",
+          "page": 4,
+          "quote": "One or two values just outside a bound can come from a stale dictionary, so up to half a percent of a batch is tolerated."
+        },
+        {
+          "chunk_id": "p1-t0-r3",
+          "page": 1,
+          "quote": "fnlwgt | numeric | int | people | 10000 | 1500000 | no"
+        }
+      ],
+      "label": "pass",
+      "reason": "Names the column and check, gives the measured value, plausible cause, quote supports the rule."
+    },
+    {
+      "id": "real-04",
+      "origin": "offline explainer output",
+      "finding": {
+        "column": "fnlwgt",
+        "kind": "median_ratio",
+        "observed": 11.75248,
+        "expected": "'fnlwgt' median stays within 0.67x-1.50x of the reference"
+      },
+      "explanation": "Column 'fnlwgt' failed the check that 'fnlwgt' median stays within 0.67x-1.50x of the reference. In this batch the measured value is 11.75 times the reference median. The typical value has jumped by a large factor, the signature of a silent unit conversion. The data dictionary says: \"If the median of a batch moves by more than half again, or falls by a third, compared with the reference, the most likely cause is a silent unit conversion such as dollars to cents or hours to minutes.\" (page 4).",
+      "citations": [
+        {
+          "chunk_id": "p4-x13",
+          "page": 4,
+          "quote": "If the median of a batch moves by more than half again, or falls by a third, compared with the reference, the most likely cause is a silent unit conversion such as dollars to cents or hours to minutes."
+        },
+        {
+          "chunk_id": "p1-t0-r3",
+          "page": 1,
+          "quote": "fnlwgt | numeric | int | people | 10000 | 1500000 | no"
+        }
+      ],
+      "label": "pass",
+      "reason": "Names the column and check, gives the measured value, plausible cause, quote supports the rule."
+    },
+    {
+      "id": "real-05",
+      "origin": "offline explainer output",
+      "finding": {
+        "column": "fnlwgt",
+        "kind": "psi_max",
+        "observed": 7.79444,
+        "expected": "'fnlwgt' has PSI at most 0.25 against the reference"
+      },
+      "explanation": "Column 'fnlwgt' failed the check that 'fnlwgt' has PSI at most 0.25 against the reference. In this batch the measured value is a PSI of 7.79. The mix of values has moved a long way from the reference, even if each value is individually legal. The data dictionary says: \"A value above 0.25 is a large shift and should be explained even when every value is legal.\" (page 4).",
+      "citations": [
+        {
+          "chunk_id": "p4-x15",
+          "page": 4,
+          "quote": "A value above 0.25 is a large shift and should be explained even when every value is legal."
+        }
+      ],
+      "label": "pass",
+      "reason": "Names the column and check, gives the measured value, plausible cause, quote supports the rule."
+    },
+    {
+      "id": "real-06",
+      "origin": "offline explainer output",
+      "finding": {
+        "column": "education",
+        "kind": "allowed_levels",
+        "observed": 0.20931,
+        "expected": "'education' uses only its 16 allowed levels (at most 1.0% other)"
+      },
+      "explanation": "Column 'education' failed the check that 'education' uses only its 16 allowed levels (at most 1.0% other). In this batch the measured value is 20.93%. Values appear that are not in the documented list, often a casing change or a new code mapping. The data dictionary says: \"A categorical column must only use the allowed levels listed in the level table, with at most one percent of values outside that list.\" (page 4).",
+      "citations": [
+        {
+          "chunk_id": "p4-x14",
+          "page": 4,
+          "quote": "A categorical column must only use the allowed levels listed in the level table, with at most one percent of values outside that list."
+        },
+        {
+          "chunk_id": "p4-t0-r1",
+          "page": 4,
+          "quote": "education | Bachelors, Some-college, 11th, HS-grad, Prof-school, Assoc-acdm, Assoc-voc, 9th, 7th-8th, 12th, Masters, 1st-4th, 10th, Doctorate, 5th-6th, Preschool"
+        }
+      ],
+      "label": "pass",
+      "reason": "Names the column and check, gives the measured value, plausible cause, quote supports the rule."
+    },
+    {
+      "id": "real-07",
+      "origin": "offline explainer output",
+      "finding": {
+        "column": "education",
+        "kind": "psi_max",
+        "observed": 1.66755,
+        "expected": "'education' has PSI at most 0.25 against the reference"
+      },
+      "explanation": "Column 'education' failed the check that 'education' has PSI at most 0.25 against the reference. In this batch the measured value is a PSI of 1.67. The mix of values has moved a long way from the reference, even if each value is individually legal. The data dictionary says: \"A value above 0.25 is a large shift and should be explained even when every value is legal.\" (page 4).",
+      "citations": [
+        {
+          "chunk_id": "p4-x15",
+          "page": 4,
+          "quote": "A value above 0.25 is a large shift and should be explained even when every value is legal."
+        }
+      ],
+      "label": "pass",
+      "reason": "Names the column and check, gives the measured value, plausible cause, quote supports the rule."
+    },
+    {
+      "id": "real-08",
+      "origin": "offline explainer output",
+      "finding": {
+        "column": "hours-per-week",
+        "kind": "range",
+        "observed": 0.26223,
+        "expected": "'hours-per-week' stays within [1.0, 99.0] (at most 0.5% outside)"
+      },
+      "explanation": "Column 'hours-per-week' failed the check that 'hours-per-week' stays within [1.0, 99.0] (at most 0.5% outside). In this batch the measured value is 26.22%. Some values fall outside the documented bounds; either the source changed or the values are corrupted. The data dictionary says: \"One or two values just outside a bound can come from a stale dictionary, so up to half a percent of a batch is tolerated.\" (page 4).",
+      "citations": [
+        {
+          "chunk_id": "p4-x12",
+          "page": 4,
+          "quote": "One or two values just outside a bound can come from a stale dictionary, so up to half a percent of a batch is tolerated."
+        },
+        {
+          "chunk_id": "p1-t0-r13",
+          "page": 1,
+          "quote": "hours-per-week | numeric | int | hours | 1 | 99 | no"
+        }
+      ],
+      "label": "pass",
+      "reason": "Names the column and check, gives the measured value, plausible cause, quote supports the rule."
+    },
+    {
+      "id": "real-09",
+      "origin": "offline explainer output",
+      "finding": {
+        "column": "hours-per-week",
+        "kind": "psi_max",
+        "observed": 1.67452,
+        "expected": "'hours-per-week' has PSI at most 0.25 against the reference"
+      },
+      "explanation": "Column 'hours-per-week' failed the check that 'hours-per-week' has PSI at most 0.25 against the reference. In this batch the measured value is a PSI of 1.67. The mix of values has moved a long way from the reference, even if each value is individually legal. The data dictionary says: \"A value above 0.25 is a large shift and should be explained even when every value is legal.\" (page 4).",
+      "citations": [
+        {
+          "chunk_id": "p4-x15",
+          "page": 4,
+          "quote": "A value above 0.25 is a large shift and should be explained even when every value is legal."
+        }
+      ],
+      "label": "pass",
+      "reason": "Names the column and check, gives the measured value, plausible cause, quote supports the rule."
+    },
+    {
+      "id": "real-10",
+      "origin": "offline explainer output",
+      "finding": {
+        "column": "native-country",
+        "kind": "max_null_rate",
+        "observed": 0.62928,
+        "expected": "'native-country' is at most 4.6% null"
+      },
+      "explanation": "Column 'native-country' failed the check that 'native-country' is at most 4.6% null. In this batch the measured value is 62.93%. Records are arriving with this field blank, which usually points at a broken join or a feed outage. The data dictionary says: \"An isolated blank happens when one record is damaged in transit, but more than two percent blank in a batch is a feed problem.\" (page 4).",
+      "citations": [
+        {
+          "chunk_id": "p4-x11",
+          "page": 4,
+          "quote": "An isolated blank happens when one record is damaged in transit, but more than two percent blank in a batch is a feed problem."
+        },
+        {
+          "chunk_id": "p1-t0-r14",
+          "page": 1,
+          "quote": "native-country | categorical | str | - | - | - | yes"
+        }
+      ],
+      "label": "pass",
+      "reason": "Names the column and check, gives the measured value, plausible cause, quote supports the rule."
+    },
+    {
+      "id": "real-11",
+      "origin": "offline explainer output",
+      "finding": {
+        "column": "age",
+        "kind": "dtype",
+        "observed": 0.88085,
+        "expected": "'age' holds int values (at most 1.0% of another type)"
+      },
+      "explanation": "Column 'age' failed the check that 'age' holds int values (at most 1.0% of another type). In this batch the measured value is 88.09%. An upstream export changed how values are written, for example numbers saved as text. The data dictionary says: \"A few legacy records written as text are tolerated, up to one percent of a batch.\" (page 4).",
+      "citations": [
+        {
+          "chunk_id": "p4-x10",
+          "page": 4,
+          "quote": "A few legacy records written as text are tolerated, up to one percent of a batch."
+        },
+        {
+          "chunk_id": "p1-t0-r1",
+          "page": 1,
+          "quote": "age | numeric | int | years | 17 | 90 | no"
+        }
+      ],
+      "label": "pass",
+      "reason": "Names the column and check, gives the measured value, plausible cause, quote supports the rule."
+    },
+    {
+      "id": "real-12",
+      "origin": "offline explainer output",
+      "finding": {
+        "column": "marital-status",
+        "kind": "psi_max",
+        "observed": 1.78025,
+        "expected": "'marital-status' has PSI at most 0.25 against the reference"
+      },
+      "explanation": "Column 'marital-status' failed the check that 'marital-status' has PSI at most 0.25 against the reference. In this batch the measured value is a PSI of 1.78. The mix of values has moved a long way from the reference, even if each value is individually legal. The data dictionary says: \"A value above 0.25 is a large shift and should be explained even when every value is legal.\" (page 4).",
+      "citations": [
+        {
+          "chunk_id": "p4-x15",
+          "page": 4,
+          "quote": "A value above 0.25 is a large shift and should be explained even when every value is legal."
+        }
+      ],
+      "label": "pass",
+      "reason": "Names the column and check, gives the measured value, plausible cause, quote supports the rule."
+    },
+    {
+      "id": "hand-wrong-column",
+      "origin": "hand-written",
+      "finding": {
+        "column": "workclass",
+        "kind": "level_coverage",
+        "observed": 0.83333,
+        "expected": "'workclass' keeps its common levels (at most 25% missing)"
+      },
+      "explanation": "Column 'occupation' lost most of its common categories: 83% of the levels that make up at least one percent of the reference are missing. A mapping step probably merged or dropped them.",
+      "citations": [
+        {
+          "chunk_id": "p4-x14",
+          "page": 4,
+          "quote": "It should also keep most of its common levels: if more than a quarter of the levels that make up at least one percent of the reference are missing, a mapping step has broken."
+        }
+      ],
+      "label": "fail",
+      "reason": "Names the wrong column."
+    },
+    {
+      "id": "hand-fabricated-quote",
+      "origin": "hand-written",
+      "finding": {
+        "column": "workclass",
+        "kind": "level_coverage",
+        "observed": 0.83333,
+        "expected": "'workclass' keeps its common levels (at most 25% missing)"
+      },
+      "explanation": "Column 'workclass' kept only a few of its usual categories; 83% of the common levels are missing from this batch, which points to a broken mapping step.",
+      "citations": [
+        {
+          "chunk_id": "p4-x14",
+          "page": 4,
+          "quote": "Workclass must always contain at least eight distinct levels."
+        }
+      ],
+      "label": "fail",
+      "reason": "The quoted sentence does not exist in the dictionary."
+    },
+    {
+      "id": "hand-wrong-page",
+      "origin": "hand-written",
+      "finding": {
+        "column": "workclass",
+        "kind": "psi_max",
+        "observed": 1.78866,
+        "expected": "'workclass' has PSI at most 0.25 against the reference"
+      },
+      "explanation": "The mix of workclass values moved a long way from the reference (PSI 1.79, far above the 0.25 limit), even though every value is still a legal category.",
+      "citations": [
+        {
+          "chunk_id": "p4-x15",
+          "page": 2,
+          "quote": "A value above 0.25 is a large shift and should be explained even when every value is legal."
+        }
+      ],
+      "label": "fail",
+      "reason": "Real sentence, but it is not on the cited page."
+    },
+    {
+      "id": "hand-no-number",
+      "origin": "hand-written",
+      "finding": {
+        "column": "capital-gain",
+        "kind": "range",
+        "observed": 0.03933,
+        "expected": "'capital-gain' stays within [0.0, 99999.0] (at most 0.5% outside)"
+      },
+      "explanation": "Column 'capital-gain' failed its range check because some values fall outside the documented bounds. Either the source changed or the values are corrupted.",
+      "citations": [
+        {
+          "chunk_id": "p4-x12",
+          "page": 4,
+          "quote": "One or two values just outside a bound can come from a stale dictionary, so up to half a percent of a batch is tolerated."
+        }
+      ],
+      "label": "fail",
+      "reason": "Never says how much of the column is out of range."
+    },
+    {
+      "id": "hand-wrong-number",
+      "origin": "hand-written",
+      "finding": {
+        "column": "capital-gain",
+        "kind": "range",
+        "observed": 0.03933,
+        "expected": "'capital-gain' stays within [0.0, 99999.0] (at most 0.5% outside)"
+      },
+      "explanation": "Column 'capital-gain' has 0.4% of its values outside the documented range of 0 to 99999, which is more than the dictionary allows. Either the source changed or the values are corrupted.",
+      "citations": [
+        {
+          "chunk_id": "p4-x12",
+          "page": 4,
+          "quote": "One or two values just outside a bound can come from a stale dictionary, so up to half a percent of a batch is tolerated."
+        }
+      ],
+      "label": "fail",
+      "reason": "The measured share was 3.93%, not 0.4%."
+    },
+    {
+      "id": "hand-wrong-cause",
+      "origin": "hand-written",
+      "finding": {
+        "column": "fnlwgt",
+        "kind": "median_ratio",
+        "observed": 11.75248,
+        "expected": "'fnlwgt' median stays within 0.67x-1.50x of the reference"
+      },
+      "explanation": "Column 'fnlwgt' failed its median check: the median is 11.75 times the reference. This happens when records are delivered twice, which inflates every count in the batch.",
+      "citations": [
+        {
+          "chunk_id": "p4-x13",
+          "page": 4,
+          "quote": "If the median of a batch moves by more than half again, or falls by a third, compared with the reference, the most likely cause is a silent unit conversion such as dollars to cents or hours to minutes."
+        }
+      ],
+      "label": "fail",
+      "reason": "Duplicated rows do not multiply a median by 11.75; the cause given is wrong."
+    },
+    {
+      "id": "hand-jargon",
+      "origin": "hand-written",
+      "finding": {
+        "column": "capital-gain",
+        "kind": "range",
+        "observed": 0.03933,
+        "expected": "'capital-gain' stays within [0.0, 99999.0] (at most 0.5% outside)"
+      },
+      "explanation": "range rule breached on capital-gain: max_violation_rate=0.005 < observed 0.03933; see p4-x12 and p1-t0-r11.",
+      "citations": [
+        {
+          "chunk_id": "p4-x12",
+          "page": 4,
+          "quote": "One or two values just outside a bound can come from a stale dictionary, so up to half a percent of a batch is tolerated."
+        }
+      ],
+      "label": "fail",
+      "reason": "Raw parameter names and chunk ids instead of plain language for a data owner."
+    },
+    {
+      "id": "hand-irrelevant-quote",
+      "origin": "hand-written",
+      "finding": {
+        "column": "native-country",
+        "kind": "max_null_rate",
+        "observed": 0.62928,
+        "expected": "'native-country' is at most 4.6% null"
+      },
+      "explanation": "Column 'native-country' is blank for 62.9% of rows, against an allowed 4.6%. Records are arriving without this field, which usually means a broken join or a feed outage.",
+      "citations": [
+        {
+          "chunk_id": "p4-x15",
+          "page": 4,
+          "quote": "A value above 0.25 is a large shift and should be explained even when every value is legal."
+        }
+      ],
+      "label": "fail",
+      "reason": "The quote is real but is about distribution shift, not missing values; it does not support the claim."
+    },
+    {
+      "id": "hand-good-paraphrase-1",
+      "origin": "hand-written",
+      "finding": {
+        "column": "native-country",
+        "kind": "max_null_rate",
+        "observed": 0.62928,
+        "expected": "'native-country' is at most 4.6% null"
+      },
+      "explanation": "Almost two thirds of this batch (62.9%) has no native-country, while the reference has about 1.6% and the contract allows 4.6%. A jump that size is a feed problem, most likely a join that stopped matching.",
+      "citations": [
+        {
+          "chunk_id": "p4-x11",
+          "page": 4,
+          "quote": "An isolated blank happens when one record is damaged in transit, but more than two percent blank in a batch is a feed problem."
+        }
+      ],
+      "label": "pass",
+      "reason": "Different wording from the template, correct numbers, grounded supporting quote."
+    },
+    {
+      "id": "hand-invented-fact",
+      "origin": "hand-written",
+      "finding": {
+        "column": "fnlwgt",
+        "kind": "median_ratio",
+        "observed": 11.75248,
+        "expected": "'fnlwgt' median stays within 0.67x-1.50x of the reference"
+      },
+      "explanation": "The fnlwgt median is 11.75 times the reference, which looks like the column was converted from dollars to cents.",
+      "citations": [
+        {
+          "chunk_id": "p4-x13",
+          "page": 4,
+          "quote": "If the median of a batch moves by more than half again, or falls by a third, compared with the reference, the most likely cause is a silent unit conversion such as dollars to cents or hours to minutes."
+        }
+      ],
+      "label": "fail",
+      "reason": "fnlwgt counts people, so a dollars-to-cents conversion contradicts the dictionary; it also misstates the factor (cents would be 100x)."
+    },
+    {
+      "id": "hand-direction-error",
+      "origin": "hand-written",
+      "finding": {
+        "column": "fnlwgt",
+        "kind": "median_ratio",
+        "observed": 11.75248,
+        "expected": "'fnlwgt' median stays within 0.67x-1.50x of the reference"
+      },
+      "explanation": "The fnlwgt median dropped to roughly a twelfth of the reference, the signature of a silent unit conversion.",
+      "citations": [
+        {
+          "chunk_id": "p4-x13",
+          "page": 4,
+          "quote": "If the median of a batch moves by more than half again, or falls by a third, compared with the reference, the most likely cause is a silent unit conversion such as dollars to cents or hours to minutes."
+        }
+      ],
+      "label": "fail",
+      "reason": "The median rose about twelvefold; it did not fall."
+    },
+    {
+      "id": "hand-no-citation",
+      "origin": "hand-written",
+      "finding": {
+        "column": "age",
+        "kind": "dtype",
+        "observed": 0.88085,
+        "expected": "'age' holds int values (at most 1.0% of another type)"
+      },
+      "explanation": "Column 'age' holds text instead of whole numbers in 88.1% of rows, far above the 1% allowed. An upstream export probably started writing numbers as strings.",
+      "citations": [],
+      "label": "fail",
+      "reason": "Correct but cites nothing from the dictionary."
+    },
+    {
+      "id": "hand-good-paraphrase-2",
+      "origin": "hand-written",
+      "finding": {
+        "column": "age",
+        "kind": "dtype",
+        "observed": 0.88085,
+        "expected": "'age' holds int values (at most 1.0% of another type)"
+      },
+      "explanation": "In this batch 88.1% of age values are stored as text rather than integers. The dictionary only tolerates a few legacy text records, up to one percent, so this looks like an export that changed the column's type.",
+      "citations": [
+        {
+          "chunk_id": "p4-x10",
+          "page": 4,
+          "quote": "A few legacy records written as text are tolerated, up to one percent of a batch."
+        }
+      ],
+      "label": "pass",
+      "reason": "Plain, correct number, plausible cause, grounded quote."
+    },
+    {
+      "id": "hand-overclaim",
+      "origin": "hand-written",
+      "finding": {
+        "column": "marital-status",
+        "kind": "psi_max",
+        "observed": 1.78025,
+        "expected": "'marital-status' has PSI at most 0.25 against the reference"
+      },
+      "explanation": "Marital-status has a PSI of 1.78 against the reference, so the source database has clearly been tampered with and every batch from it should be thrown away.",
+      "citations": [
+        {
+          "chunk_id": "p4-x15",
+          "page": 4,
+          "quote": "A value above 0.25 is a large shift and should be explained even when every value is legal."
+        }
+      ],
+      "label": "fail",
+      "reason": "The number is right but the cause is invented and the recommendation is far beyond the evidence."
+    }
+  ]
+}

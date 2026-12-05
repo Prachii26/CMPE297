@@ -19,17 +19,17 @@ def test_test_split_refuses_tuning_purpose():
         dataset.load_split("test", purpose="threshold_tuning")
 
 
-def test_only_train_py_requests_final_evaluation():
-    """Every source line that names the test split must state final_evaluation, and only train.py may."""
+def test_only_final_evaluation_code_reads_the_test_split():
+    """Every call that names the test split must state final_evaluation, and only train.py
+    (model scores) and evaluate.py (contract and explanation scores) may make one."""
     hits = []
-    for path in PKG.glob("*.py"):
+    for path in PKG.rglob("*.py"):
         for line in path.read_text(encoding="utf-8").splitlines():
-            if re.search(r"dataset\.load_split\(\s*[\"']test[\"']", line):
+            if re.search(r"dataset\.(load_split|iter_frames)\(\s*[\"']test[\"']", line):
                 hits.append((path.name, line))
-    assert hits, "expected train.py to read the test split once"
+    assert {n for n, _ in hits} == {"train.py", "evaluate.py"}
     for name, line in hits:
-        assert name == "train.py", f"{name} reads the test split"
-        assert "final_evaluation" in line
+        assert "final_evaluation" in line, (name, line)
 
 
 def test_test_read_happens_after_thresholds_are_frozen():
@@ -37,3 +37,8 @@ def test_test_read_happens_after_thresholds_are_frozen():
     read = src.index('dataset.load_split("test"')
     assert src.index("thresholds[a] =") < read
     assert src.index("joblib.dump(est") < read
+
+
+def test_iter_frames_guards_the_test_split():
+    with pytest.raises(dataset.HeldOutAccessError):
+        next(dataset.iter_frames("test"))

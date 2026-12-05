@@ -87,3 +87,16 @@ def test_offline_pipeline_end_to_end(contract):
     for e in ex:
         for c in e["citations"]:
             assert d.grounded(c["quote"], c["page"]), c
+
+
+def test_heuristic_judge_catches_the_planted_flaws(d):
+    import json
+    from pathlib import Path
+    from datapact.evaluate import heuristic_judge
+    items = json.loads((Path(__file__).resolve().parent.parent / "eval" / "judge_set.json").read_text(encoding="utf-8"))["items"]
+    by_id = {it["id"]: heuristic_judge(it, d) for it in items}
+    assert by_id["hand-fabricated-quote"]["criteria"]["supported"] is False
+    assert by_id["hand-wrong-page"]["criteria"]["supported"] is False
+    assert by_id["hand-wrong-number"]["criteria"]["number"] is False
+    assert by_id["hand-jargon"]["criteria"]["plain"] is False
+    assert by_id["hand-good-paraphrase-1"]["verdict"] == "pass"

@@ -1,0 +1,419 @@
+{
+  "llm": {
+    "provider": "offline (OpenRouter key refused: HTTP 401 API key expired.)",
+    "model": "offline-deterministic-v1",
+    "served_models": [
+      "offline-deterministic-v1"
+    ]
+  },
+  "layer1_model": {
+    "hgb": 0.8557948274937015,
+    "mlp": 0.7879719502208845,
+    "logreg": 0.5717824444638767,
+    "rules": 0.6784574716035403,
+    "stats": 0.34238378705595623,
+    "iforest": 0.36796009024384063
+  },
+  "layer2_contract": {
+    "offline": {
+      "contract": "offline",
+      "n_column_batches": 4800,
+      "n_defective": 249,
+      "overall": {
+        "contract": {
+          "precision": 0.33093525179856115,
+          "recall": 0.7389558232931727,
+          "f1": 0.4571428571428571,
+          "flagged": 556,
+          "true_positives": 184,
+          "false_alarms": 372,
+          "missed": 65
+        },
+        "model": {
+          "precision": 0.9695431472081218,
+          "recall": 0.7670682730923695,
+          "f1": 0.8565022421524664,
+          "flagged": 197,
+          "true_positives": 191,
+          "false_alarms": 6,
+          "missed": 58
+        },
+        "fixed_rules_baseline": {
+          "precision": 0.40966921119592875,
+          "recall": 0.6465863453815262,
+          "f1": 0.501557632398754,
+          "flagged": 393,
+          "true_positives": 161,
+          "false_alarms": 232,
+          "missed": 88
+        },
+        "model_or_contract": {
+          "precision": 0.3556701030927835,
+          "recall": 0.8313253012048193,
+          "f1": 0.4981949458483755,
+          "flagged": 582,
+          "true_positives": 207,
+          "false_alarms": 375,
+          "missed": 42
+        },
+        "model_and_contract": {
+          "precision": 0.9824561403508771,
+          "recall": 0.6746987951807228,
+          "f1": 0.7999999999999999,
+          "flagged": 171,
+          "true_positives": 168,
+          "false_alarms": 3,
+          "missed": 81
+        }
+      },
+      "recall_by_type": {
+        "contract": {
+          "type_drift": 0.868421052631579,
+          "null_burst": 0.8235294117647058,
+          "unit_change": 0.3548387096774194,
+          "range_violation": 0.8421052631578947,
+          "cardinality_collapse": 0.5925925925925926,
+          "distribution_shift": 0.3448275862068966,
+          "duplicate_explosion": 1.0,
+          "schema_edit": 0.96875
+        },
+        "model": {
+          "type_drift": 0.7368421052631579,
+          "null_burst": 0.6470588235294118,
+          "unit_change": 0.6129032258064516,
+          "range_violation": 0.9473684210526315,
+          "cardinality_collapse": 0.7777777777777778,
+          "distribution_shift": 0.4482758620689655,
+          "duplicate_explosion": 1.0,
+          "schema_edit": 0.96875
+        },
+        "fixed_rules_baseline": {
+          "type_drift": 0.7105263157894737,
+          "null_burst": 0.5588235294117647,
+          "unit_change": 0.45161290322580644,
+          "range_violation": 1.0,
+          "cardinality_collapse": 0.5925925925925926,
+          "distribution_shift": 0.3793103448275862,
+          "duplicate_explosion": 0.6153846153846154,
+          "schema_edit": 0.96875
+        },
+        "model_or_contract": {
+          "type_drift": 0.868421052631579,
+          "null_burst": 0.8235294117647058,
+          "unit_change": 0.6451612903225806,
+          "range_violation": 0.9473684210526315,
+          "cardinality_collapse": 0.7777777777777778,
+          "distribution_shift": 0.5517241379310345,
+          "duplicate_explosion": 1.0,
+          "schema_edit": 1.0
+        },
+        "model_and_contract": {
+          "type_drift": 0.7368421052631579,
+          "null_burst": 0.6470588235294118,
+          "unit_change": 0.3225806451612903,
+          "range_violation": 0.8421052631578947,
+          "cardinality_collapse": 0.5925925925925926,
+          "distribution_shift": 0.2413793103448276,
+          "duplicate_explosion": 1.0,
+          "schema_edit": 0.9375
+        }
+      },
+      "recall_by_severity": {
+        "contract": {
+          "subtle": 0.5630252100840336,
+          "moderate": 0.8589743589743589,
+          "obvious": 0.9615384615384616
+        },
+        "model": {
+          "subtle": 0.5714285714285714,
+          "moderate": 0.9230769230769231,
+          "obvious": 0.9807692307692307
+        },
+        "fixed_rules_baseline": {
+          "subtle": 0.3445378151260504,
+          "moderate": 0.8846153846153846,
+          "obvious": 0.9807692307692307
+        },
+        "model_or_contract": {
+          "subtle": 0.6974789915966386,
+          "moderate": 0.9358974358974359,
+          "obvious": 0.9807692307692307
+        },
+        "model_and_contract": {
+          "subtle": 0.4369747899159664,
+          "moderate": 0.8461538461538461,
+          "obvious": 0.9615384615384616
+        }
+      },
+      "rule_kinds": {
+        "allowed_levels": {
+          "fired": 29,
+          "precision": 0.8275862068965517,
+          "false_alarms": 5,
+          "defects_caught": {
+            "type_drift": 16,
+            "schema_edit": 6,
+            "null_burst": 1,
+            "distribution_shift": 1
+          }
+        },
+        "dtype": {
+          "fired": 185,
+          "precision": 0.17297297297297298,
+          "false_alarms": 153,
+          "defects_caught": {
+            "type_drift": 18,
+            "schema_edit": 14
+          }
+        },
+        "level_coverage": {
+          "fired": 21,
+          "precision": 1.0,
+          "false_alarms": 0,
+          "defects_caught": {
+            "cardinality_collapse": 15,
+            "schema_edit": 6
+          }
+        },
+        "max_null_rate": {
+          "fired": 196,
+          "precision": 0.1683673469387755,
+          "false_alarms": 163,
+          "defects_caught": {
+            "null_burst": 27,
+            "distribution_shift": 2,
+            "schema_edit": 2,
+            "type_drift": 1,
+            "unit_change": 1
+          }
+        },
+        "median_ratio": {
+          "fired": 12,
+          "precision": 1.0,
+          "false_alarms": 0,
+          "defects_caught": {
+            "unit_change": 6,
+            "schema_edit": 4,
+            "distribution_shift": 2
+          }
+        },
+        "present": {
+          "fired": 10,
+          "precision": 1.0,
+          "false_alarms": 0,
+          "defects_caught": {
+            "schema_edit": 10
+          }
+        },
+        "psi_max": {
+          "fired": 107,
+          "precision": 0.5981308411214953,
+          "false_alarms": 43,
+          "defects_caught": {
+            "schema_edit": 15,
+            "cardinality_collapse": 15,
+            "range_violation": 8,
+            "type_drift": 8,
+            "unit_change": 7,
+            "distribution_shift": 7,
+            "null_burst": 4
+          }
+        },
+        "range": {
+          "fired": 34,
+          "precision": 0.9705882352941176,
+          "false_alarms": 1,
+          "defects_caught": {
+            "range_violation": 16,
+            "unit_change": 10,
+            "schema_edit": 7
+          }
+        },
+        "unique": {
+          "fired": 49,
+          "precision": 0.7959183673469388,
+          "false_alarms": 10,
+          "defects_caught": {
+            "duplicate_explosion": 39
+          }
+        }
+      },
+      "complementarity": {
+        "caught_only_by_contract": 16,
+        "caught_only_by_model": 23,
+        "only_contract_types": {
+          "null_burst": 6,
+          "type_drift": 5,
+          "distribution_shift": 3,
+          "schema_edit": 1,
+          "unit_change": 1
+        },
+        "only_model_types": {
+          "unit_change": 9,
+          "distribution_shift": 6,
+          "cardinality_collapse": 5,
+          "range_violation": 2,
+          "schema_edit": 1
+        }
+      }
+    }
+  },
+  "layer3_explanations": {
+    "n_batches": 60,
+    "n_explanations": 135,
+    "n_rule_failures": 130,
+    "n_model_flags": 5,
+    "n_citations": 233,
+    "grounded_share": 1.0,
+    "explanations_with_citation": 1.0,
+    "judge": "heuristic-rubric-v2",
+    "judge_pass_rate": 1.0,
+    "criteria_pass_rates": {
+      "right_finding": 1.0,
+      "number": 1.0,
+      "cause": 1.0,
+      "supported": 1.0,
+      "plain": 1.0
+    },
+    "written_by": {
+      "offline": 135
+    },
+    "explained_columns_truly_defective": 0.4222222222222222,
+    "examples": [
+      {
+        "id": "test0000-r0-0",
+        "finding": {
+          "column": "fnlwgt",
+          "kind": "range",
+          "observed": 0.27241,
+          "expected": "'fnlwgt' stays within [10000.0, 1500000.0] (at most 0.5% outside)"
+        },
+        "finding_type": "rule_failure",
+        "truth": "range_violation",
+        "explanation": "Column 'fnlwgt' failed the check that 'fnlwgt' stays within [10000.0, 1500000.0] (at most 0.5% outside). In this batch the measured value is 27.24%. Some values fall outside the documented bounds; either the source changed or the values are corrupted. The data dictionary says: \"One or two values just outside a bound can come from a stale dictionary, so up to half a percent of a batch is tolerated.\" (page 4).",
+        "citations": [
+          {
+            "chunk_id": "p4-x12",
+            "page": 4,
+            "quote": "One or two values just outside a bound can come from a stale dictionary, so up to half a percent of a batch is tolerated."
+          },
+          {
+            "chunk_id": "p1-t0-r3",
+            "page": 1,
+            "quote": "fnlwgt | numeric | int | people | 10000 | 1500000 | no"
+          }
+        ],
+        "written_by": "offline"
+      },
+      {
+        "id": "test0000-r0-1",
+        "finding": {
+          "column": "fnlwgt",
+          "kind": "psi_max",
+          "observed": 1.78097,
+          "expected": "'fnlwgt' has PSI at most 0.25 against the reference"
+        },
+        "finding_type": "rule_failure",
+        "truth": "range_violation",
+        "explanation": "Column 'fnlwgt' failed the check that 'fnlwgt' has PSI at most 0.25 against the reference. In this batch the measured value is a PSI of 1.78. The mix of values has moved a long way from the reference, even if each value is individually legal. The data dictionary says: \"A value above 0.25 is a large shift and should be explained even when every value is legal.\" (page 4).",
+        "citations": [
+          {
+            "chunk_id": "p4-x15",
+            "page": 4,
+            "quote": "A value above 0.25 is a large shift and should be explained even when every value is legal."
+          }
+        ],
+        "written_by": "offline"
+      },
+      {
+        "id": "test0000-r0-2",
+        "finding": {
+          "column": "capital-loss",
+          "kind": "max_null_rate",
+          "observed": 0.02089,
+          "expected": "'capital-loss' is at most 2.0% null"
+        },
+        "finding_type": "rule_failure",
+        "truth": "clean",
+        "explanation": "Column 'capital-loss' failed the check that 'capital-loss' is at most 2.0% null. In this batch the measured value is 2.09%. Records are arriving with this field blank, which usually points at a broken join or a feed outage. The data dictionary says: \"An isolated blank happens when one record is damaged in transit, but more than two percent blank in a batch is a feed problem.\" (page 4).",
+        "citations": [
+          {
+            "chunk_id": "p4-x11",
+            "page": 4,
+            "quote": "An isolated blank happens when one record is damaged in transit, but more than two percent blank in a batch is a feed problem."
+          },
+          {
+            "chunk_id": "p1-t0-r12",
+            "page": 1,
+            "quote": "capital-loss | numeric | int | US dollars | 0 | 4356 | no"
+          }
+        ],
+        "written_by": "offline"
+      },
+      {
+        "id": "test0001-r0-0",
+        "finding": {
+          "column": "fnlwgt",
+          "kind": "dtype",
+          "observed": 1.0,
+          "expected": "'fnlwgt' holds int values (at most 1.0% of another type)"
+        },
+        "finding_type": "rule_failure",
+        "truth": "schema_edit",
+        "explanation": "Column 'fnlwgt' failed the check that 'fnlwgt' holds int values (at most 1.0% of another type). In this batch the measured value is 100.00%. An upstream export changed how values are written, for example numbers saved as text. The data dictionary says: \"A few legacy records written as text are tolerated, up to one percent of a batch.\" (page 4).",
+        "citations": [
+          {
+            "chunk_id": "p4-x10",
+            "page": 4,
+            "quote": "A few legacy records written as text are tolerated, up to one percent of a batch."
+          },
+          {
+            "chunk_id": "p1-t0-r3",
+            "page": 1,
+            "quote": "fnlwgt | numeric | int | people | 10000 | 1500000 | no"
+          }
+        ],
+        "written_by": "offline"
+      },
+      {
+        "id": "test0001-r0-1",
+        "finding": {
+          "column": "sex",
+          "kind": "dtype",
+          "observed": 1.0,
+          "expected": "'sex' holds str values (at most 1.0% of another type)"
+        },
+        "finding_type": "rule_failure",
+        "truth": "schema_edit",
+        "explanation": "Column 'sex' failed the check that 'sex' holds str values (at most 1.0% of another type). In this batch the measured value is 100.00%. An upstream export changed how values are written, for example numbers saved as text. The data dictionary says: \"A few legacy records written as text are tolerated, up to one percent of a batch.\" (page 4).",
+        "citations": [
+          {
+            "chunk_id": "p4-x10",
+            "page": 4,
+            "quote": "A few legacy records written as text are tolerated, up to one percent of a batch."
+          },
+          {
+            "chunk_id": "p1-t0-r10",
+            "page": 1,
+            "quote": "sex | categorical | str | - | - | - | no"
+          }
+        ],
+        "written_by": "offline"
+      }
+    ]
+  },
+  "judge_validation": {
+    "judge": "heuristic-rubric-v2",
+    "n": 27,
+    "accuracy": 1.0,
+    "cohen_kappa": 1.0,
+    "confusion": {
+      "human_pass_judge_pass": 15,
+      "human_pass_judge_fail": 0,
+      "human_fail_judge_pass": 0,
+      "human_fail_judge_fail": 12
+    },
+    "disagreements": []
+  },
+  "seconds": 67.3
+}

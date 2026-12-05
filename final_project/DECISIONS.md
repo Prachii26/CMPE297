@@ -71,3 +71,14 @@ One line per call I made without asking. Newest part at the bottom.
 - PARTIAL: the OPENROUTER_API_KEY in my environment returns `HTTP 401 API key expired.` from every model. All agent results in this repo come from the offline stand-in. Model selection did run against the live list (results/llm_models.json); the generation calls themselves were never reached.
 - The contract is cached per dictionary hash and per LLM mode, because it doesn't depend on the batch. One drafting run serves any number of batches.
 - When the model flags a column that no rule caught, the explainer still reports it, labelled as a statistical warning rather than a rule breach.
+
+## Part 5: auto-evaluation
+
+- The contract is scored on the held-out batches because nothing in it was fitted to any split: bounds and tolerances come from the dictionary text. The held-out frames are replayed from the same seeds through the same guard and ledger.
+- A column-batch counts as flagged by the contract if any rule attributed to it fails. A rename is attributed to the unexpected column sitting at the missing column's position.
+- "Model + contract" is scored two ways: flag when either fires (recall-first) or only when both fire (precision-first). The two show what the agent layer adds on each side.
+- The explanation layer is scored on the first 60 held-out batches, which keeps the run near a minute and, with a working key, inside the free tier's daily request limit.
+- The judge set mixes 13 unedited explainer outputs with 14 items I wrote by hand, most with one deliberate flaw, and I labelled each item against the written rubric. Some flaws are subtle on purpose: an invented fact that contradicts the dictionary, a direction error, an overclaim.
+- Without a working key the judge is a heuristic encoding of the same rubric, named as such everywhere it appears. It is not presented as an LLM judge.
+- The heuristic judge went from v1 to v2 after I read its mistakes. Both agreement numbers are reported, and v1's is the one quoted.
+- After the contract eval was first run I made no changes to the contract. Only the judge changed between evaluation runs, so the contract's held-out numbers were not tuned on test.

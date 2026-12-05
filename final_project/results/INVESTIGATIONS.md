@@ -37,3 +37,21 @@ There is a small gap between the two ranges, so the task is separable by constru
 ## 6. MLP improvement after tuning
 
 **Finding.** Validation PR-AUC went from 0.784 to 0.819 and held-out from 0.767 to 0.788. The configuration was chosen on validation only, and early stopping also uses validation, so the validation number is slightly optimistic. The held-out gain (+0.021) is the one to quote.
+
+## 7. Judge agreement of 1.000 (Part 5)
+
+**Version 1.** The first version of the offline judge agreed with my hand labels on 26 of 27 items (accuracy 0.963, Cohen's kappa 0.924). The one miss was "wrong number": the judge compared the true share (0.039) with every number in the text using an absolute tolerance, so the "0" in "[0, 99999]" counted as a match.
+
+**Version 2.** Reading v1's verdicts on validation batches turned up two more bugs:
+- "education" inside "education-num" counted as naming a different column;
+- "row_id" counted as jargon.
+
+Version 2 fixes all three and agrees on 27 of 27.
+
+**Which number to quote.** These fixes were made after seeing where v1 went wrong, partly on this same labelled set, so v2's 1.000 is optimistic. **0.963 / 0.924 is the honest validation number.** A fresh labelled set would be needed to validate v2 properly.
+
+## 8. Explanation pass rate of 1.000 and groundedness of 1.000 (Part 5)
+
+**Finding.** Both numbers are true but say little. The offline explainer fills a template and copies its quotes straight out of the parsed chunks, so its citations are grounded by construction.
+
+**Where the check matters.** The groundedness check and the judge become informative for LLM-written explanations. The hand-written fabricated-quote and wrong-page items show the check catches exactly that failure. With the key expired, no LLM explanations could be scored (PARTIAL).
