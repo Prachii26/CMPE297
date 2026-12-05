@@ -1,0 +1,6 @@
+# Binary artifacts: never convert line endings (reportlab PDFs are ASCII and would be corrupted)
+*.pdf binary
+*.zip binary
+*.png binary
+*.parquet binary
+*.joblib binary
