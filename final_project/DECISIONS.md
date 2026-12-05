@@ -1,0 +1,39 @@
+# Decisions
+
+One line per call I made without asking. Newest part at the bottom.
+
+## Part 1: data and injector
+
+- Dataset is UCI Adult (48,842 rows after joining adult.data and adult.test). It is public, small enough for a laptop, and has a real data dictionary (adult.names) to do RAG over later.
+- The raw zip is committed under data/raw with its SHA-256. The loader checks the hash, so after the first download everything runs offline against a pinned copy.
+- Added a `row_id` key column. Adult has no natural key, and without one "duplicate explosion" has no column to be labelled on.
+- Duplicate explosion is labelled on `row_id` only. Duplicating rows barely moves any other column's profile, so labelling all 16 columns would teach the model noise.
+- Adult has no date column, so the "type drift" defect uses int-to-string formats (plain, decimal, padded, thousands separators) and label casing or integer codes instead of date reformatting.
+- Documented bounds (age 17-90, hours 1-99, etc.) come from adult.names and the observed data. They live in `schema.py` so the profiler and the later rule drafter share one source.
+- Splits are made on rows first (60/20/20 disjoint pools, seed 7), then batches are sampled inside each pool. No row ever appears in two splits, so a test batch can't contain values the model saw in training.
+- The reference profile is 6,000 rows from the train pool only.
+- Batch sizes are drawn from 300-3,000 rows so the model sees both noisy small batches and stable large ones.
+- Half of all batches are skewed (one categorical level oversampled 2-6x) but stay labelled clean. These are the hard negatives: real batches from one region or one week look like this.
+- Benign noise is added to clean batches (legacy string values, casing slips, null blips, retried rows, a rare value just past a stale documented bound). Real feeds have this, and without it "any type mismatch" is a perfect detector.
+- Defects per batch are 0-3 with probabilities 0.40/0.35/0.18/0.07, which gives about 5.5% defective column-batches, inside the required 5-10%.
+- A schema swap labels both swapped columns, because both now hold the wrong values.
+- Unit change skips education-num. Multiplying an ordinal code by 2.54 is not a unit change anyone would make.
+- Training batches are injected twice with different seeds (augmentation). Val and test are injected once.
+- The test split is guarded in code: `load_split("test")` raises unless `purpose="final_evaluation"`, and every read is logged to docs/heldout_access.jsonl. A test checks that only train.py makes that call, and only after thresholds are saved.
+- Iteration 1 HGB scored 0.970 held-out PR-AUC, over the 0.95 line, so I rebuilt the injector (see README). For iteration 2 I made the go/no-go call on validation only, and drew fresh seeds for all three splits so the iteration-1 test batches were never reused.
+
+## Part 2: models
+
+- HistGradientBoosting instead of LightGBM. It is already in scikit-learn, so there is one less pinned dependency and no compiler issue on Windows. Performance is close on tabular data of this size.
+- Imbalance (about 1 in 18 positive) is handled with class weights, not resampling: `class_weight="balanced"` for HGB and LR, `pos_weight = neg/pos` in the MLP's BCE loss. Resampling would duplicate whole column-batches and make early stopping noisier.
+- The MLP's type head uses cross-entropy with inverse-square-root class weights. Full inverse weights made the rare defect types swamp the clean class.
+- MLP activation is ReLU. The inputs are already quantile-normalised and the net is only two layers deep, so there is no real case for anything fancier.
+- MLP normalisation is LayerNorm after each linear layer, not BatchNorm. Batches are 512 rows with about 30 positives, and BatchNorm statistics on that are jumpy.
+- Preprocessing for MLP, LR and IsolationForest is median imputation then a QuantileTransformer to a normal shape, inside a Pipeline. PSI and KS are heavy-tailed, and a standard scaler would let a few huge values dominate. HGB gets raw features because trees don't care about scale.
+- The MLP Pipeline is assembled from a fitted preprocessing Pipeline plus the trained network, because early stopping needs the transformed validation set during training.
+- MLP early stopping is on validation PR-AUC, with patience 10 and an 80-epoch cap. Validation loss kept dropping after PR-AUC peaked, and PR-AUC is the metric we report.
+- Every decision threshold is chosen to maximise F1 on validation. Rules use their fixed 1.0 cutoff, and the stats baseline's KS/PSI cutoffs are grid-searched on validation F1.
+- The rules baseline is never tuned. Its thresholds are what I would write by hand on day one (5-point null jump, any out-of-bound value, PSI above 0.25, and so on).
+- IsolationForest is fit on train features without labels, and its anomaly score is used as-is. It is the "no labels at all" reference point.
+- Seeds are fixed everywhere (numpy, torch, sklearn `random_state`). Full train and evaluation takes about 65 s on my laptop.
+- Generated features, models and TensorBoard runs are gitignored, since `python -m datapact.dataset` and `python -m datapact.train` rebuild them exactly. Metrics and per-batch test scores are committed.

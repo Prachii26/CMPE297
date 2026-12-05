@@ -29,3 +29,8 @@ midterm/data/
 # Midterm agent runtime: memory files and workspace are created on first run
 midterm/agent/memory/
 midterm/agent/workspace/
+
+# Final project (DataPact): regenerated deterministically by the pipeline
+final_project/data/features/
+final_project/models/
+final_project/runs/
