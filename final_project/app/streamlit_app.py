@@ -27,14 +27,48 @@ SEVERITIES = ["subtle", "moderate", "obvious"]
 
 
 # ------------------------------------------------------------------ setup (cached)
-@st.cache_resource(show_spinner="First start: building batches and training the models (a few minutes)...")
-def ensure_models() -> bool:
-    if not (ROOT / "models" / "hgb.joblib").exists():
-        from datapact import dataset, train
-        if not (dataset.FEATURE_DIR / "train.parquet").exists():
-            dataset.build()
-        train.main()
-    return True
+# Everything the app reads at startup is committed to git, so a fresh clone runs with no training step.
+# The reference profile and the dictionary index are rebuilt from the committed data and PDF in a few seconds.
+REQUIRED = {
+    "models/hgb.joblib": "trained binary model (HistGradientBoosting)",
+    "models/hgb_type.joblib": "trained defect-type model (HistGradientBoosting)",
+    "models/baselines.joblib": "decision threshold fixed on validation",
+    "data/raw/adult.zip": "UCI Adult archive (reference profile and demo batches)",
+    "data/raw/SHA256": "pinned hash of the archive",
+    "docs/data_dictionary/adult_data_dictionary.pdf": "data dictionary the contract is drafted from",
+    "results/metrics.json": "held-out metrics for the Metrics page",
+}
+
+
+@st.cache_resource(show_spinner="Loading the trained models...")
+def artifact_problems() -> list[str]:
+    """Return what is missing or unusable. Empty means the app can run on the committed models."""
+    import warnings
+
+    from sklearn.exceptions import InconsistentVersionWarning
+
+    missing = [f"`{p}`: {what}" for p, what in REQUIRED.items() if not (ROOT / p).exists()]
+    if missing:
+        return [f"Missing {m}" for m in missing]
+    from datapact.agents import profiler
+    try:
+        with warnings.catch_warnings():
+            # a model pickled by another scikit-learn version can load and still score differently
+            warnings.simplefilter("error", InconsistentVersionWarning)
+            profiler.trained()
+    except Exception as e:
+        return [f"Could not load the trained models: {type(e).__name__}: {e}"]
+    return []
+
+
+def require_artifacts() -> None:
+    problems = artifact_problems()
+    if problems:
+        st.error("DataPact cannot start: a required artifact is missing or unusable. The app will not fall back "
+                 "to another model.\n\n- " + "\n- ".join(problems) +
+                 "\n\nFrom `final_project`, run `python -m datapact.run_all` to rebuild the models, or restore "
+                 "them from git with `git checkout -- models`.")
+        st.stop()
 
 
 @st.cache_resource
@@ -84,7 +118,7 @@ def new_batch(seed: int, n: int | None = None):
 
 
 # ------------------------------------------------------------------ sidebar
-ensure_models()
+require_artifacts()
 s = st.session_state
 if "frame" not in s:
     new_batch(seed=7)

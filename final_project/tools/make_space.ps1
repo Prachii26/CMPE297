@@ -9,7 +9,7 @@
 #
 # The Space uses the Docker SDK (space/Dockerfile), because Hugging Face no longer offers a
 # streamlit SDK for new Spaces. The trained models are copied in, so the Space starts in seconds instead of
-# retraining on first boot. If they are missing, the app trains on first start.
+# retraining on first boot. If they are missing, the app stops with an error. It never trains on startup.
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot

@@ -29,7 +29,8 @@ SECTIONS = [
 
 def render() -> None:
     if not (RES / "metrics.json").exists():
-        st.warning("No results yet. Run `python -m datapact.train` and `python -m datapact.metrics` first.")
+        st.error("Missing `results/metrics.json`, so there are no metrics to show. Run `python -m datapact.train` "
+                 "and `python -m datapact.metrics` first.")
         return
     m = json.loads((RES / "metrics.json").read_text(encoding="utf-8"))
     caps = json.loads((FIG / "captions.json").read_text(encoding="utf-8")) if (FIG / "captions.json").exists() else {}
@@ -66,10 +67,12 @@ def render() -> None:
     for title, names in SECTIONS:
         st.subheader(title)
         for name in names:
-            if (FIG / name).exists():
-                st.image(str(FIG / name), width="stretch")
-                if name in caps:
-                    st.caption(caps[name])
+            if not (FIG / name).exists():
+                st.error(f"Missing figure `results/figures/{name}`. Run `python -m datapact.metrics` to rebuild it.")
+                continue
+            st.image(str(FIG / name), width="stretch")
+            if name in caps:
+                st.caption(caps[name])
 
 
 if __name__ == "__main__":

@@ -1,5 +1,8 @@
-# For Streamlit Community Cloud, which looks for requirements next to the entrypoint first.
-# requirements-lite.txt (models are trained on first start, so tensorboard and mlflow are needed) plus streamlit.
+# For Streamlit Community Cloud, which installs only the requirements file next to the entrypoint.
+# The app loads the committed models (models/hgb.joblib, hgb_type.joblib, baselines.joblib) and never trains,
+# so training-only packages (tensorboard, mlflow, pytest, reportlab) are left out. Versions match
+# requirements.txt, because the models must be unpickled by the same scikit-learn that saved them.
+# torch is needed because datapact.models defines the MLP class at import time.
 --extra-index-url https://download.pytorch.org/whl/cpu
 numpy==2.4.6
 pandas==3.1.2
@@ -9,13 +12,9 @@ pyarrow==26.0.1
 joblib==1.6.0
 threadpoolctl==3.8.0
 torch==2.15.0+cpu
-tensorboard==2.22.0
 matplotlib==3.11.2
 pdfplumber==0.11.11
 pdfminer.six==20260107
 pypdfium2==5.15.2
 pillow==13.0.0
-reportlab==5.1.3
-mlflow==3.18.0
-pytest==9.2.0
 streamlit==1.68.0

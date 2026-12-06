@@ -105,7 +105,7 @@ One line per call I made without asking. Newest part at the bottom.
 ## Part 8: app
 
 - Streamlit with seven pages, built around the "Break it" page. It plants the chosen defect in the live batch, reruns the whole pipeline, and reports whether the model, the contract, both or neither caught it.
-- The Space bundles the trained models, so it starts in seconds. If the models are missing it trains on first start.
+- The Space bundles the trained models, so it starts in seconds. (Superseded: the app no longer trains when models are missing. See the Streamlit Cloud entry below.)
 - The Space gets its own slim pinned requirements file (same versions as the main pins, without mlflow or tensorboard), to keep its build fast.
 - Uploads must be batches of the same feed. The features are relative to the Adult reference, and the app says so instead of pretending to profile an arbitrary table.
 - Contract edits go back through the same validator as LLM output before anything runs.
@@ -175,3 +175,4 @@ One line per call I made without asking. Newest part at the bottom.
 - Presenter blocks rebalanced to equal time: Yashaswini has slides 1-9 (title through training choices), Prachi has 10-18 (the six-way comparison through the MLP), and Keerthana has 19-28 (layer 2 through contributions). Each hand-off is at a topic break, from setup to model results and from model results to the agent layer.
 - Slide order and slide content are unchanged from the earlier re-split. The part 2 and part 3 dividers moved. The injector rebuild, model families and training-choices slides went from Prachi to Yashaswini, and the agent-layer results (layer 2, judge, grounding, live run, renaming test) went from Prachi to Keerthana. The blocks have 7, 8 and 9 content slides.
 - Speaker notes at 150 words a minute: 760 words (5.07 min), 750 (5.00 min) and 762 (5.08 min), 2,272 in all (15.15 min). Content slides average 92, 91 and 81 words. Block 3 is lower per slide because it fits nine content slides into the same time. Prachi's notes are first person. Yashaswini's and Keerthana's use a neutral voice for work Prachi did, so no one is credited with work they did not do.
+- Streamlit Cloud: the app's three model files (models/hgb.joblib 1.1 MB, hgb_type.joblib 7.7 MB, baselines.joblib 1 KB) are committed, with .gitignore un-ignoring just those paths. The data zip, dictionary PDF, offline contract and results were already tracked. The app no longer trains when a model is missing. It stops with an error, also on a scikit-learn version mismatch, rather than falling back. app/requirements.txt drops tensorboard, mlflow, pytest and reportlab, which only training uses.
