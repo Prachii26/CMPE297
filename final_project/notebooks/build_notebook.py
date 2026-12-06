@@ -194,6 +194,10 @@ The MLP logs its training loss, validation loss and validation PR-AUC to TensorB
 
 code(r"""
 if not LOCAL:
+    # point the magic at the tensorboard next to this Python, in case its bin folder is not on PATH
+    tb = Path(sys.executable).with_name("tensorboard")
+    if tb.exists():
+        os.environ["TENSORBOARD_BINARY"] = str(tb)
     %load_ext tensorboard
     %tensorboard --logdir runs
 else:

@@ -7,7 +7,8 @@
 #   .\.venv\Scripts\hf.exe auth login
 #   .\.venv\Scripts\hf.exe upload <your-username>/datapact .\space_build . --repo-type space
 #
-# The trained models are copied in, so the Space starts in seconds instead of
+# The Space uses the Docker SDK (space/Dockerfile), because Hugging Face no longer offers a
+# streamlit SDK for new Spaces. The trained models are copied in, so the Space starts in seconds instead of
 # retraining on first boot. If they are missing, the app trains on first start.
 
 $ErrorActionPreference = "Stop"
@@ -29,6 +30,7 @@ foreach ($i in $items) {
 }
 Copy-Item (Join-Path $root "space\README.md") (Join-Path $out "README.md")
 Copy-Item (Join-Path $root "space\requirements.txt") (Join-Path $out "requirements.txt")
+Copy-Item (Join-Path $root "space\Dockerfile") (Join-Path $out "Dockerfile")
 Get-ChildItem -Recurse -Directory -Filter "__pycache__" $out | Remove-Item -Recurse -Force
 $size = (Get-ChildItem -Recurse -File $out | Measure-Object -Property Length -Sum).Sum / 1MB
 Write-Output ("space_build ready: {0:N1} MB" -f $size)

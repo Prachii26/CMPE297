@@ -158,3 +158,17 @@ One line per call I made without asking. Newest part at the bottom.
 - The renaming test came out at 2/3 against 0/3, and it is reported as inconclusive under the rule fixed beforehand. The third variant draft was partly served by a fallback model. That is described, but it was not used to re-score the test or swapped for a replacement draft, because both would change the rule after seeing the result.
 - The citation rerun is a fresh sample on the same batches and findings, not a recovery of the first run's eight unsaved failures. The report says this alongside the result (14 of 14 failures are glossed table rows, none invented).
 - The Methods proxy claim now rests on seven scored live drafts. The one draft partly written by a 30B fallback model stays in the record, and the claim is limited to the model the client selects.
+
+## Final items (deck, Space, Colab, tidy)
+
+- The Hugging Face token belongs to the account `prachigupta01` (from whoami), not Prachii26, so that name was used. The token is read only from the environment, inside one command at a time. It is never written to a file or cached with login().
+- Hugging Face rejected `sdk: streamlit` (it now offers only gradio, docker and static), so the Space was switched to Docker running the same Streamlit app.
+- Docker and Gradio Spaces on the free CPU tier now need a PRO subscription (HTTP 402). Paying is out of scope, so the Space is marked PARTIAL with the exact error and the link stays a placeholder. While I was diagnosing this, a template static Space was created by mistake. It was deleted straight away.
+- The app was not rewritten as a static stlite page to get around the paywall, because torch, pypdfium2 and the pickled scikit-learn model do not run in Pyodide. Streamlit Community Cloud is free and runs the app unchanged, but it needs the owner's GitHub sign-in, so the steps are in the README. app/requirements.txt was added for it.
+- The report said the second empty-params draft proposed 94 rules. live_eval.json records 49 + 46 = 95, so the report now says 95 and the deck uses that figure.
+- The Colab check stood in for Colab with WSL Ubuntu on Python 3.12, which is Colab's version, and a fresh venv. Only nbclient, nbformat and ipykernel were installed beforehand, so the notebook's own clone and pip cells did all the setup. Running against GitHub tests what a Colab user actually gets.
+- The TensorBoard cell now sets TENSORBOARD_BINARY to the tensorboard next to sys.executable when that file exists. On Colab, where the binary is on PATH, this changes nothing.
+- The deck's contribution split follows each presenter's block: Prachi data and labels, Yashaswini models and evaluation, Keerthana agents, MLOps and the app. The team did not give a split, so the team should correct it if the real division differs.
+- The deck has 28 slides. To stay within the limit, the problem shares a slide with the architecture, layer 2 shares one with the complementarity result, the schema bug shares one with the live contract score, and MLOps shares one with the demo.
+- The MLP slide follows the report's reading: wider and deeper networks did not close the gap, so it is put down to inductive bias rather than to too little capacity.
+- Every number in the deck is read from the results files or asserted against report.md inside deck/build_deck.py, so a changed number stops the build.

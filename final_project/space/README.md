@@ -3,10 +3,8 @@ title: DataPact
 emoji: 🧾
 colorFrom: blue
 colorTo: gray
-sdk: streamlit
-sdk_version: 1.68.0
-python_version: "3.11"
-app_file: app/streamlit_app.py
+sdk: docker
+app_port: 7860
 pinned: false
 short_description: Catch broken columns in a data batch and explain why
 ---
