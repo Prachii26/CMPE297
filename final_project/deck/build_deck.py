@@ -301,7 +301,7 @@ def divider(part: int, title: str, presenter: str, topics: list[str], spoken: st
     text(s, 0.9, 1.3, 11.5, 0.6, f"PART {part} OF 3", size=22, bold=True, color=RGBColor(0xBF, 0xE3, 0xEC))
     text(s, 0.9, 1.95, 11.5, 1.2, title, size=48, bold=True, color=WHITE)
     text(s, 0.9, 3.25, 11.5, 0.8, f"Presented by {presenter}", size=32, color=WHITE)
-    text(s, 0.9, 4.55, 11.5, 2.2, [(t, {"bullet": False}) for t in ["  ·  ".join(topics)]], size=22,
+    text(s, 0.9, 4.55, 11.5, 2.2, [(t, {"bullet": False}) for t in ["  ·  ".join(x.replace(" ", " ") for x in topics)]], size=22,
          color=RGBColor(0xDD, 0xEE, 0xF2))
     text(s, 11.8, 7.02, 1.0, 0.35, str(counter["n"]), size=12, color=RGBColor(0xBF, 0xE3, 0xEC), align=PP_ALIGN.RIGHT)
     notes(s, spoken)
@@ -358,19 +358,19 @@ text(s, 0.9, 4.7, 11.5, 0.6, "   ·   ".join(PRESENTERS), size=28, bold=True)
 text(s, 0.9, 5.4, 11.5, 0.5, "CMPE 297  ·  Final project  ·  December 2026", size=22, color=MUTED)
 text(s, 0.9, 6.0, 11.5, 0.5, f"{REPO}   (folder final_project)", size=22, color=ACCENT, bold=True)
 notes(s, f"""Hi everyone. We are {PRESENTERS[0]}, {P1} and {P3}, and this is DataPact, our final project for CMPE 297.
-DataPact checks every new batch of a table before it goes downstream. It flags the columns that look broken, and it
-explains each failure in plain words, quoting the line of the data dictionary that the rule came from. Everything is in
-the repository on screen. I'm {P1}, and I'll start with the problem, the data and the features. Then {P2}, who led the implementation, will walk through the results,
-and {P3} will finish with the agents, the operations side and the demo.""")
+DataPact checks every new batch of a table before it goes downstream, flags the columns that look broken, and explains
+each failure by quoting the data dictionary. I'm {P1}, and I'll cover the problem, the data and the model setup. Then
+{P2}, who led the implementation, presents the model results, and {P3} covers the agent layer, operations and the
+demo.""")
 
 # ==========================================================================================================
 # Part 1
 # ==========================================================================================================
-divider(1, "The problem, the data and the features", P1,
-        ["The problem", "What DataPact is", "The data and eight defect types", "Splits and leakage prevention",
-         "Features"],
-        f"""This is part one. I'll explain what we're trying to catch, how DataPact is put together, what data it
-runs on, and how we keep the test set honest.""")
+divider(1, "The problem, the data and the setup", P1,
+        ["The problem", "What DataPact is", "Data and eight defect types", "Splits and leakage", "Features",
+         "The injector rebuild", "Models", "Training choices"],
+        f"""This is part one: what DataPact is trying to catch, how it's put together, the data, how the test set
+stays honest, and how the models were set up.""")
 
 # --- problem + architecture -------------------------------------------------------------------------------
 s = content("Bad data fails silently, so we check every column twice", P1)
@@ -393,13 +393,11 @@ text(s, 0.5, 5.65, 12.3, 1.2,
        {"size": 20, "color": MUTED}),
       ("Hand-written rules are noisy, and drift tests also fire on healthy batches that happen to be skewed.",
        {"size": 20, "color": MUTED})])
-notes(s, f"""Most data pipelines don't crash when the data goes bad. A column switches from dollars to cents, a field fills up
-with blanks, or two columns swap places, and the job still runs and writes wrong numbers. The usual defences
-are hand-written rules, which raise a lot of false alarms, and drift tests, which also fire on batches that are
-skewed but perfectly healthy. DataPact checks every column in two ways. Along the top row, a profiler turns each
-column into 34 numbers, and a learned model scores how likely the column is to be broken and what kind of defect it
-is. Along the bottom row, agents read the data dictionary PDF, draft a contract in which every rule cites the passage
-it came from, and test the batch against it. Then an explainer writes a short, cited explanation for each failure.""")
+notes(s, f"""Most pipelines don't crash when the data goes bad. A column switches from dollars to cents, a field fills with
+blanks, or two columns swap, and the job writes wrong numbers. Hand-written rules raise many false alarms, and drift
+tests fire on batches that are skewed but healthy. DataPact checks every column twice. On the top row, a profiler turns
+each column into 34 numbers, and a learned model scores it and names the defect type. On the bottom row, agents draft
+a contract from the data dictionary and test the batch, and an explainer cites each failure.""")
 
 # --- dataset + injector -----------------------------------------------------------------------------------
 s = content("UCI Adult, plus an injector that plants 8 labelled defect types", P1)
@@ -416,13 +414,11 @@ for i, t in enumerate(types):
     labelled_box(s, cx, cy, 3.05, 0.9, t, size=21, line=LINE, fill=WHITE)
 text(s, 6.4, 6.05, 6.3, 0.8, "Hard negatives on clean batches: benign noise, and half of all batches skewed",
      size=18, color=MUTED)
-notes(s, f"""The base table is UCI Adult, 48,842 census rows with six numeric and nine categorical columns. We added a row id,
-because one defect, duplicate explosion, needs a key to show up on. The file is pinned by its hash, so everything
-after the first download runs offline. A four-page data dictionary PDF holds the bounds, allowed levels and tolerances
-that the agents read. Labels come from an injector. It plants up to three defects in a batch, chosen from the eight types on the right, and each one is
-subtle half the time, moderate thirty percent of the time, and obvious the rest. Just as important, clean batches get
-harmless noise, and half of all batches are skewed on purpose. Those are the hard negatives. Without them, almost any
-simple rule would look perfect.""")
+notes(s, f"""The base table is UCI Adult: 48,842 census rows with six numeric and nine categorical columns, plus a row id so
+that duplicate explosion has a key. The file is pinned by its hash, so everything runs offline, and a four-page data
+dictionary PDF holds the bounds, levels and tolerances. An injector plants up to three of the eight defect types in a
+batch, subtle half the time. Clean batches get harmless noise, and half of all batches are skewed on purpose. Without
+those hard negatives, almost any simple rule would look perfect.""")
 
 # --- splits + guard ---------------------------------------------------------------------------------------
 s = content("The test split is locked in code, not by convention", P1)
@@ -445,13 +441,11 @@ bullets(s, 0.5, 4.4, 6.2, 2.5, [
     "Rows split 60/20/20 before batching, so no row crosses splits",
     "A unit test fails if any unlisted file reads the test split",
 ], size=20)
-notes(s, f"""Leakage was the thing we most wanted to rule out. Rows are split into three pools first, sixty, twenty and twenty
-percent, and only then are batches sampled inside each pool, so a test batch can never contain a row the model trained
-on. The held-out split is
-300 batches, which is 4,800 column-batches, and 249 of them are defective, about five percent. Keeping the test set
-clean doesn't rely on discipline, because it's enforced in code. Loading the test split raises an error unless the
-caller says it's for final evaluation, every read is appended to a ledger with the time and the calling function, and
-a unit test fails if any file outside an allow-list makes that call.""")
+notes(s, f"""Leakage was the main thing to rule out. Rows are split sixty, twenty and twenty percent first, and only then are
+batches sampled inside each pool, so a test batch never holds a training row. The held-out split is 300 batches, which
+is 4,800 column-batches, and 249 of them are defective, about five percent. The lock is in code. Loading the test
+split raises an error unless the caller says it's for final evaluation, every read goes into a ledger, and a unit
+test fails if any file outside an allow-list makes that call.""")
 
 # --- features ---------------------------------------------------------------------------------------------
 s = content("Each column-batch becomes 34 numbers vs a reference", P1)
@@ -468,24 +462,14 @@ for i, (t, sub) in enumerate(groups):
     labelled_box(s, cx, cy, 2.9, 1.8, t, sub, size=21, sub_size=16)
 text(s, 0.5, 5.95, 12.3, 0.8, "Reference = a 6,000-row sample of the training pool. A renamed column is profiled "
      "against the column in the same position.", size=19, color=MUTED)
-notes(s, f"""Every column in a batch becomes 34 numbers, and most of them are measured against a reference profile, which is a
-6,000-row sample of the training pool. They fall into the eight groups on screen: missing values and cardinality, the
-mix of types, a numeric summary written as z-scores, the share of values outside the documented bounds, distribution
-distances like KS and PSI, what happened to the categorical levels, string lengths and entropy, and schema signals
-such as whether the column name is known and in its usual position. Each group targets at least one defect type. If a
-column is renamed, it's profiled against whatever column normally sits in that position. That's the end of part one,
-and I'll hand over to Prachi, who'll show what the models do with these features.""")
-
-# ==========================================================================================================
-# Part 2
-# ==========================================================================================================
-divider(2, "Results, and what the agents add", P2,
-        ["The injector rebuild", "Models", "Six-way comparison", "Where it fails", "Calibration", "The MLP",
-         "What the contract adds", "Judging and grounding", "The live run"],
-        f"""Thanks, Yashaswini. I'm {P2}, I led the implementation of DataPact, and this part is the results, including what didn't hold up.""")
+notes(s, f"""Every column in a batch becomes 34 numbers, mostly measured against a reference profile, a 6,000-row sample of
+the training pool. The eight groups on screen cover missing values and cardinality, the type mix, a numeric summary
+as z-scores, the share outside the documented bounds, distribution distances like KS and PSI, categorical levels,
+string lengths and entropy, and schema signals such as whether the name is known and in its usual position. Each
+group targets at least one defect type, and a renamed column is profiled against whatever normally sits there.""")
 
 # --- rebuild ----------------------------------------------------------------------------------------------
-s = content("Version 1 scored 0.970: our benchmark was too easy", P2)
+s = content("Version 1 scored 0.970: our benchmark was too easy", P1)
 stat(s, 0.6, 1.6, 3.6, "0.970", "injector v1: held-out PR-AUC", color=MUTED, vsize=72)
 arrow(s, 4.4, 2.35, 5.4, 2.35, color=ACCENT)
 stat(s, 5.5, 1.6, 3.6, N["hgb"], "injector v2: held-out PR-AUC", color=WARM, vsize=72)
@@ -494,13 +478,14 @@ bullets(s, 0.6, 4.0, 12.2, 2.9, [
     "v2: more subtle defects, smaller subtle sizes, wider benign noise, until the two overlap",
     "We decided to stop on validation (0.906 to 0.848), then regenerated every split with new seeds",
 ], size=22)
-notes(s, f"""My first injector gave a held-out PR-AUC of 0.970, and that was a warning, not a result: five defect types were
-caught almost every time even when subtle. I rebuilt it until subtle defects overlapped harmless noise, stopped on
-validation, and regenerated every split.
-The final held-out number is {N['hgb']}.""")
+notes(s, f"""One decision shaped the whole benchmark. The first version of the injector gave a held-out PR-AUC of 0.970, and
+that was a warning, not a result: five defect types were caught 97 to 100 percent of the time, even when subtle. So
+the injector was rebuilt with more subtle defects, smaller subtle sizes and wider benign noise, until defects and
+noise overlapped. The stopping point was chosen on validation, where the score went from 0.906 to 0.848, and every
+split was then regenerated with new seeds. The final held-out number is {N['hgb']}.""")
 
 # --- model families ---------------------------------------------------------------------------------------
-s = content("Three learned model families, three baselines", P2)
+s = content("Three learned model families, three baselines", P1)
 text(s, 0.5, 1.55, 6.0, 0.5, "Learned (binary head + type head)", size=22, bold=True, color=ACCENT)
 bullets(s, 0.5, 2.15, 6.0, 3.0, ["HistGradientBoosting: 300 trees, balanced class weights",
                                  "PyTorch MLP: 34 → 128 → 64, two heads",
@@ -514,12 +499,14 @@ text(s, 0.8, 4.9, 11.8, 1.6, [("Why HistGradientBoosting rather than LightGBM?",
                               ("It uses the same histogram method and is already part of scikit-learn, so there is "
                                "one fewer dependency to pin on Windows. At this data size the two behave alike.",
                                {"size": 20, "color": MUTED})])
-notes(s, f"""I compared three learned model families, each with a binary head and a type head, against three baselines that are
-not fitted to labels. The boosted model is scikit-learn's histogram gradient boosting rather than LightGBM: the same
-algorithm, one less dependency to pin on Windows, and at this data size the two behave alike.""")
+notes(s, f"""Three learned model families were compared, each with a binary head and a type head: histogram gradient boosting
+with 300 trees, a PyTorch MLP with layers of 128 and 64, and logistic regression as the linear floor. Against them
+are three baselines that aren't fitted to labels: fixed threshold rules set once by hand, KS and PSI drift tests with
+a tuned cutoff, and IsolationForest. Boosting comes from scikit-learn rather than LightGBM. It uses the same
+histogram method, needs one fewer dependency on Windows, and behaves alike at this data size.""")
 
 # --- loss / activation / normalisation --------------------------------------------------------------------
-s = content("About 1 in 18 is defective, and that drove training", P2)
+s = content("About 1 in 18 is defective, and that drove training", P1)
 cols = [("Loss", ["Balanced class weights for HGB and logistic regression",
                   "MLP: BCE with pos_weight, so a miss costs ~17x a false alarm",
                   "Type head: inverse-square-root class weights"]),
@@ -533,10 +520,20 @@ for i, (h, items) in enumerate(cols):
     box(s, x, 1.6, 3.95, 5.1, fill=PANEL)
     text(s, x + 0.2, 1.75, 3.6, 0.55, h, size=24, bold=True, color=ACCENT)
     bullets(s, x + 0.15, 2.4, 3.7, 4.2, items, size=19, space_after=12)
-notes(s, f"""Only about one column-batch in eighteen is defective, and that shaped every choice here. The losses are class
-weighted, so in the MLP a miss costs about seventeen times a false alarm. Activation is ReLU. Inputs go
-through a quantile transform because PSI runs from 0.001 to above 10, and the MLP uses LayerNorm, because a batch of
-512 holds only about thirty positives.""")
+notes(s, f"""Only about one column-batch in eighteen is defective, and that drove the training choices. Boosting and logistic
+regression use balanced class weights, the MLP's loss makes a miss cost about seventeen times a false alarm, and the
+type head uses inverse-square-root weights. Activation is ReLU, since the network is only two layers deep. MLP inputs
+are quantile-normalised because PSI runs from 0.001 to above 10, and it uses LayerNorm, because a batch of 512 holds
+only about thirty positives. That's the setup. Over to Prachi for the results.""")
+
+# ==========================================================================================================
+# Part 2
+# ==========================================================================================================
+divider(2, "Model results", P2,
+        ["Six-way comparison", "The headline", "PR against ROC", "The threshold", "Where it fails",
+         "The cost of recall", "Calibration", "The MLP"],
+        f"""Thanks, Yashaswini. I'm {P2}. I led the implementation of DataPact, and I'll take you through the model
+results, including the parts that didn't hold up.""")
 
 # --- six-way comparison -----------------------------------------------------------------------------------
 s = content(f"Held-out PR-AUC: boosting {N['hgb']}, rules {N['rules']}, random {N['random']}", P2)
@@ -544,10 +541,12 @@ image(s, FIG / "01_model_comparison.png", 0.5, 1.45, 8.4, 5.4)
 table(s, 9.1, 1.6, 3.75, [["approach", "PR-AUC"], ["HGB", N["hgb"]], ["MLP", N["mlp"]], ["Rules", N["rules"]],
                           ["Logistic", N["logreg"]], ["IsolationForest", N["iforest"]], ["KS + PSI", N["stats"]],
                           ["Random", N["random"]]], [2.35, 1.4], size=19, row_h=0.56, warm_cells=((1, 1),))
-notes(s, f"""On the held-out split, boosting reaches {N['hgb']}, with a 95 percent interval of {N['hgb_ci'].replace('-', ' to ')}.
-Then the MLP at {N['mlp']}, the rules at {N['rules']}, logistic regression {N['logreg']}, IsolationForest
-{N['iforest']}, and drift tests alone {N['stats']}. A random scorer gets {N['random']}. The intervals for boosting and
-the rules don't overlap.""")
+notes(s, f"""Here are all six approaches on the held-out split. Boosting reaches {N['hgb']}, with a 95 percent interval of
+{N['hgb_ci'].replace('-', ' to ')}. The MLP comes second at {N['mlp']}, then the fixed rules at {N['rules']},
+logistic regression at {N['logreg']}, IsolationForest at {N['iforest']}, and drift tests alone at {N['stats']}. A
+random scorer gets {N['random']}, which is about the share of defective column-batches. The intervals for boosting
+and the rules don't overlap, so the gap over hand-written rules isn't noise. Drift tests come last among the real
+approaches, which fits the problem: skew on its own isn't a defect.""")
 
 # --- headline without duplicates --------------------------------------------------------------------------
 s = content(f"{N['hgb']} with duplicate explosion, {N['hgb_nodup']} without it", P2)
@@ -559,9 +558,12 @@ bullets(s, 0.6, 4.15, 12.2, 2.7, [
     "So one feature separates that type perfectly: a 1.000 that says nothing about the model",
     f"We drop its {N['n_dup']} cases and keep every clean column-batch. The ranking of the six approaches doesn't change",
 ], size=21)
-notes(s, f"""One type, duplicate explosion, scores a perfect 1.000, only because my injector stops harmless retries at 0.6
-percent of rows and starts real duplication at 0.8. Dropping its {N['n_dup']} cases, boosting goes to
-{N['hgb_nodup']}, which I think is the fairer headline. The ranking of the six approaches doesn't change.""")
+notes(s, f"""One defect type flatters that number. Duplicate explosion scores a perfect 1.000, but only because my injector
+stops harmless retries at 0.6 percent of rows and starts real duplication at 0.8 percent, so a single feature
+separates it perfectly. That says nothing about the model. If I drop its {N['n_dup']} cases and keep every clean
+column-batch, boosting goes to {N['hgb_nodup']}, with an interval of {N['hgb_nodup_ci'].replace('-', ' to ')}. I think
+that's the fairer headline, and it's the one I'd quote. The ranking of the six approaches doesn't change, so the
+comparison holds either way.""")
 
 # --- PR vs ROC --------------------------------------------------------------------------------------------
 s = content("Why PR, not ROC: on ROC even the rules look good", P2)
@@ -569,9 +571,11 @@ image(s, FIG / "02_pr_curves.png", 0.4, 1.4, 6.2, 4.6)
 image(s, FIG / "03_roc_curves.png", 6.7, 1.4, 6.2, 4.6)
 text(s, 0.5, 6.1, 12.3, 0.8, f"ROC-AUC: boosting {N['roc_hgb']}, rules {N['roc_rules']}.   With {n_clean:,} clean "
      "column-batches, a 1% false-positive rate is already 45 false alarms.", size=20, bold=True, align=PP_ALIGN.CENTER)
-notes(s, f"""On ROC everything looks good: boosting {N['roc_hgb']}, and even the rules {N['roc_rules']}. But with {n_clean:,}
-clean column-batches, a one percent false-positive rate is already 45 false alarms. ROC hides that cost and precision
-shows it. Notice the cliff between 0.6 and 0.8 recall on every PR curve: that's the subtle defects.""")
+notes(s, f"""Why report PR-AUC and not ROC? On ROC everything looks good: boosting gets {N['roc_hgb']}, and even the rules get
+{N['roc_rules']}. But the classes are very unbalanced. With {n_clean:,} clean column-batches, a one percent
+false-positive rate is already 45 false alarms, which would bury the real defects. ROC hides that cost and precision
+shows it, so every comparison in this part uses PR-AUC. Notice also the cliff between 0.6 and 0.8 recall on every PR
+curve. That's where the subtle defects sit, and it comes back on the next few slides.""")
 
 # --- confusion + threshold sweep --------------------------------------------------------------------------
 s = content(f"At the validation threshold: {fp} false alarms, {missed} missed defects", P2)
@@ -582,8 +586,11 @@ bullets(s, 0.5, 5.45, 12.3, 1.7, [
     f"recall {N['rec']}",
     "When the model notices a defect it usually names the right type. 56 of the misses are called 'clean'",
 ], size=20)
-notes(s, f"""At the threshold fixed on validation, {N['thr']}, the model catches {tp} defects with {fp} false alarms and misses
-{missed}. Most errors are defects called clean outright, 56 of them. The sweep on the right shows recall is flat over a wide range of thresholds.""")
+notes(s, f"""At the threshold fixed on validation before the test split was read, {N['thr']}, the model catches {tp} defects
+with {fp} false alarms and misses {missed}. That's precision {N['prec']} and recall {N['rec']}. When the model
+notices a defect, it usually names the right type. Most errors are defects called clean outright, 56 of the {missed}
+misses. The sweep on the right shows that recall is flat over a wide range of thresholds, so moving the threshold buys
+very little. The misses look like a ranking problem, and the next slide shows that by defect type.""")
 
 # --- per-type ---------------------------------------------------------------------------------------------
 s = content("Three defect types fail at ranking, not at the threshold", P2)
@@ -591,10 +598,13 @@ image(s, FIG / "06_per_type.png", 0.4, 1.4, 12.5, 3.55)
 rows = [["defect type", "PR-AUC vs clean", "recall at threshold"]] + \
        [[name, weak[k][0], weak[k][1]] for name, k in WEAK]
 table(s, 2.4, 5.0, 8.5, rows, [3.3, 2.6, 2.6], size=20, row_h=0.47)
-notes(s, f"""Three types stay weak: distribution shift, unit change and null burst. For each, per-type PR-AUC matches recall
-almost exactly: {weak['distribution_shift'][0]} against {weak['distribution_shift'][1]}, {weak['unit_change'][0]}
-against {weak['unit_change'][1]}, and {weak['null_burst'][0]} against {weak['null_burst'][1]}. So these are ranking
-failures, not threshold failures.""")
+notes(s, f"""Broken down by defect type, three stay weak: distribution shift, unit change and null burst. For each one, the
+PR-AUC against clean column-batches almost matches the recall at the threshold: {weak['distribution_shift'][0]}
+against {weak['distribution_shift'][1]} for distribution shift, {weak['unit_change'][0]} against
+{weak['unit_change'][1]} for unit change, and {weak['null_burst'][0]} against {weak['null_burst'][1]} for null burst.
+If the threshold were the problem, PR-AUC would sit well above recall. It doesn't, so these are ranking failures: the
+model can't separate these defects from clean columns at any threshold, and moving it only trades one error for
+another.""")
 
 # --- cost of recall ---------------------------------------------------------------------------------------
 s = content("Buying 80% recall on distribution shift costs 309 false alarms", P2)
@@ -604,9 +614,11 @@ stat(s, 7.9, 3.55, 4.9, "0.97 → 0.40", "precision", color=WARM, vsize=46)
 text(s, 7.9, 5.45, 4.9, 1.4, ["Null burst: +724.  Unit change: +861.",
                               f"Per-type thresholds: recall {N['rec']} → {N['rec']}, false alarms 6 → 7"],
      size=18, color=MUTED, align=PP_ALIGN.CENTER)
-notes(s, f"""Forcing 80 percent recall on distribution shift, with a threshold taken from validation, adds 309 false alarms on
-the test set, and precision drops from 0.97 to 0.40. Null burst adds 724 and unit change 861. Per-type thresholds
-changed nothing. These types need better features.""")
+notes(s, f"""To check that, I asked what more recall would cost. Forcing 80 percent recall on distribution shift, with a
+threshold taken from validation, adds 309 false alarms on the {n_clean:,} clean column-batches, and precision falls
+from 0.97 to 0.40. Null burst would add 724 false alarms, and unit change 861. I also tried per-type thresholds, and
+they changed almost nothing: recall stayed at {N['rec']}, and false alarms went from 6 to 7. So no threshold rescues
+these types. They need better features, not tuning.""")
 
 # --- calibration + importance -----------------------------------------------------------------------------
 s = content("Scores rank well but overstate risk", P2)
@@ -617,10 +629,11 @@ bullets(s, 0.5, 5.6, 12.3, 1.35, [
     "rankings, not probabilities",
     "The change in null rate matters most, then the change in distinct ratio, then PSI",
 ], size=20)
-notes(s, f"""The models overstate risk in the middle of the range, which is the price of class weighting, so the app shows
-scores as rankings, not probabilities. The Brier scores are {N['brier_hgb']} for boosting, {N['brier_mlp']} for the
-MLP and {N['brier_lr']} for logistic regression. By permutation importance, the change in null rate matters most, then
-the change in distinct ratio, then PSI.""")
+notes(s, f"""The models rank well but overstate risk in the middle of the range, which is the price of class weighting, so the
+app shows scores as rankings, not as probabilities. The Brier scores are {N['brier_hgb']} for boosting,
+{N['brier_mlp']} for the MLP and {N['brier_lr']} for logistic regression, the same order as PR-AUC. On the right,
+permutation importance shows what the boosted model relies on most: the change in null rate, then the change in
+distinct ratio, then PSI. Those are simple, threshold-like signals, and that matters on the next slide.""")
 
 # --- MLP --------------------------------------------------------------------------------------------------
 s = content(f"The MLP converged at epoch {N['mlp_epoch']} and still lost to boosting", P2)
@@ -629,13 +642,24 @@ bullets(s, 0.5, 5.15, 12.3, 1.8, [
     f"80-epoch cap: validation {N['mlp_orig']}. Allowed to converge: {N['mlp_conv']} (best epoch {N['mlp_epoch']})",
     f"Wider ({N['mlp_wide']}) and deeper (0.792) did not help. Held-out: MLP {N['mlp']} against HGB {N['hgb']}",
 ], size=20)
-notes(s, f"""The first MLP was stopped by an 80-epoch cap, so I let it converge. It kept improving until epoch {N['mlp_epoch']},
-from {N['mlp_orig']} to {N['mlp_conv']} on validation, and wider or deeper networks didn't beat it. Converged, it still
-trails boosting on held-out data, {N['mlp']} against {N['hgb']}. More capacity didn't close the gap; tree splits suit
-these threshold-like features better.""")
+notes(s, f"""Last, the neural network. The first MLP was stopped by an 80-epoch cap, so I let it converge. It kept improving
+until epoch {N['mlp_epoch']}, from {N['mlp_orig']} to {N['mlp_conv']} on validation, and wider and deeper networks
+didn't beat it. Converged, it still trails boosting on held-out data, {N['mlp']} against {N['hgb']}. More capacity
+didn't close the gap, and my reading is that tree splits suit these threshold-like features better than a smooth
+network does. That's the model side of DataPact. Over to Keerthana for the agent layer, where the contract comes
+in.""")
+
+# ==========================================================================================================
+# Part 3
+# ==========================================================================================================
+divider(3, "The agent layer, operations, what's next", P3,
+        ["What the contract adds", "Judging explanations", "Grounding", "The live run", "The renaming test",
+         "Four agents", "MLOps and the demo", "Conclusion"],
+        f"""Thanks, Prachi. I'm {P3}. I'll cover what the contract adds, how the explanations were checked, the live
+run, and then how the system runs and what comes next.""")
 
 # --- layer 2 ----------------------------------------------------------------------------------------------
-s = content("Layer 2: the contract catches what the model misses", P2)
+s = content("Layer 2: the contract catches what the model misses", P3)
 text(s, 0.5, 1.4, 12.3, 0.5, "Layer 1 scores the model  ·  Layer 2 runs the contract on every held-out batch  ·  "
      "Layer 3 checks the explanations", size=18, color=MUTED)
 rows = [["detector", "precision", "recall", "false alarms"],
@@ -647,13 +671,14 @@ bullets(s, 8.5, 2.05, 4.4, 4.8, [
     f"Requiring both gives precision {C['model_and_contract'][0]}",
     "Null and type rules apply the tolerances literally: 163 and 153 of the 372 false alarms",
 ], size=20, space_after=14)
-notes(s, f"""Now the agent layer. Layer two of our auto-evaluation runs the contract the rule drafter writes on every held-out
-batch. Alone it's noisy, precision {C['contract'][0]}, because the null and type rules apply the dictionary's
-tolerances literally. But it catches different defects: either signal lifts recall from {C['model'][1]} to
+notes(s, f"""The evaluation has three layers. Layer one scores the model, layer two runs the drafted contract on every held-out
+batch, and layer three checks the explanations. On its own the contract is noisy, precision {C['contract'][0]},
+because the null and type rules apply the dictionary's tolerances literally, causing 163 and 153 of its 372 false
+alarms. But it catches different defects. Either signal lifts recall from {C['model'][1]} to
 {C['model_or_contract'][1]}, and requiring both gives precision {C['model_and_contract'][0]}.""")
 
 # --- layer 3: judge ---------------------------------------------------------------------------------------
-s = content(f"Layer 3: our keyword judge passed {wrong_passed} of {wrong_total} wrong explanations", P2)
+s = content(f"Layer 3: our keyword judge passed {wrong_passed} of {wrong_total} wrong explanations", P3)
 stat(s, 0.5, 1.5, 3.9, kw[0], "keyword judge accuracy\n28 held-out labels", color=WARM, vsize=64)
 stat(s, 4.6, 1.5, 3.9, kw[1], "Cohen's kappa", color=WARM, vsize=64)
 stat(s, 8.7, 1.5, 4.1, f"{llm_j[0]} / {llm_j[1]}", "LLM judge: accuracy / kappa\nscored once, untuned",
@@ -664,13 +689,14 @@ bullets(s, 0.75, 4.6, 11.9, 2.2, [
     "So we withdrew the claim that layer 3 measures explanation quality",
     "Labels were frozen and hashed before scoring. The set is now spent for both judges",
 ], size=20)
-notes(s, f"""Layer three is where my own evaluation failed. On 28 held-out labels, the keyword judge reaches accuracy {kw[0]}
-and kappa {kw[1]}, and it passed {wrong_passed} of the {wrong_total} explanations that are wrong in meaning. So I
-withdrew the explanation-quality claim. An LLM judge, scored once and untuned on the same frozen labels, reached
-{llm_j[0]} and kappa {llm_j[1]}: better, but not yet a quality measure.""")
+notes(s, f"""Layer three is where the project's own evaluation failed. On 28 held-out labels, the keyword judge reached
+accuracy {kw[0]} and Cohen's kappa {kw[1]}, and it passed {wrong_passed} of the {wrong_total} explanations that are
+wrong in meaning. So the claim that layer three measures explanation quality was withdrawn. An LLM judge, scored once
+and untuned on the same frozen labels, reached {llm_j[0]} and kappa {llm_j[1]}: better, but the label set is now
+spent, so it isn't a quality measure yet.""")
 
 # --- grounding --------------------------------------------------------------------------------------------
-s = content("Grounding needs two checks: existence and relevance", P2)
+s = content("Grounding needs two checks: existence and relevance", P3)
 for i, (h, lines, fill) in enumerate([
         ("Existence check: a hard gate", ["Rejected 20 of 20 fabricated, altered, truncated or paraphrased quotes",
                                           "Accepted 9 of 9 genuine quotes",
@@ -684,13 +710,14 @@ for i, (h, lines, fill) in enumerate([
     bullets(s, x + 0.2, 2.4, 5.6, 3.0, lines, size=20, space_after=12)
 text(s, 0.5, 5.65, 12.3, 1.2, "Run in series: all 25 bad citations caught, 2 of 9 good ones rejected. "
      "We recommend both.", size=24, bold=True, align=PP_ALIGN.CENTER, color=WARM)
-notes(s, f"""I built 34 citations designed to fool the grounding check. The existence check rejected all 20 fakes and kept all
-9 genuine quotes, but it missed all 5 real quotes from an irrelevant section. The relevance test caught those, and
-wrongly rejected 2 genuine quotes. Together they caught every bad citation, so I recommend using both: existence as a
-hard gate, relevance as a soft flag.""")
+notes(s, f"""Grounding was tested with 34 citations built to fool it. The existence check rejected all 20 fabricated, altered,
+truncated or paraphrased quotes and kept all 9 genuine ones, but it missed all 5 real quotes from an irrelevant
+section. The relevance test caught those 5, and wrongly rejected 2 genuine quotes, because it works on keywords. In
+series, the two caught all 25 bad citations, so the recommendation is both: existence as a hard gate, relevance as a
+soft flag.""")
 
 # --- live run ---------------------------------------------------------------------------------------------
-s = content("Live run: a silent schema bug, then a matching contract", P2)
+s = content("Live run: a silent schema bug, then a matching contract", P3)
 text(s, 0.5, 1.5, 5.6, 0.55, "A tool schema with no slot for values", size=22, bold=True, color=ACCENT)
 table(s, 0.5, 2.15, 5.6, [["draft", "rules proposed", "usable"], ["1", str(d1), "0"], ["2", str(d2), "0"],
                           ["after schema fix", "100", "100"]], [2.2, 1.9, 1.5], size=20, row_h=0.6,
@@ -703,13 +730,14 @@ table(s, 6.6, 2.15, 6.2, [["contract", "precision", "recall", "false alarms"],
       [2.3, 1.3, 1.2, 1.4], size=20, row_h=0.6)
 text(s, 6.6, 4.15, 6.2, 2.6, ["Seven live drafts scored. The six from the 550B model: precision 0.321-0.331, "
                               "recall 0.703-0.739", "Cost: $0"], size=18, color=MUTED)
-notes(s, f"""In the live free-tier run, the model first proposed {d1} and then {d2} rules with empty parameters, because my tool
-schema gave the values nowhere to go, and nothing raised an error. After the fix, 100 of 100 rules were usable, and
-the contract scored precision {live[0]} and recall {live[1]}, against the offline stand-in's {stand[0]} and
-{stand[1]}. Seven live drafts back that proxy claim, at zero cost.""")
+notes(s, f"""Next, the live run on a free-tier LLM. The first two drafts proposed {d1} and then {d2} rules, none usable: the tool
+schema gave the parameters no slot for values, so every rule arrived empty and no error was raised. After the fix,
+100 of 100 rules were usable. On 4,800 held-out column-batches the live contract scored precision {live[0]} and
+recall {live[1]}, against the offline stand-in's {stand[0]} and {stand[1]}. Seven live drafts back that comparison,
+at zero cost.""")
 
 # --- pre-registered experiment ----------------------------------------------------------------------------
-s = content("A pre-registered test of the range-rule gap: inconclusive", P2)
+s = content("A pre-registered test of the range-rule gap: inconclusive", P3)
 box(s, 0.5, 1.55, 5.7, 4.0, fill=PANEL)
 text(s, 0.75, 1.7, 5.3, 0.55, "Decision rule, committed before draft 1", size=22, bold=True, color=ACCENT)
 bullets(s, 0.7, 2.35, 5.4, 3.2, ["3/3 variant against 0/3 control: a finding",
@@ -723,18 +751,11 @@ text(s, 6.6, 3.65, 6.2, 1.9, "In our schema, max meant a value bound in range ru
      "The third renamed draft partly fell through to a 30B fallback model.", size=18, color=MUTED)
 text(s, 0.5, 5.85, 12.3, 0.9, "2/3 against 0/3: inconclusive by our own rule, and we report it that way",
      size=24, bold=True, color=WARM, align=PP_ALIGN.CENTER)
-notes(s, f"""The live contract's recall gap was all in the range rules, and I suspected the overloaded parameter name max.
-I committed a decision rule before drafting: three out of three against zero is a finding. The result was two out of
-three against zero, so by my own rule it's inconclusive. One renamed draft partly fell back to a smaller model, but I
-noticed that only after the result, so the verdict stands. Over to Keerthana.""")
-
-# ==========================================================================================================
-# Part 3
-# ==========================================================================================================
-divider(3, "Agents, operations, the demo", P3,
-        ["Four agents", "MLOps pipeline and artifacts", "The demo", "Limitations, conclusion and next steps"],
-        f"""Thanks, Prachi. I'm {P3}. I'll show how DataPact runs in practice: the four agents and their workflow,
-the MLOps pipeline around them, the demo, and then where the project stops and what should come next.""")
+notes(s, f"""The live contract's recall gap sat in the range rules, and the suspect was the parameter name max, which meant a
+value bound in range rules and a share elsewhere. A decision rule was committed before the first draft: three of
+three renamed drafts against zero controls would be a finding. The result was two of three against zero, so by that
+rule it's inconclusive. One renamed draft partly fell through to a smaller fallback model, noticed only after the
+result, so the verdict stands.""")
 
 # --- agents -----------------------------------------------------------------------------------------------
 s = content("Four agents in a fixed workflow, with every step traced", P3)
@@ -753,15 +774,11 @@ bullets(s, 0.5, 4.35, 12.3, 2.5, [
     "Rules come from a closed set of nine kinds, and a validator rejects anything malformed",
     "LLM: a free OpenRouter model through a tool call, or a deterministic offline stand-in",
 ], size=21)
-notes(s, f"""Prachi showed what the agent layer adds. Here's how it actually works. It's four agents in a fixed workflow,
-not a free-running agent, which keeps every run repeatable. Each agent's output is a plain record that becomes the next
-one's input, and every run is traced with timings and the model that served each step. The profiler computes the
-features and runs both model heads. The rule drafter retrieves passages from the dictionary and drafts a contract.
-Every rule is one of nine kinds, like bounds, maximum null share or allowed levels, and every rule cites the chunks it
-relies on, and a validator rejects anything malformed. The tester runs the rules on the batch, and the explainer
-writes a few plain sentences per failure, with a word-for-word quote and its page number. The PDF is parsed into 56
-chunks, including one chunk per table row, so a maximum stays tied to its column. The LLM is a free model on
-OpenRouter called through a tool, and without a working key, a deterministic offline stand-in does the drafting.""")
+notes(s, f"""Four agents run in a fixed workflow, so every run is repeatable and traced. The profiler computes the 34 features
+and runs both model heads. The rule drafter retrieves passages from the dictionary, parsed into 56 chunks including
+one per table row, and drafts a contract from nine rule kinds, which a validator checks. The tester runs the rules, and
+the explainer writes plain sentences quoting the dictionary, with the page. The LLM is a free OpenRouter model, or an
+offline stand-in.""")
 
 # --- MLOps + demo -----------------------------------------------------------------------------------------
 s = content("MLOps and a demo you can break", P3)
@@ -774,16 +791,11 @@ bullets(s, 0.5, 1.5, 4.8, 5.4, [
 image(s, SHOT, 5.45, 1.35, 7.5, 5.3)
 text(s, 5.45, 6.7, 7.5, 0.3, "Streamlit app, 'Break it' page: inject a defect, then the pipeline re-runs",
      size=13, color=MUTED, align=PP_ALIGN.CENTER)
-notes(s, f"""Everything runs again on every push through GitHub Actions: data validation, building the batches, training,
-evaluation, unit tests, and a regression gate that fails the build if held-out PR-AUC falls more than 0.005 below the
-registered champion. Runs are tracked in MLflow, with a model registry and a model card. For monitoring, the
-validation batches were replayed as a production stream. A plain PSI alarm fires on 17 percent of clean batches,
-while the model alerts on 2 percent of clean batches and 77 percent of defective ones, so the design pages on the
-model, not on raw drift. On the right is the Streamlit demo. On the Break it page you choose a column, a defect and a
-severity, and the whole pipeline runs again. Here a moderate unit change on fnlwgt is caught by both the model and the
-contract: the model score jumps to 1.00, it names the type correctly, three contract rules fail, and each failure
-comes with a cited explanation underneath. Other pages show the drift charts, the predictions, and an editable
-contract that you can change and re-test.""")
+notes(s, f"""GitHub Actions reruns everything on every push, ending in a regression gate that fails if held-out PR-AUC drops
+more than 0.005 below the champion. MLflow tracks runs, with a registry and a model card. Replaying validation as a
+production stream, a plain PSI alarm fires on 17 percent of clean batches; the model alerts on 2 percent of clean and
+77 percent of defective ones. On the right, the Break it page: a moderate unit change on fnlwgt, caught by both the
+model and the contract.""")
 
 # --- limitations, conclusion, future work -----------------------------------------------------------------
 s = content("What we showed, what limits it, and what comes next", P3)
@@ -803,15 +815,11 @@ for i, (h, items) in enumerate(cols):
     box(s, x, 1.55, 3.95, 5.25, fill=PANEL)
     text(s, x + 0.2, 1.7, 3.6, 0.55, h, size=24, bold=True, color=ACCENT)
     bullets(s, x + 0.15, 2.35, 3.7, 4.4, items, size=18, space_after=12)
-notes(s, f"""To sum up what the project shows. A boosted model over column profiles beats hand-written rules by a wide margin, {N['hgb']} against
-{N['rules']}, with six false alarms instead of 232. The more useful finding is where it fails: subtle shifts, partial
-unit changes and small null bursts are ranking failures, so only better signals will help, and the drafted contract is
-one such signal, which also explains each failure in a cited sentence. The limits are real. The defects are injected
-on a single dataset, the duplicate type is artificially easy, the keyword judge isn't trustworthy, and the live run
-was one free-tier pass over 20 batches. The next steps follow from that: validate an LLM judge on a fresh labelled
-set, show table rows to the explainer without the parser's added text, pin the serving model to settle the renaming
-test, and compare each batch with recent accepted batches instead of one fixed reference, which should help tell a real
-shift from ordinary skew.""")
+notes(s, f"""To sum up, boosting beats hand-written rules, {N['hgb']} against {N['rules']}, with six false alarms instead
+of 232. More useful is where it fails: three defect types are ranking failures, so
+only better signals will help, and the contract is one. The limits are injected defects on one dataset, an
+artificially easy duplicate type, an untrustworthy keyword judge, and one free-tier pass over 20 batches. Next comes
+a validated LLM judge, a pinned model for the renaming test, and comparison with recent accepted batches.""")
 
 # --- contributions ----------------------------------------------------------------------------------------
 s = content("Who did what", P3)
@@ -831,13 +839,11 @@ for i, (who, role, items) in enumerate(contrib):
 text(s, 0.5, 5.8, 12.3, 0.75, "Our team divided three course projects across three members, with each leading one and "
      "all three contributing to review, validation and presentation.", size=17, color=MUTED, align=PP_ALIGN.CENTER)
 text(s, 0.5, 6.45, 12.3, 0.55, f"Thank you  ·  {REPO}", size=24, bold=True, align=PP_ALIGN.CENTER)
-notes(s, f"""Here's how our team divided the work. {P2} was the implementation lead for DataPact: the defect injector,
-model training and evaluation, the agentic pipeline and the MLOps pipeline. {P1} worked on problem framing and data
-design, reviewed the evaluation, validated the judge label sets, and presented part one. I reviewed the agentic
-workflow design and the MLOps artifacts, tested the demo, and presented part three. Our team divided three course
-projects across three members, with each of us leading one and all three of us contributing to review, validation and
-presentation. Every number in this video comes from the results files in the repository on screen, so you can rerun
-any of it. Thank you for watching.""")
+notes(s, f"""Finally, who did what. {P2} was the implementation lead: the defect injector, model training and evaluation, the
+agentic pipeline and the MLOps pipeline. {P1} worked on problem framing and data design, reviewed the evaluation,
+validated the judge label sets, and presented part one. I reviewed the agentic workflow design and the MLOps
+artifacts, tested the demo, and presented part three. Our team divided three course projects across three members,
+with each leading one and all three contributing to review, validation and presentation. Thank you.""")
 
 prs.save(OUT)
 print(f"wrote {OUT.relative_to(ROOT)}: {len(prs.slides)} slides")
