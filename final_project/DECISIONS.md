@@ -155,3 +155,6 @@ One line per call I made without asking. Newest part at the bottom.
 - A draft counts as "producing upper bounds" only if every one of the six numeric columns gets one.
 - The citation rerun classifies each rejected citation with a rule tested on the adversarial set first. Every failure is also read by hand before anything is concluded.
 - Items 3, 4 and the judge note were committed before the overnight run, so they don't depend on it.
+- The renaming test came out at 2/3 against 0/3, and it is reported as inconclusive under the rule fixed beforehand. The third variant draft was partly served by a fallback model. That is described, but it was not used to re-score the test or swapped for a replacement draft, because both would change the rule after seeing the result.
+- The citation rerun is a fresh sample on the same batches and findings, not a recovery of the first run's eight unsaved failures. The report says this alongside the result (14 of 14 failures are glossed table rows, none invented).
+- The Methods proxy claim now rests on seven scored live drafts. The one draft partly written by a 30B fallback model stays in the record, and the claim is limited to the model the client selects.

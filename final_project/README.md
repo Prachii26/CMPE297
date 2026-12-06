@@ -48,9 +48,9 @@ A single run against OpenRouter's free tier on 2026-12-05 ([datapact/live_eval.p
 | keyword judge pass rate | 1.00 | 0.66 |
 | LLM judge pass rate | 50/50 | 38/38 |
 
-- **The contract.** The live draft is entirely LLM-written: 100 rules, no offline fallback. It loses recall only because it left out the upper bound on three numeric columns.
+- **The contract.** The live draft is entirely LLM-written: 100 rules, no offline fallback. It loses recall only because it left out the upper bound on three numeric columns. I tested whether the overloaded `max` field caused this by renaming the range bounds, with three drafts per arm and the decision rule fixed in advance. The renamed schema gave every numeric column an upper bound in 2 of 3 drafts and the control in 0 of 3. The pre-set rule calls that inconclusive. The third renamed draft was partly served by a smaller fallback model.
   - The first two drafts produced no usable rules, because my tool schema gave `params` no properties, so the model could only send `{}`. The schema now lists every parameter.
-- **The explanations.** Live explanations are worse on citation existence. At least half of the rejected citations are table rows copied with a gloss my parser adds, which isn't printed on the page.
+- **The explanations.** Live explanations are worse on citation existence. In a full rerun on the same 50 findings, where every item was kept, 54 of 68 citations existed on their page. All 14 failures were table rows copied with a gloss my parser adds, which isn't printed on the page. None was invented or paraphrased.
   - Neither judge can show they are better. On a reading, they pick more fitting quotes.
 - **The LLM judge** scores kappa 0.691 on the held-out labels, against 0.381 for the keyword judge.
 

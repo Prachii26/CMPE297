@@ -23,3 +23,10 @@
 {"time": "2026-12-05T13:01:45", "what": "frames", "caller": "evaluate.py:evaluate_contract"}
 {"time": "2026-12-05T13:04:41", "what": "frames", "caller": "evaluate.py:evaluate_contract"}
 {"time": "2026-12-05T13:05:16", "what": "frames", "caller": "evaluate.py:evaluate_contract"}
+{"time": "2026-12-05T23:23:04", "what": "frames", "caller": "evaluate.py:evaluate_contract"}
+{"time": "2026-12-05T23:26:48", "what": "frames", "caller": "evaluate.py:evaluate_contract"}
+{"time": "2026-12-05T23:29:31", "what": "frames", "caller": "evaluate.py:evaluate_contract"}
+{"time": "2026-12-05T23:32:48", "what": "frames", "caller": "evaluate.py:evaluate_contract"}
+{"time": "2026-12-05T23:35:38", "what": "frames", "caller": "evaluate.py:evaluate_contract"}
+{"time": "2026-12-05T23:40:09", "what": "frames", "caller": "evaluate.py:evaluate_contract"}
+{"time": "2026-12-05T23:40:29", "what": "frames", "caller": "live_followup.py:main"}

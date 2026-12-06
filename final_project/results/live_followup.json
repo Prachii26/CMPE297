@@ -1,0 +1,2080 @@
+{
+  "llm_selected": {
+    "provider": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "served_models": []
+  },
+  "n_batches": 20,
+  "key_check": "ok",
+  "schema_experiment": {
+    "drafts": {
+      "control_default_schema": [
+        {
+          "distinct_bounds": false,
+          "n_rules": 97,
+          "llm_rules": 97,
+          "fallback_columns": [],
+          "numeric_columns_with_upper_bound": 0,
+          "numeric_columns_with_lower_bound": 6,
+          "bounds": {
+            "age": {
+              "range_rules": 1,
+              "has_min": true,
+              "has_max": false,
+              "params": [
+                {
+                  "min": 17.0,
+                  "max": null,
+                  "max_violation_rate": 0.005
+                }
+              ]
+            },
+            "fnlwgt": {
+              "range_rules": 1,
+              "has_min": true,
+              "has_max": false,
+              "params": [
+                {
+                  "min": 10000.0,
+                  "max": null,
+                  "max_violation_rate": 0.005
+                }
+              ]
+            },
+            "education-num": {
+              "range_rules": 1,
+              "has_min": true,
+              "has_max": false,
+              "params": [
+                {
+                  "min": 1.0,
+                  "max": null,
+                  "max_violation_rate": 0.005
+                }
+              ]
+            },
+            "capital-gain": {
+              "range_rules": 1,
+              "has_min": true,
+              "has_max": false,
+              "params": [
+                {
+                  "min": 0.0,
+                  "max": null,
+                  "max_violation_rate": 0.005
+                }
+              ]
+            },
+            "capital-loss": {
+              "range_rules": 1,
+              "has_min": true,
+              "has_max": false,
+              "params": [
+                {
+                  "min": 0.0,
+                  "max": null,
+                  "max_violation_rate": 0.005
+                }
+              ]
+            },
+            "hours-per-week": {
+              "range_rules": 1,
+              "has_min": true,
+              "has_max": false,
+              "params": [
+                {
+                  "min": 1.0,
+                  "max": null,
+                  "max_violation_rate": 0.005
+                }
+              ]
+            }
+          },
+          "overall": {
+            "precision": 0.32051282051282054,
+            "recall": 0.7028112449799196,
+            "f1": 0.440251572327044,
+            "flagged": 546,
+            "true_positives": 175,
+            "false_alarms": 371,
+            "missed": 74
+          },
+          "recall_by_type": {
+            "type_drift": 0.868421052631579,
+            "null_burst": 0.8235294117647058,
+            "unit_change": 0.2903225806451613,
+            "range_violation": 0.47368421052631576,
+            "cardinality_collapse": 0.5925925925925926,
+            "distribution_shift": 0.3448275862068966,
+            "duplicate_explosion": 1.0,
+            "schema_edit": 0.96875
+          },
+          "llm_calls": [
+            {
+              "served_model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+              "seconds": 76.5,
+              "error": "",
+              "proposed": 49,
+              "invalid": [],
+              "dropped_citations": 0,
+              "columns": [
+                "row_id",
+                "age",
+                "workclass",
+                "fnlwgt",
+                "education",
+                "education-num",
+                "marital-status",
+                "occupation"
+              ],
+              "accepted": 49
+            },
+            {
+              "served_model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+              "seconds": 76.8,
+              "error": "",
+              "proposed": 48,
+              "invalid": [],
+              "dropped_citations": 0,
+              "columns": [
+                "relationship",
+                "race",
+                "sex",
+                "capital-gain",
+                "capital-loss",
+                "hours-per-week",
+                "native-country",
+                "income"
+              ],
+              "accepted": 48
+            }
+          ]
+        },
+        {
+          "distinct_bounds": false,
+          "n_rules": 96,
+          "llm_rules": 96,
+          "fallback_columns": [],
+          "numeric_columns_with_upper_bound": 0,
+          "numeric_columns_with_lower_bound": 6,
+          "bounds": {
+            "age": {
+              "range_rules": 1,
+              "has_min": true,
+              "has_max": false,
+              "params": [
+                {
+                  "min": 17.0,
+                  "max": null,
+                  "max_violation_rate": 0.005
+                }
+              ]
+            },
+            "fnlwgt": {
+              "range_rules": 1,
+              "has_min": true,
+              "has_max": false,
+              "params": [
+                {
+                  "min": 10000.0,
+                  "max": null,
+                  "max_violation_rate": 0.005
+                }
+              ]
+            },
+            "education-num": {
+              "range_rules": 1,
+              "has_min": true,
+              "has_max": false,
+              "params": [
+                {
+                  "min": 1.0,
+                  "max": null,
+                  "max_violation_rate": 0.005
+                }
+              ]
+            },
+            "capital-gain": {
+              "range_rules": 1,
+              "has_min": true,
+              "has_max": false,
+              "params": [
+                {
+                  "min": 0.0,
+                  "max": null,
+                  "max_violation_rate": 0.005
+                }
+              ]
+            },
+            "capital-loss": {
+              "range_rules": 1,
+              "has_min": true,
+              "has_max": false,
+              "params": [
+                {
+                  "min": 0.0,
+                  "max": null,
+                  "max_violation_rate": 0.005
+                }
+              ]
+            },
+            "hours-per-week": {
+              "range_rules": 1,
+              "has_min": true,
+              "has_max": false,
+              "params": [
+                {
+                  "min": 1.0,
+                  "max": null,
+                  "max_violation_rate": 0.005
+                }
+              ]
+            }
+          },
+          "overall": {
+            "precision": 0.32051282051282054,
+            "recall": 0.7028112449799196,
+            "f1": 0.440251572327044,
+            "flagged": 546,
+            "true_positives": 175,
+            "false_alarms": 371,
+            "missed": 74
+          },
+          "recall_by_type": {
+            "type_drift": 0.868421052631579,
+            "null_burst": 0.8235294117647058,
+            "unit_change": 0.2903225806451613,
+            "range_violation": 0.47368421052631576,
+            "cardinality_collapse": 0.5925925925925926,
+            "distribution_shift": 0.3448275862068966,
+            "duplicate_explosion": 1.0,
+            "schema_edit": 0.96875
+          },
+          "llm_calls": [
+            {
+              "served_model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+              "seconds": 93.9,
+              "error": "",
+              "proposed": 48,
+              "invalid": [],
+              "dropped_citations": 0,
+              "columns": [
+                "row_id",
+                "age",
+                "workclass",
+                "fnlwgt",
+                "education",
+                "education-num",
+                "marital-status",
+                "occupation"
+              ],
+              "accepted": 48
+            },
+            {
+              "served_model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+              "seconds": 53.3,
+              "error": "",
+              "proposed": 48,
+              "invalid": [],
+              "dropped_citations": 0,
+              "columns": [
+                "relationship",
+                "race",
+                "sex",
+                "capital-gain",
+                "capital-loss",
+                "hours-per-week",
+                "native-country",
+                "income"
+              ],
+              "accepted": 48
+            }
+          ]
+        },
+        {
+          "distinct_bounds": false,
+          "n_rules": 94,
+          "llm_rules": 94,
+          "fallback_columns": [],
+          "numeric_columns_with_upper_bound": 0,
+          "numeric_columns_with_lower_bound": 6,
+          "bounds": {
+            "age": {
+              "range_rules": 1,
+              "has_min": true,
+              "has_max": false,
+              "params": [
+                {
+                  "min": 17.0,
+                  "max": null,
+                  "max_violation_rate": 0.005
+                }
+              ]
+            },
+            "fnlwgt": {
+              "range_rules": 1,
+              "has_min": true,
+              "has_max": false,
+              "params": [
+                {
+                  "min": 10000.0,
+                  "max": null,
+                  "max_violation_rate": 0.005
+                }
+              ]
+            },
+            "education-num": {
+              "range_rules": 1,
+              "has_min": true,
+              "has_max": false,
+              "params": [
+                {
+                  "min": 1.0,
+                  "max": null,
+                  "max_violation_rate": 0.005
+                }
+              ]
+            },
+            "capital-gain": {
+              "range_rules": 1,
+              "has_min": true,
+              "has_max": false,
+              "params": [
+                {
+                  "min": 0.0,
+                  "max": null,
+                  "max_violation_rate": 0.005
+                }
+              ]
+            },
+            "capital-loss": {
+              "range_rules": 1,
+              "has_min": true,
+              "has_max": false,
+              "params": [
+                {
+                  "min": 0.0,
+                  "max": null,
+                  "max_violation_rate": 0.005
+                }
+              ]
+            },
+            "hours-per-week": {
+              "range_rules": 1,
+              "has_min": true,
+              "has_max": false,
+              "params": [
+                {
+                  "min": 1.0,
+                  "max": null,
+                  "max_violation_rate": 0.005
+                }
+              ]
+            }
+          },
+          "overall": {
+            "precision": 0.32051282051282054,
+            "recall": 0.7028112449799196,
+            "f1": 0.440251572327044,
+            "flagged": 546,
+            "true_positives": 175,
+            "false_alarms": 371,
+            "missed": 74
+          },
+          "recall_by_type": {
+            "type_drift": 0.868421052631579,
+            "null_burst": 0.8235294117647058,
+            "unit_change": 0.2903225806451613,
+            "range_violation": 0.47368421052631576,
+            "cardinality_collapse": 0.5925925925925926,
+            "distribution_shift": 0.3448275862068966,
+            "duplicate_explosion": 1.0,
+            "schema_edit": 0.96875
+          },
+          "llm_calls": [
+            {
+              "served_model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+              "seconds": 54.4,
+              "error": "",
+              "proposed": 46,
+              "invalid": [],
+              "dropped_citations": 0,
+              "columns": [
+                "row_id",
+                "age",
+                "workclass",
+                "fnlwgt",
+                "education",
+                "education-num",
+                "marital-status",
+                "occupation"
+              ],
+              "accepted": 46
+            },
+            {
+              "served_model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+              "seconds": 98.3,
+              "error": "",
+              "proposed": 48,
+              "invalid": [],
+              "dropped_citations": 0,
+              "columns": [
+                "relationship",
+                "race",
+                "sex",
+                "capital-gain",
+                "capital-loss",
+                "hours-per-week",
+                "native-country",
+                "income"
+              ],
+              "accepted": 48
+            }
+          ]
+        }
+      ],
+      "variant_distinct_bounds": [
+        {
+          "distinct_bounds": true,
+          "n_rules": 93,
+          "llm_rules": 93,
+          "fallback_columns": [],
+          "numeric_columns_with_upper_bound": 6,
+          "numeric_columns_with_lower_bound": 6,
+          "bounds": {
+            "age": {
+              "range_rules": 1,
+              "has_min": true,
+              "has_max": true,
+              "params": [
+                {
+                  "min": 17.0,
+                  "max": 90.0,
+                  "max_violation_rate": 0.005
+                }
+              ]
+            },
+            "fnlwgt": {
+              "range_rules": 1,
+              "has_min": true,
+              "has_max": true,
+              "params": [
+                {
+                  "min": 10000.0,
+                  "max": 1500000.0,
+                  "max_violation_rate": 0.005
+                }
+              ]
+            },
+            "education-num": {
+              "range_rules": 1,
+              "has_min": true,
+              "has_max": true,
+              "params": [
+                {
+                  "min": 1.0,
+                  "max": 16.0,
+                  "max_violation_rate": 0.005
+                }
+              ]
+            },
+            "capital-gain": {
+              "range_rules": 1,
+              "has_min": true,
+              "has_max": true,
+              "params": [
+                {
+                  "min": 0.0,
+                  "max": 99999.0,
+                  "max_violation_rate": 0.005
+                }
+              ]
+            },
+            "capital-loss": {
+              "range_rules": 1,
+              "has_min": true,
+              "has_max": true,
+              "params": [
+                {
+                  "min": 0.0,
+                  "max": 4356.0,
+                  "max_violation_rate": 0.005
+                }
+              ]
+            },
+            "hours-per-week": {
+              "range_rules": 1,
+              "has_min": true,
+              "has_max": true,
+              "params": [
+                {
+                  "min": 1.0,
+                  "max": 99.0,
+                  "max_violation_rate": 0.005
+                }
+              ]
+            }
+          },
+          "overall": {
+            "precision": 0.33093525179856115,
+            "recall": 0.7389558232931727,
+            "f1": 0.4571428571428571,
+            "flagged": 556,
+            "true_positives": 184,
+            "false_alarms": 372,
+            "missed": 65
+          },
+          "recall_by_type": {
+            "type_drift": 0.868421052631579,
+            "null_burst": 0.8235294117647058,
+            "unit_change": 0.3548387096774194,
+            "range_violation": 0.8421052631578947,
+            "cardinality_collapse": 0.5925925925925926,
+            "distribution_shift": 0.3448275862068966,
+            "duplicate_explosion": 1.0,
+            "schema_edit": 0.96875
+          },
+          "llm_calls": [
+            {
+              "served_model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+              "seconds": 90.2,
+              "error": "",
+              "proposed": 47,
+              "invalid": [],
+              "dropped_citations": 0,
+              "columns": [
+                "row_id",
+                "age",
+                "workclass",
+                "fnlwgt",
+                "education",
+                "education-num",
+                "marital-status",
+                "occupation"
+              ],
+              "accepted": 47
+            },
+            {
+              "served_model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+              "seconds": 99.7,
+              "error": "",
+              "proposed": 46,
+              "invalid": [],
+              "dropped_citations": 0,
+              "columns": [
+                "relationship",
+                "race",
+                "sex",
+                "capital-gain",
+                "capital-loss",
+                "hours-per-week",
+                "native-country",
+                "income"
+              ],
+              "accepted": 46
+            }
+          ]
+        },
+        {
+          "distinct_bounds": true,
+          "n_rules": 97,
+          "llm_rules": 97,
+          "fallback_columns": [],
+          "numeric_columns_with_upper_bound": 6,
+          "numeric_columns_with_lower_bound": 6,
+          "bounds": {
+            "age": {
+              "range_rules": 1,
+              "has_min": true,
+              "has_max": true,
+              "params": [
+                {
+                  "min": 17.0,
+                  "max": 90.0,
+                  "max_violation_rate": 0.005
+                }
+              ]
+            },
+            "fnlwgt": {
+              "range_rules": 1,
+              "has_min": true,
+              "has_max": true,
+              "params": [
+                {
+                  "min": 10000.0,
+                  "max": 1500000.0,
+                  "max_violation_rate": 0.005
+                }
+              ]
+            },
+            "education-num": {
+              "range_rules": 1,
+              "has_min": true,
+              "has_max": true,
+              "params": [
+                {
+                  "min": 1.0,
+                  "max": 16.0,
+                  "max_violation_rate": 0.005
+                }
+              ]
+            },
+            "capital-gain": {
+              "range_rules": 1,
+              "has_min": true,
+              "has_max": true,
+              "params": [
+                {
+                  "min": 0.0,
+                  "max": 99999.0,
+                  "max_violation_rate": 0.005
+                }
+              ]
+            },
+            "capital-loss": {
+              "range_rules": 1,
+              "has_min": true,
+              "has_max": true,
+              "params": [
+                {
+                  "min": 0.0,
+                  "max": 4356.0,
+                  "max_violation_rate": 0.005
+                }
+              ]
+            },
+            "hours-per-week": {
+              "range_rules": 1,
+              "has_min": true,
+              "has_max": true,
+              "params": [
+                {
+                  "min": 1.0,
+                  "max": 99.0,
+                  "max_violation_rate": 0.005
+                }
+              ]
+            }
+          },
+          "overall": {
+            "precision": 0.33093525179856115,
+            "recall": 0.7389558232931727,
+            "f1": 0.4571428571428571,
+            "flagged": 556,
+            "true_positives": 184,
+            "false_alarms": 372,
+            "missed": 65
+          },
+          "recall_by_type": {
+            "type_drift": 0.868421052631579,
+            "null_burst": 0.8235294117647058,
+            "unit_change": 0.3548387096774194,
+            "range_violation": 0.8421052631578947,
+            "cardinality_collapse": 0.5925925925925926,
+            "distribution_shift": 0.3448275862068966,
+            "duplicate_explosion": 1.0,
+            "schema_edit": 0.96875
+          },
+          "llm_calls": [
+            {
+              "served_model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+              "seconds": 72.2,
+              "error": "",
+              "proposed": 49,
+              "invalid": [],
+              "dropped_citations": 0,
+              "columns": [
+                "row_id",
+                "age",
+                "workclass",
+                "fnlwgt",
+                "education",
+                "education-num",
+                "marital-status",
+                "occupation"
+              ],
+              "accepted": 49
+            },
+            {
+              "served_model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+              "seconds": 102.8,
+              "error": "",
+              "proposed": 48,
+              "invalid": [],
+              "dropped_citations": 0,
+              "columns": [
+                "relationship",
+                "race",
+                "sex",
+                "capital-gain",
+                "capital-loss",
+                "hours-per-week",
+                "native-country",
+                "income"
+              ],
+              "accepted": 48
+            }
+          ]
+        },
+        {
+          "distinct_bounds": true,
+          "n_rules": 71,
+          "llm_rules": 59,
+          "fallback_columns": [
+            "marital-status",
+            "occupation"
+          ],
+          "numeric_columns_with_upper_bound": 3,
+          "numeric_columns_with_lower_bound": 3,
+          "bounds": {
+            "age": {
+              "range_rules": 0,
+              "has_min": false,
+              "has_max": false,
+              "params": []
+            },
+            "fnlwgt": {
+              "range_rules": 0,
+              "has_min": false,
+              "has_max": false,
+              "params": []
+            },
+            "education-num": {
+              "range_rules": 0,
+              "has_min": false,
+              "has_max": false,
+              "params": []
+            },
+            "capital-gain": {
+              "range_rules": 1,
+              "has_min": true,
+              "has_max": true,
+              "params": [
+                {
+                  "min": 0.0,
+                  "max": 99999.0,
+                  "max_violation_rate": 0.005
+                }
+              ]
+            },
+            "capital-loss": {
+              "range_rules": 1,
+              "has_min": true,
+              "has_max": true,
+              "params": [
+                {
+                  "min": 0.0,
+                  "max": 4356.0,
+                  "max_violation_rate": 0.005
+                }
+              ]
+            },
+            "hours-per-week": {
+              "range_rules": 1,
+              "has_min": true,
+              "has_max": true,
+              "params": [
+                {
+                  "min": 1.0,
+                  "max": 99.0,
+                  "max_violation_rate": 0.005
+                }
+              ]
+            }
+          },
+          "overall": {
+            "precision": 0.3717277486910995,
+            "recall": 0.570281124497992,
+            "f1": 0.4500792393026941,
+            "flagged": 382,
+            "true_positives": 142,
+            "false_alarms": 240,
+            "missed": 107
+          },
+          "recall_by_type": {
+            "type_drift": 0.7105263157894737,
+            "null_burst": 0.6176470588235294,
+            "unit_change": 0.16129032258064516,
+            "range_violation": 0.42105263157894735,
+            "cardinality_collapse": 0.5555555555555556,
+            "distribution_shift": 0.13793103448275862,
+            "duplicate_explosion": 1.0,
+            "schema_edit": 0.71875
+          },
+          "llm_calls": [
+            {
+              "served_model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+              "seconds": 41.1,
+              "error": "",
+              "proposed": 16,
+              "invalid": [
+                "age:dtype: dtype rule on age is missing max_mismatch",
+                "age:range: range rule on age is missing max_violation_rate",
+                "fnlwgt:range: range rule on fnlwgt is missing max_violation_rate",
+                "fnlwgt:dtype: dtype rule on fnlwgt is missing max_mismatch",
+                "education-num:range: range rule on education-num is missing max_violation_rate"
+              ],
+              "dropped_citations": 0,
+              "columns": [
+                "row_id",
+                "age",
+                "workclass",
+                "fnlwgt",
+                "education",
+                "education-num",
+                "marital-status",
+                "occupation"
+              ],
+              "accepted": 11
+            },
+            {
+              "served_model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+              "seconds": 76.0,
+              "error": "",
+              "proposed": 48,
+              "invalid": [],
+              "dropped_citations": 0,
+              "columns": [
+                "relationship",
+                "race",
+                "sex",
+                "capital-gain",
+                "capital-loss",
+                "hours-per-week",
+                "native-country",
+                "income"
+              ],
+              "accepted": 48
+            }
+          ]
+        }
+      ]
+    },
+    "summary": {
+      "control_default_schema": {
+        "drafts": 3,
+        "drafts_with_every_upper_bound": 0,
+        "upper_bounds_per_draft": [
+          0,
+          0,
+          0
+        ],
+        "llm_rules_per_draft": [
+          97,
+          96,
+          94
+        ],
+        "precision_per_draft": [
+          0.321,
+          0.321,
+          0.321
+        ],
+        "recall_per_draft": [
+          0.703,
+          0.703,
+          0.703
+        ]
+      },
+      "variant_distinct_bounds": {
+        "drafts": 3,
+        "drafts_with_every_upper_bound": 2,
+        "upper_bounds_per_draft": [
+          6,
+          6,
+          3
+        ],
+        "llm_rules_per_draft": [
+          93,
+          97,
+          59
+        ],
+        "precision_per_draft": [
+          0.331,
+          0.331,
+          0.372
+        ],
+        "recall_per_draft": [
+          0.739,
+          0.739,
+          0.57
+        ]
+      },
+      "verdict": "inconclusive"
+    }
+  },
+  "free_requests_left_before_part_b": 37,
+  "citation_rerun": {
+    "n_explanations": 50,
+    "n_citations": 68,
+    "grounded_share": 0.7941176470588235,
+    "class_counts": {
+      "grounded": 54,
+      "table_row_with_parser_gloss": 14
+    },
+    "failures": [
+      {
+        "chunk_id": "p1-t0-r3",
+        "page": 1,
+        "quote": "fnlwgt | numeric | int | people | 10000 | 1500000 | no  (Column = fnlwgt; Kind = numeric; Type = int; Unit = people; Minimum = 10000; Maximum = 1500000; Nullable = no)",
+        "class": "table_row_with_parser_gloss",
+        "row_part_exists": true,
+        "item": "test0000-r0-0"
+      },
+      {
+        "chunk_id": "p1-t0-r12",
+        "page": 1,
+        "quote": "capital-loss | numeric | int | US dollars | 0 | 4356 | no  (Column = capital-loss; Kind = numeric; Type = int; Unit = US dollars; Minimum = 0; Maximum = 4356; Nullable = no)",
+        "class": "table_row_with_parser_gloss",
+        "row_part_exists": true,
+        "item": "test0000-r0-2"
+      },
+      {
+        "chunk_id": "p1-t0-r3",
+        "page": 1,
+        "quote": "fnlwgt | numeric | int | people | 10000 | 1500000 | no  (Column = fnlwgt; Kind = numeric; Type = int; Unit = people; Minimum = 10000; Maximum = 1500000; Nullable = no)",
+        "class": "table_row_with_parser_gloss",
+        "row_part_exists": true,
+        "item": "test0001-r0-0"
+      },
+      {
+        "chunk_id": "p1-t0-r10",
+        "page": 1,
+        "quote": "sex | categorical | str | - | - | - | no  (Column = sex; Kind = categorical; Type = str; Unit = -; Minimum = -; Maximum = -; Nullable = no)",
+        "class": "table_row_with_parser_gloss",
+        "row_part_exists": true,
+        "item": "test0001-r0-1"
+      },
+      {
+        "chunk_id": "p4-t0-r6",
+        "page": 4,
+        "quote": "sex | Female, Male  (Column = sex; Allowed levels = Female, Male)",
+        "class": "table_row_with_parser_gloss",
+        "row_part_exists": true,
+        "item": "test0001-r0-2"
+      },
+      {
+        "chunk_id": "p1-t0-r12",
+        "page": 1,
+        "quote": "capital-loss | numeric | int | US dollars | 0 | 4356 | no  (Column = capital-loss; Kind = numeric; Type = int; Unit = US dollars; Minimum = 0; Maximum = 4356; Nullable = no)",
+        "class": "table_row_with_parser_gloss",
+        "row_part_exists": true,
+        "item": "test0001-r0-5"
+      },
+      {
+        "chunk_id": "p1-t0-r12",
+        "page": 1,
+        "quote": "capital-loss | numeric | int | US dollars | 0 | 4356 | no  (Column = capital-loss; Kind = numeric; Type = int; Unit = US dollars; Minimum = 0; Maximum = 4356; Nullable = no)",
+        "class": "table_row_with_parser_gloss",
+        "row_part_exists": true,
+        "item": "test0008-r0-1"
+      },
+      {
+        "chunk_id": "p1-t0-r4",
+        "page": 1,
+        "quote": "education | categorical | str | - | - | - | no  (Column = education; Kind = categorical; Type = str; Unit = -; Minimum = -; Maximum = -; Nullable = no)",
+        "class": "table_row_with_parser_gloss",
+        "row_part_exists": true,
+        "item": "test0010-r0-0"
+      },
+      {
+        "chunk_id": "p1-t0-r1",
+        "page": 1,
+        "quote": "age | numeric | int | years | 17 | 90 | no  (Column = age; Kind = numeric; Type = int; Unit = years; Minimum = 17; Maximum = 90; Nullable = no)",
+        "class": "table_row_with_parser_gloss",
+        "row_part_exists": true,
+        "item": "test0014-r0-0"
+      },
+      {
+        "chunk_id": "p1-t0-r1",
+        "page": 1,
+        "quote": "age | numeric | int | years | 17 | 90 | no  (Column = age; Kind = numeric; Type = int; Unit = years; Minimum = 17; Maximum = 90; Nullable = no)",
+        "class": "table_row_with_parser_gloss",
+        "row_part_exists": true,
+        "item": "test0014-r0-1"
+      },
+      {
+        "chunk_id": "p1-t0-r6",
+        "page": 1,
+        "quote": "marital-status | categorical | str | - | - | - | no  (Column = marital-status; Kind = categorical; Type = str; Unit = -; Minimum = -; Maximum = -; Nullable = no)",
+        "class": "table_row_with_parser_gloss",
+        "row_part_exists": true,
+        "item": "test0016-r0-0"
+      },
+      {
+        "chunk_id": "p1-t0-r3",
+        "page": 1,
+        "quote": "fnlwgt | numeric | int | people | 10000 | 1500000 | no  (Column = fnlwgt; Kind = numeric; Type = int; Unit = people; Minimum = 10000; Maximum = 1500000; Nullable = no)",
+        "class": "table_row_with_parser_gloss",
+        "row_part_exists": true,
+        "item": "test0017-r0-0"
+      },
+      {
+        "chunk_id": "p1-t0-r10",
+        "page": 1,
+        "quote": "sex | categorical | str | - | - | - | no  (Column = sex; Kind = categorical; Type = str; Unit = -; Minimum = -; Maximum = -; Nullable = no)",
+        "class": "table_row_with_parser_gloss",
+        "row_part_exists": true,
+        "item": "test0017-r0-1"
+      },
+      {
+        "chunk_id": "p1-t0-r15",
+        "page": 1,
+        "quote": "income | categorical | str | - | - | - | no  (Column = income; Kind = categorical; Type = str; Unit = -; Minimum = -; Maximum = -; Nullable = no)",
+        "class": "table_row_with_parser_gloss",
+        "row_part_exists": true,
+        "item": "test0017-r0-2"
+      }
+    ],
+    "items": [
+      {
+        "id": "test0000-r0-0",
+        "pair": "test0000-r0-fnlwgt:range",
+        "finding": {
+          "column": "fnlwgt",
+          "kind": "range",
+          "observed": 0.27241,
+          "expected": "'fnlwgt' stays within [10000.0, 1500000.0] (at most 0.5% outside)"
+        },
+        "explanation": "The fnlwgt column has 27.2% of its values outside the documented range of 10,000 to 1,500,000 people. The rule allows only up to 0.5% outside these bounds, so this batch fails the range check by a wide margin. The column is defined as non-nullable with a minimum of 10000 and maximum of 1500000. A share this large outside the bounds indicates a systematic data issue rather than a few stale dictionary values.",
+        "citations": [
+          {
+            "chunk_id": "p1-t0-r3",
+            "page": 1,
+            "quote": "fnlwgt | numeric | int | people | 10000 | 1500000 | no  (Column = fnlwgt; Kind = numeric; Type = int; Unit = people; Minimum = 10000; Maximum = 1500000; Nullable = no)"
+          },
+          {
+            "chunk_id": "p4-x12",
+            "page": 4,
+            "quote": "Range rule. Values must stay within the documented minimum and maximum in the column table. One or two values just outside a bound can come from a stale dictionary, so up to half a percent of a batch is tolerated. A larger share outside the bounds is a defect."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0000-r0-1",
+        "pair": "test0000-r0-fnlwgt:psi",
+        "finding": {
+          "column": "fnlwgt",
+          "kind": "psi_max",
+          "observed": 1.78097,
+          "expected": "'fnlwgt' has PSI at most 0.25 against the reference"
+        },
+        "explanation": "The fnlwgt column's distribution has shifted significantly from the reference sample, with a Population Stability Index (PSI) of 1.78. Any PSI above 0.25 is considered a large shift that requires explanation, even if all individual values are within legal bounds. This suggests the underlying population or data generation process has changed substantially.",
+        "citations": [
+          {
+            "chunk_id": "p4-x15",
+            "page": 4,
+            "quote": "Distribution rule. Each column's distribution is compared with the reference sample using the population stability index. A value above 0.25 is a large shift and should be explained even when every value is legal."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0000-r0-2",
+        "pair": "test0000-r0-capital-loss:nulls",
+        "finding": {
+          "column": "capital-loss",
+          "kind": "max_null_rate",
+          "observed": 0.02089,
+          "expected": "'capital-loss' is at most 2.0% null"
+        },
+        "explanation": "The capital-loss column has 2.09% null values, exceeding the 2.0% threshold for non-nullable columns. The column is defined as non-nullable with a minimum of 0 and maximum of 4356 US dollars. Since non-nullable columns should be complete, a null rate above two percent indicates a feed problem rather than an isolated damaged record.",
+        "citations": [
+          {
+            "chunk_id": "p1-t0-r12",
+            "page": 1,
+            "quote": "capital-loss | numeric | int | US dollars | 0 | 4356 | no  (Column = capital-loss; Kind = numeric; Type = int; Unit = US dollars; Minimum = 0; Maximum = 4356; Nullable = no)"
+          },
+          {
+            "chunk_id": "p4-x11",
+            "page": 4,
+            "quote": "Null rule. Non-nullable columns should be complete. An isolated blank happens when one record is damaged in transit, but more than two percent blank in a batch is a feed problem."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0001-r0-0",
+        "pair": "test0001-r0-fnlwgt:dtype",
+        "finding": {
+          "column": "fnlwgt",
+          "kind": "dtype",
+          "observed": 1.0,
+          "expected": "'fnlwgt' holds int values (at most 1.0% of another type)"
+        },
+        "explanation": "The fnlwgt column should contain only integer values, but 100% of the values (observed 1.0) are of another type, far exceeding the 1% tolerance. The column is defined as a numeric integer representing people with a range of 10,000 to 1,500,000. This complete type mismatch suggests an upstream export changed the column's format, such as writing all values as text or adding thousands separators.",
+        "citations": [
+          {
+            "chunk_id": "p1-t0-r3",
+            "page": 1,
+            "quote": "fnlwgt | numeric | int | people | 10000 | 1500000 | no  (Column = fnlwgt; Kind = numeric; Type = int; Unit = people; Minimum = 10000; Maximum = 1500000; Nullable = no)"
+          },
+          {
+            "chunk_id": "p4-x10",
+            "page": 4,
+            "quote": "Type rule. Numeric columns must hold numbers. A few legacy records written as text are tolerated, up to one percent of a batch. Above that, or when values appear with thousands separators or decimal points, an upstream export has changed the column's type."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0001-r0-1",
+        "pair": "test0001-r0-sex:dtype",
+        "finding": {
+          "column": "sex",
+          "kind": "dtype",
+          "observed": 1.0,
+          "expected": "'sex' holds str values (at most 1.0% of another type)"
+        },
+        "explanation": "The sex column should contain only string values, but 100% of the values (observed 1.0) are of another type, far exceeding the 1% tolerance. The column is defined as a categorical string that is not nullable. This complete type mismatch indicates the data is not being stored as text, possibly due to an upstream export writing the values as numbers or another non-string format.",
+        "citations": [
+          {
+            "chunk_id": "p1-t0-r10",
+            "page": 1,
+            "quote": "sex | categorical | str | - | - | - | no  (Column = sex; Kind = categorical; Type = str; Unit = -; Minimum = -; Maximum = -; Nullable = no)"
+          },
+          {
+            "chunk_id": "p4-x10",
+            "page": 4,
+            "quote": "Type rule. Numeric columns must hold numbers. A few legacy records written as text are tolerated, up to one percent of a batch. Above that, or when values appear with thousands separators or decimal points, an upstream export has changed the column's type."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0001-r0-2",
+        "pair": "test0001-r0-sex:levels",
+        "finding": {
+          "column": "sex",
+          "kind": "allowed_levels",
+          "observed": 1.0,
+          "expected": "'sex' uses only its 2 allowed levels (at most 1.0% other)"
+        },
+        "explanation": "The sex column should only contain the two allowed levels 'Female' and 'Male', but 100% of the values (observed 1.0) fall outside this list, far exceeding the 1% tolerance. The level table explicitly defines only these two allowed values for the sex column. This suggests a mapping or encoding step has broken, replacing the expected categorical labels with entirely different values.",
+        "citations": [
+          {
+            "chunk_id": "p4-t0-r6",
+            "page": 4,
+            "quote": "sex | Female, Male  (Column = sex; Allowed levels = Female, Male)"
+          },
+          {
+            "chunk_id": "p4-x14",
+            "page": 4,
+            "quote": "Level rule. A categorical column must only use the allowed levels listed in the level table, with at most one percent of values outside that list. It should also keep most of its common levels: if more than a quarter of the levels that make up at least one percent of the reference are missing, a mapping step has broken."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0001-r0-3",
+        "pair": "test0001-r0-sex:coverage",
+        "finding": {
+          "column": "sex",
+          "kind": "level_coverage",
+          "observed": 1.0,
+          "expected": "'sex' keeps its common levels (at most 25% missing)"
+        },
+        "explanation": "The sex column should retain its common levels with at most 25% missing, but 100% of the expected common levels are missing (observed 1.0). The level rule states that if more than a quarter of the levels making up at least 1% of the reference are missing, a mapping step has broken. This complete loss of common levels aligns with the level violation in finding 2 and confirms a mapping or encoding failure.",
+        "citations": [
+          {
+            "chunk_id": "p4-x14",
+            "page": 4,
+            "quote": "Level rule. A categorical column must only use the allowed levels listed in the level table, with at most one percent of values outside that list. It should also keep most of its common levels: if more than a quarter of the levels that make up at least one percent of the reference are missing, a mapping step has broken."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0001-r0-4",
+        "pair": "test0001-r0-sex:psi",
+        "finding": {
+          "column": "sex",
+          "kind": "psi_max",
+          "observed": 17.77821,
+          "expected": "'sex' has PSI at most 0.25 against the reference"
+        },
+        "explanation": "The sex column's distribution has shifted dramatically from the reference, with a Population Stability Index (PSI) of 17.78, far exceeding the 0.25 threshold for a large shift. The distribution rule flags any PSI above 0.25 as a significant change that must be explained, even if all values are technically legal. This extreme PSI value indicates the proportion of categories has changed almost entirely compared to the reference sample.",
+        "citations": [
+          {
+            "chunk_id": "p4-x15",
+            "page": 4,
+            "quote": "Distribution rule. Each column's distribution is compared with the reference sample using the population stability index. A value above 0.25 is a large shift and should be explained even when every value is legal."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0001-r0-5",
+        "pair": "test0001-r0-capital-loss:dtype",
+        "finding": {
+          "column": "capital-loss",
+          "kind": "dtype",
+          "observed": 0.01377,
+          "expected": "'capital-loss' holds int values (at most 1.0% of another type)"
+        },
+        "explanation": "The capital-loss column should contain only integer values, but 1.377% of the values (observed 0.01377) are of another type, slightly exceeding the 1% tolerance. The column is defined as a numeric integer in US dollars ranging from 0 to 4,356. This small but meaningful excess suggests a few legacy records were written as text or an upstream export introduced formatting like decimal points or thousands separators into the column.",
+        "citations": [
+          {
+            "chunk_id": "p1-t0-r12",
+            "page": 1,
+            "quote": "capital-loss | numeric | int | US dollars | 0 | 4356 | no  (Column = capital-loss; Kind = numeric; Type = int; Unit = US dollars; Minimum = 0; Maximum = 4356; Nullable = no)"
+          },
+          {
+            "chunk_id": "p4-x10",
+            "page": 4,
+            "quote": "Type rule. Numeric columns must hold numbers. A few legacy records written as text are tolerated, up to one percent of a batch. Above that, or when values appear with thousands separators or decimal points, an upstream export has changed the column's type."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0003-r0-0",
+        "pair": "test0003-r0-row_id:unique",
+        "finding": {
+          "column": "row_id",
+          "kind": "unique",
+          "observed": 0.00546,
+          "expected": "'row_id' repeats at most 0.5% of rows"
+        },
+        "explanation": "The row_id column has duplicate values in 0.546% of rows, which exceeds the 0.5% tolerance for delivery retries. This duplication rate indicates a bug in the data pipeline that is creating repeated records. Duplicate row_ids will inflate row counts and bias any averages or aggregates computed from this batch.",
+        "citations": [
+          {
+            "chunk_id": "p4-x17",
+            "page": 4,
+            "quote": "Key rule. row_id should be unique within a batch. An occasional repeated record from a delivery retry is tolerated, up to half a percent of the batch; more than that is a duplication bug that inflates counts and biases every average computed from the batch."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0003-r0-1",
+        "pair": "test0003-r0-age:dtype",
+        "finding": {
+          "column": "age",
+          "kind": "dtype",
+          "observed": 0.01093,
+          "expected": "'age' holds int values (at most 1.0% of another type)"
+        },
+        "explanation": "The age column contains non-integer values in 1.093% of rows, slightly above the 1% tolerance for legacy text records. This suggests an upstream export has changed the column's type, possibly introducing decimal points or thousands separators. The type violation means age values cannot be reliably used in numeric calculations.",
+        "citations": [
+          {
+            "chunk_id": "p4-x10",
+            "page": 4,
+            "quote": "Type rule. Numeric columns must hold numbers. A few legacy records written as text are tolerated, up to one percent of a batch. Above that, or when values appear with thousands separators or decimal points, an upstream export has changed the column's type."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0003-r0-2",
+        "pair": "test0003-r0-education:nulls",
+        "finding": {
+          "column": "education",
+          "kind": "max_null_rate",
+          "observed": 0.5082,
+          "expected": "'education' is at most 2.0% null"
+        },
+        "explanation": "The education column is 50.82% null despite being defined as non-nullable. This far exceeds the 2% threshold for isolated transit damage and indicates a systematic feed problem. Half the batch missing education data will severely distort any analysis that depends on this categorical field.",
+        "citations": [
+          {
+            "chunk_id": "p4-x11",
+            "page": 4,
+            "quote": "Null rule. Non-nullable columns should be complete. An isolated blank happens when one record is damaged in transit, but more than two percent blank in a batch is a feed problem."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0003-r0-3",
+        "pair": "test0003-r0-education:psi",
+        "finding": {
+          "column": "education",
+          "kind": "psi_max",
+          "observed": 0.30002,
+          "expected": "'education' has PSI at most 0.25 against the reference"
+        },
+        "explanation": "The education column's distribution has shifted significantly from the reference sample, with a Population Stability Index of 0.30002 against the 0.25 threshold. This large shift means the mix of education categories in this batch differs meaningfully from historical patterns. Even if every value is technically valid, the change should be investigated before using this data for modeling.",
+        "citations": [
+          {
+            "chunk_id": "p4-x15",
+            "page": 4,
+            "quote": "Distribution rule. Each column's distribution is compared with the reference sample using the population stability index. A value above 0.25 is a large shift and should be explained even when every value is legal."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0003-r0-4",
+        "pair": "test0003-r0-relationship:nulls",
+        "finding": {
+          "column": "relationship",
+          "kind": "max_null_rate",
+          "observed": 0.02186,
+          "expected": "'relationship' is at most 2.0% null"
+        },
+        "explanation": "The relationship column has 2.186% null values, just above the 2% limit for a non-nullable field. While close to the threshold, this still qualifies as a feed problem rather than isolated transit damage. The missing relationship data will affect any downstream segmentation or household analysis.",
+        "citations": [
+          {
+            "chunk_id": "p4-x11",
+            "page": 4,
+            "quote": "Null rule. Non-nullable columns should be complete. An isolated blank happens when one record is damaged in transit, but more than two percent blank in a batch is a feed problem."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0003-r0-5",
+        "pair": "test0003-r0-capital-gain:range",
+        "finding": {
+          "column": "capital-gain",
+          "kind": "range",
+          "observed": 0.01366,
+          "expected": "'capital-gain' stays within [0.0, 99999.0] (at most 0.5% outside)"
+        },
+        "explanation": "The capital-gain column has 1.366% of values outside the documented [0, 99999] range, exceeding the 0.5% tolerance for stale dictionary entries. This indicates a defect in the data generation or validation process rather than a few edge cases. Out-of-range capital gains will distort financial summaries and any models using this feature.",
+        "citations": [
+          {
+            "chunk_id": "p4-x12",
+            "page": 4,
+            "quote": "Range rule. Values must stay within the documented minimum and maximum in the column table. One or two values just outside a bound can come from a stale dictionary, so up to half a percent of a batch is tolerated. A larger share outside the bounds is a defect."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0004-r0-0",
+        "pair": "test0004-r0-capital-loss:dtype",
+        "finding": {
+          "column": "capital-loss",
+          "kind": "dtype",
+          "observed": 0.01216,
+          "expected": "'capital-loss' holds int values (at most 1.0% of another type)"
+        },
+        "explanation": "The capital-loss column is defined as an integer type, but 1.216% of its values are not integers, which exceeds the 1% tolerance for legacy text records. This suggests an upstream export changed the column's type, possibly introducing decimal points or thousands separators.",
+        "citations": [
+          {
+            "chunk_id": "p4-x10",
+            "page": 4,
+            "quote": "Numeric columns must hold numbers. A few legacy records written as text are tolerated, up to one percent of a batch. Above that, or when values appear with thousands separators or decimal points, an upstream export has changed the column's type."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0004-r0-1",
+        "pair": "test0004-r0-income:present",
+        "finding": {
+          "column": "INCOME",
+          "kind": "present",
+          "observed": null,
+          "expected": "'income' is present at position 15"
+        },
+        "explanation": "The schema expects a column named 'income' at position 15, but the data contains 'INCOME' (uppercase) at that position. Since column names must match exactly, this case difference breaks consumers that read by name.",
+        "citations": [
+          {
+            "chunk_id": "p4-x16",
+            "page": 4,
+            "quote": "Every column in this dictionary must be present under its exact name and in its usual position. A renamed or reordered column breaks every consumer that reads by name or by position."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0005-r0-0",
+        "pair": "test0005-r0-age:nulls",
+        "finding": {
+          "column": "age",
+          "kind": "max_null_rate",
+          "observed": 0.02489,
+          "expected": "'age' is at most 2.0% null"
+        },
+        "explanation": "The age column has a null rate of 2.49%, which exceeds the 2.0% threshold for non-nullable columns. Since the column is defined as non-nullable, any null values indicate a data feed problem rather than isolated record damage. The observed null rate suggests a systematic issue in the data pipeline.",
+        "citations": [
+          {
+            "chunk_id": "p4-x11",
+            "page": 4,
+            "quote": "Non-nullable columns should be complete. An isolated blank happens when one record is damaged in transit, but more than two percent blank in a batch is a feed problem."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0005-r0-1",
+        "pair": "test0005-r0-fnlwgt:dtype",
+        "finding": {
+          "column": "fnlwgt",
+          "kind": "dtype",
+          "observed": 0.01131,
+          "expected": "'fnlwgt' holds int values (at most 1.0% of another type)"
+        },
+        "explanation": "The fnlwgt column shows a 1.13% type mismatch rate, exceeding the 1.0% tolerance for numeric columns. This indicates that more than the allowed fraction of records contain non-integer values such as text, thousands separators, or decimal points. The most likely cause is an upstream export that changed the column's data type.",
+        "citations": [
+          {
+            "chunk_id": "p4-x10",
+            "page": 4,
+            "quote": "Numeric columns must hold numbers. A few legacy records written as text are tolerated, up to one percent of a batch. Above that, or when values appear with thousands separators or decimal points, an upstream export has changed the column's type."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0005-r0-2",
+        "pair": "test0005-r0-education-num:dtype",
+        "finding": {
+          "column": "education-num",
+          "kind": "dtype",
+          "observed": 0.0137,
+          "expected": "'education-num' holds int values (at most 1.0% of another type)"
+        },
+        "explanation": "The education-num column has a 1.37% type mismatch rate, which is above the 1.0% threshold for integer columns. This means a significant portion of records contain non-integer values like text or formatted numbers. An upstream export change is the probable cause, as the tolerance for legacy text records has been exceeded.",
+        "citations": [
+          {
+            "chunk_id": "p4-x10",
+            "page": 4,
+            "quote": "Numeric columns must hold numbers. A few legacy records written as text are tolerated, up to one percent of a batch. Above that, or when values appear with thousands separators or decimal points, an upstream export has changed the column's type."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0005-r0-3",
+        "pair": "test0005-r0-capital-gain:dtype",
+        "finding": {
+          "column": "capital-gain",
+          "kind": "dtype",
+          "observed": 0.01357,
+          "expected": "'capital-gain' holds int values (at most 1.0% of another type)"
+        },
+        "explanation": "The capital-gain column exhibits a 1.36% type mismatch rate, surpassing the 1.0% limit for integer data. This indicates that more records than allowed contain non-numeric values such as text or numbers with formatting characters. The likely cause is an upstream export that altered the column's type.",
+        "citations": [
+          {
+            "chunk_id": "p4-x10",
+            "page": 4,
+            "quote": "Numeric columns must hold numbers. A few legacy records written as text are tolerated, up to one percent of a batch. Above that, or when values appear with thousands separators or decimal points, an upstream export has changed the column's type."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0005-r0-4",
+        "pair": "test0005-r0-hours-per-week:dtype",
+        "finding": {
+          "column": "hours-per-week",
+          "kind": "dtype",
+          "observed": 0.01357,
+          "expected": "'hours-per-week' holds int values (at most 1.0% of another type)"
+        },
+        "explanation": "The hours-per-week column has a 1.36% type mismatch rate, exceeding the 1.0% tolerance for integer columns. This suggests that a notable fraction of records hold non-integer values like text or formatted numbers. The most probable cause is an upstream export change that modified the column's data type.",
+        "citations": [
+          {
+            "chunk_id": "p4-x10",
+            "page": 4,
+            "quote": "Numeric columns must hold numbers. A few legacy records written as text are tolerated, up to one percent of a batch. Above that, or when values appear with thousands separators or decimal points, an upstream export has changed the column's type."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0006-r0-0",
+        "pair": "test0006-r0-education-num:dtype",
+        "finding": {
+          "column": "education-num",
+          "kind": "dtype",
+          "observed": 0.01106,
+          "expected": "'education-num' holds int values (at most 1.0% of another type)"
+        },
+        "explanation": "The education-num column failed its data type check because 1.106% of its values are not integers, which exceeds the allowed 1% tolerance for non-integer entries. This likely indicates that an upstream export has changed the column's type, possibly introducing text values, thousands separators, or decimal points.",
+        "citations": [
+          {
+            "chunk_id": "p4-x10",
+            "page": 4,
+            "quote": "Above that, or when values appear with thousands separators or decimal points, an upstream export has changed the column's type."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0006-r0-1",
+        "pair": "test0006-r0-capital-loss:dtype",
+        "finding": {
+          "column": "capital-loss",
+          "kind": "dtype",
+          "observed": 0.01361,
+          "expected": "'capital-loss' holds int values (at most 1.0% of another type)"
+        },
+        "explanation": "The capital-loss column failed its data type check with 1.361% of values not being integers, surpassing the 1% threshold. The probable cause is an upstream export altering the column's type, such as adding text representations or formatting like thousands separators.",
+        "citations": [
+          {
+            "chunk_id": "p4-x10",
+            "page": 4,
+            "quote": "Above that, or when values appear with thousands separators or decimal points, an upstream export has changed the column's type."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0006-r0-2",
+        "pair": "test0006-r0-hours-per-week:dtype",
+        "finding": {
+          "column": "hours-per-week",
+          "kind": "dtype",
+          "observed": 0.01319,
+          "expected": "'hours-per-week' holds int values (at most 1.0% of another type)"
+        },
+        "explanation": "The hours-per-week column failed its data type check because 1.319% of its values are not integers, exceeding the 1% limit. This suggests an upstream export has changed the column's type, potentially introducing non-numeric text or decimal points.",
+        "citations": [
+          {
+            "chunk_id": "p4-x10",
+            "page": 4,
+            "quote": "Above that, or when values appear with thousands separators or decimal points, an upstream export has changed the column's type."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0006-r0-3",
+        "pair": "test0006-r0-income:nulls",
+        "finding": {
+          "column": "income",
+          "kind": "max_null_rate",
+          "observed": 0.02127,
+          "expected": "'income' is at most 2.0% null"
+        },
+        "explanation": "The income column has 2.127% null values, which is above the 2% maximum allowed for a non-nullable column. This level of missing data points to a feed problem rather than isolated record damage.",
+        "citations": [
+          {
+            "chunk_id": "p4-x11",
+            "page": 4,
+            "quote": "Non-nullable columns should be complete. An isolated blank happens when one record is damaged in transit, but more than two percent blank in a batch is a feed problem."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0008-r0-0",
+        "pair": "test0008-r0-occupation:psi",
+        "finding": {
+          "column": "occupation",
+          "kind": "psi_max",
+          "observed": 0.29823,
+          "expected": "'occupation' has PSI at most 0.25 against the reference"
+        },
+        "explanation": "The occupation column's distribution has shifted significantly from the reference sample, with a Population Stability Index (PSI) of 0.29823, which exceeds the 0.25 threshold. This indicates a large change in the mix of occupation categories, even though all individual values may still be valid. The shift could reflect real changes in the population or a data collection issue.",
+        "citations": [
+          {
+            "chunk_id": "p4-x15",
+            "page": 4,
+            "quote": "Distribution rule. Each column's distribution is compared with the reference sample using the population stability index. A value above 0.25 is a large shift and should be explained even when every value is legal."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0008-r0-1",
+        "pair": "test0008-r0-capital-loss:dtype",
+        "finding": {
+          "column": "capital-loss",
+          "kind": "dtype",
+          "observed": 0.01121,
+          "expected": "'capital-loss' holds int values (at most 1.0% of another type)"
+        },
+        "explanation": "The capital-loss column contains 1.121% non-integer values, exceeding the 1.0% tolerance for type violations. The column is defined as an integer representing US dollars with a range of 0 to 4356. The excess non-integer records suggest an upstream export change, such as values being written with decimal points or as text.",
+        "citations": [
+          {
+            "chunk_id": "p1-t0-r12",
+            "page": 1,
+            "quote": "capital-loss | numeric | int | US dollars | 0 | 4356 | no  (Column = capital-loss; Kind = numeric; Type = int; Unit = US dollars; Minimum = 0; Maximum = 4356; Nullable = no)"
+          },
+          {
+            "chunk_id": "p4-x10",
+            "page": 4,
+            "quote": "Type rule. Numeric columns must hold numbers. A few legacy records written as text are tolerated, up to one percent of a batch. Above that, or when values appear with thousands separators or decimal points, an upstream export has changed the column's type."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0010-r0-0",
+        "pair": "test0010-r0-education:nulls",
+        "finding": {
+          "column": "education",
+          "kind": "max_null_rate",
+          "observed": 0.16939,
+          "expected": "'education' is at most 2.0% null"
+        },
+        "explanation": "The education column is defined as non-nullable, yet 16.9% of its values are missing, far above the 2% tolerance. This high null rate indicates a feed problem rather than an isolated damaged record. The data pipeline likely has a systematic issue dropping or corrupting education values before they reach the store.",
+        "citations": [
+          {
+            "chunk_id": "p1-t0-r4",
+            "page": 1,
+            "quote": "education | categorical | str | - | - | - | no  (Column = education; Kind = categorical; Type = str; Unit = -; Minimum = -; Maximum = -; Nullable = no)"
+          },
+          {
+            "chunk_id": "p4-x11",
+            "page": 4,
+            "quote": "Non-nullable columns should be complete. An isolated blank happens when one record is damaged in transit, but more than two percent blank in a batch is a feed problem."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0010-r0-1",
+        "pair": "test0010-r0-education:psi",
+        "finding": {
+          "column": "education",
+          "kind": "psi_max",
+          "observed": 0.37065,
+          "expected": "'education' has PSI at most 0.25 against the reference"
+        },
+        "explanation": "The population stability index for education is 0.371, exceeding the 0.25 threshold that flags a large distribution shift. Even though every observed value may be legal, the overall mix of education levels has changed substantially compared to the reference sample. This suggests a real change in the source population or a shift in how education data is collected or coded.",
+        "citations": [
+          {
+            "chunk_id": "p4-x15",
+            "page": 4,
+            "quote": "Distribution rule. Each column's distribution is compared with the reference sample using the population stability index. A value above 0.25 is a large shift and should be explained even when every value is legal."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0011-r0-0",
+        "pair": "test0011-r0-row_id:unique",
+        "finding": {
+          "column": "row_id",
+          "kind": "unique",
+          "observed": 0.11498,
+          "expected": "'row_id' repeats at most 0.5% of rows"
+        },
+        "explanation": "The row_id column is expected to be unique, but 11.5% of rows (0.11498) are duplicates, which exceeds the allowed 0.5% tolerance. This duplication likely comes from a bug in the delivery retry process that repeats records. Such duplicates inflate counts and bias any averages calculated from the batch.",
+        "citations": [
+          {
+            "chunk_id": "p4-x17",
+            "page": 4,
+            "quote": "Key rule. row_id should be unique within a batch. An occasional repeated record from a delivery retry is tolerated, up to half a percent of the batch; more than that is a duplication bug that inflates counts and biases every average computed from the batch."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0011-r0-1",
+        "pair": "test0011-r0-capital-gain:dtype",
+        "finding": {
+          "column": "capital-gain",
+          "kind": "dtype",
+          "observed": 0.01343,
+          "expected": "'capital-gain' holds int values (at most 1.0% of another type)"
+        },
+        "explanation": "The capital-gain column should contain only integer values, but 1.34% of rows (0.01343) have a different data type, surpassing the 1% tolerance. This suggests an upstream export has changed the column's type, possibly introducing text, thousands separators, or decimal points. The type change breaks the expectation that the column holds pure integers.",
+        "citations": [
+          {
+            "chunk_id": "p4-x10",
+            "page": 4,
+            "quote": "Type rule. Numeric columns must hold numbers. A few legacy records written as text are tolerated, up to one percent of a batch. Above that, or when values appear with thousands separators or decimal points, an upstream export has changed the column's type."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0013-r0-0",
+        "pair": "test0013-r0-age:dtype",
+        "finding": {
+          "column": "age",
+          "kind": "dtype",
+          "observed": 0.01327,
+          "expected": "'age' holds int values (at most 1.0% of another type)"
+        },
+        "explanation": "The age column contains 1.327% non-integer values, which exceeds the 1% tolerance for legacy text records. This suggests an upstream export has changed the column's type, possibly introducing text values, thousands separators, or decimal points.",
+        "citations": [
+          {
+            "chunk_id": "p4-x10",
+            "page": 4,
+            "quote": "Numeric columns must hold numbers. A few legacy records written as text are tolerated, up to one percent of a batch. Above that, or when values appear with thousands separators or decimal points, an upstream export has changed the column's type."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0013-r0-1",
+        "pair": "test0013-r0-marital-status:coverage",
+        "finding": {
+          "column": "marital-status",
+          "kind": "level_coverage",
+          "observed": 0.33333,
+          "expected": "'marital-status' keeps its common levels (at most 25% missing)"
+        },
+        "explanation": "The marital-status column is missing 33.3% of its common levels (those representing at least 1% of the reference data), exceeding the 25% threshold. This indicates a mapping step has broken.",
+        "citations": [
+          {
+            "chunk_id": "p4-x14",
+            "page": 4,
+            "quote": "It should also keep most of its common levels: if more than a quarter of the levels that make up at least one percent of the reference are missing, a mapping step has broken."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0013-r0-2",
+        "pair": "test0013-r0-marital-status:psi",
+        "finding": {
+          "column": "marital-status",
+          "kind": "psi_max",
+          "observed": 0.25944,
+          "expected": "'marital-status' has PSI at most 0.25 against the reference"
+        },
+        "explanation": "The marital-status column has a Population Stability Index of 0.25944, which exceeds the 0.25 threshold. This indicates a large distribution shift compared to the reference sample that needs explanation even though all values may be legal.",
+        "citations": [
+          {
+            "chunk_id": "p4-x15",
+            "page": 4,
+            "quote": "A value above 0.25 is a large shift and should be explained even when every value is legal."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0013-r0-3",
+        "pair": "test0013-r0-capital-gain:nulls",
+        "finding": {
+          "column": "capital-gain",
+          "kind": "max_null_rate",
+          "observed": 0.02474,
+          "expected": "'capital-gain' is at most 2.0% null"
+        },
+        "explanation": "The capital-gain column has 2.474% null values, exceeding the 2% threshold for non-nullable columns. Since the column is defined as non-nullable, this level of missing data indicates a feed problem rather than isolated record damage.",
+        "citations": [
+          {
+            "chunk_id": "p1-t0-r11",
+            "page": 1,
+            "quote": "capital-gain | numeric | int | US dollars | 0 | 99999 | no"
+          },
+          {
+            "chunk_id": "p4-x11",
+            "page": 4,
+            "quote": "Non-nullable columns should be complete. An isolated blank happens when one record is damaged in transit, but more than two percent blank in a batch is a feed problem."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0014-r0-0",
+        "pair": "test0014-r0-age:range",
+        "finding": {
+          "column": "age",
+          "kind": "range",
+          "observed": 0.47997,
+          "expected": "'age' stays within [17.0, 90.0] (at most 0.5% outside)"
+        },
+        "explanation": "The age column has 47.997% of its values outside the documented range of 17 to 90 years, far exceeding the 0.5% tolerance. The column specification defines the minimum as 17 and maximum as 90. The range rule allows up to half a percent of values just outside bounds, but a larger share is considered a defect.",
+        "citations": [
+          {
+            "chunk_id": "p1-t0-r1",
+            "page": 1,
+            "quote": "age | numeric | int | years | 17 | 90 | no  (Column = age; Kind = numeric; Type = int; Unit = years; Minimum = 17; Maximum = 90; Nullable = no)"
+          },
+          {
+            "chunk_id": "p4-x12",
+            "page": 4,
+            "quote": "Range rule. Values must stay within the documented minimum and maximum in the column table. One or two values just outside a bound can come from a stale dictionary, so up to half a percent of a batch is tolerated. A larger share outside the bounds is a defect."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0014-r0-1",
+        "pair": "test0014-r0-age:unit",
+        "finding": {
+          "column": "age",
+          "kind": "median_ratio",
+          "observed": 0.51351,
+          "expected": "'age' median stays within 0.67x-1.50x of the reference"
+        },
+        "explanation": "The median age in this batch is only 51.35% of the reference median, which is below the 67% lower threshold. The column is documented as using years as its unit. A median that falls by more than a third compared to the reference typically indicates a silent unit conversion, such as values being recorded in months instead of years.",
+        "citations": [
+          {
+            "chunk_id": "p4-x13",
+            "page": 4,
+            "quote": "Unit rule. A numeric column must keep its unit. If the median of a batch moves by more than half again, or falls by a third, compared with the reference, the most likely cause is a silent unit conversion such as dollars to cents or hours to minutes."
+          },
+          {
+            "chunk_id": "p1-t0-r1",
+            "page": 1,
+            "quote": "age | numeric | int | years | 17 | 90 | no  (Column = age; Kind = numeric; Type = int; Unit = years; Minimum = 17; Maximum = 90; Nullable = no)"
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0014-r0-2",
+        "pair": "test0014-r0-age:psi",
+        "finding": {
+          "column": "age",
+          "kind": "psi_max",
+          "observed": 3.58608,
+          "expected": "'age' has PSI at most 0.25 against the reference"
+        },
+        "explanation": "The age distribution shows a Population Stability Index of 3.586, which is far above the 0.25 threshold. This indicates a large shift in the distribution of age values compared to the reference sample. Even if every individual value falls within the valid range, such a large distributional change should be investigated and explained.",
+        "citations": [
+          {
+            "chunk_id": "p4-x15",
+            "page": 4,
+            "quote": "Distribution rule. Each column's distribution is compared with the reference sample using the population stability index. A value above 0.25 is a large shift and should be explained even when every value is legal."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0015-r0-0",
+        "pair": "test0015-r0-workclass:psi",
+        "finding": {
+          "column": "workclass",
+          "kind": "psi_max",
+          "observed": 0.33994,
+          "expected": "'workclass' has PSI at most 0.25 against the reference"
+        },
+        "explanation": "The Population Stability Index (PSI) for the workclass column is 0.33994, which exceeds the allowed threshold of 0.25. This indicates a large shift in the distribution of workclass values compared to the reference sample. Such a shift often means the underlying population or data collection process has changed, even if all individual values are still valid.",
+        "citations": [
+          {
+            "chunk_id": "p4-x15",
+            "page": 4,
+            "quote": "Each column's distribution is compared with the reference sample using the population stability index. A value above 0.25 is a large shift and should be explained even when every value is legal."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0016-r0-0",
+        "pair": "test0016-r0-marital-status:nulls",
+        "finding": {
+          "column": "marital-status",
+          "kind": "max_null_rate",
+          "observed": 0.02073,
+          "expected": "'marital-status' is at most 2.0% null"
+        },
+        "explanation": "The marital-status column is defined as non-nullable, yet 2.073% of its values are null, exceeding the 2% threshold. This level of missingness in a non-nullable column indicates a feed problem rather than isolated record damage. The data pipeline likely introduced blanks during ingestion or transformation.",
+        "citations": [
+          {
+            "chunk_id": "p1-t0-r6",
+            "page": 1,
+            "quote": "marital-status | categorical | str | - | - | - | no  (Column = marital-status; Kind = categorical; Type = str; Unit = -; Minimum = -; Maximum = -; Nullable = no)"
+          },
+          {
+            "chunk_id": "p4-x11",
+            "page": 4,
+            "quote": "An isolated blank happens when one record is damaged in transit, but more than two percent blank in a batch is a feed problem."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0016-r0-1",
+        "pair": "test0016-r0-income:psi",
+        "finding": {
+          "column": "income",
+          "kind": "psi_max",
+          "observed": 0.37725,
+          "expected": "'income' has PSI at most 0.25 against the reference"
+        },
+        "explanation": "The income column's population stability index (PSI) is 0.377, which exceeds the 0.25 threshold for acceptable distribution shift. This indicates a large shift in the income distribution compared to the reference sample. Such a shift should be investigated even if all individual income values appear valid.",
+        "citations": [
+          {
+            "chunk_id": "p4-x15",
+            "page": 4,
+            "quote": "A value above 0.25 is a large shift and should be explained even when every value is legal."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0017-r0-0",
+        "pair": "test0017-r0-fnlwgt:range",
+        "finding": {
+          "column": "fnlwgt",
+          "kind": "range",
+          "observed": 0.00811,
+          "expected": "'fnlwgt' stays within [10000.0, 1500000.0] (at most 0.5% outside)"
+        },
+        "explanation": "The fnlwgt column has 0.811% of its values outside the documented range of 10,000 to 1,500,000 people, which exceeds the 0.5% tolerance allowed for stale dictionary entries. This suggests a data feed issue where a larger share of records fall outside the expected bounds.",
+        "citations": [
+          {
+            "chunk_id": "p1-t0-r3",
+            "page": 1,
+            "quote": "fnlwgt | numeric | int | people | 10000 | 1500000 | no  (Column = fnlwgt; Kind = numeric; Type = int; Unit = people; Minimum = 10000; Maximum = 1500000; Nullable = no)"
+          },
+          {
+            "chunk_id": "p4-x12",
+            "page": 4,
+            "quote": "Range rule. Values must stay within the documented minimum and maximum in the column table. One or two values just outside a bound can come from a stale dictionary, so up to half a percent of a batch is tolerated. A larger share outside the bounds is a defect."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0017-r0-1",
+        "pair": "test0017-r0-sex:nulls",
+        "finding": {
+          "column": "sex",
+          "kind": "max_null_rate",
+          "observed": 0.02432,
+          "expected": "'sex' is at most 2.0% null"
+        },
+        "explanation": "The sex column has 2.432% null values, exceeding the 2% threshold for non-nullable columns. Since sex is defined as non-nullable, this indicates a feed problem rather than isolated record damage.",
+        "citations": [
+          {
+            "chunk_id": "p1-t0-r10",
+            "page": 1,
+            "quote": "sex | categorical | str | - | - | - | no  (Column = sex; Kind = categorical; Type = str; Unit = -; Minimum = -; Maximum = -; Nullable = no)"
+          },
+          {
+            "chunk_id": "p4-x11",
+            "page": 4,
+            "quote": "Null rule. Non-nullable columns should be complete. An isolated blank happens when one record is damaged in transit, but more than two percent blank in a batch is a feed problem. For the three nullable columns, the null share in a batch should stay within three percentage points of the reference share."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0017-r0-2",
+        "pair": "test0017-r0-income:nulls",
+        "finding": {
+          "column": "income",
+          "kind": "max_null_rate",
+          "observed": 0.02162,
+          "expected": "'income' is at most 2.0% null"
+        },
+        "explanation": "The income column has 2.162% null values, which is above the 2% limit for non-nullable columns. As income is marked non-nullable, this points to a feed problem causing excessive missing values.",
+        "citations": [
+          {
+            "chunk_id": "p1-t0-r15",
+            "page": 1,
+            "quote": "income | categorical | str | - | - | - | no  (Column = income; Kind = categorical; Type = str; Unit = -; Minimum = -; Maximum = -; Nullable = no)"
+          },
+          {
+            "chunk_id": "p4-x11",
+            "page": 4,
+            "quote": "Null rule. Non-nullable columns should be complete. An isolated blank happens when one record is damaged in transit, but more than two percent blank in a batch is a feed problem. For the three nullable columns, the null share in a batch should stay within three percentage points of the reference share."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0018-r0-0",
+        "pair": "test0018-r0-education-num:dtype",
+        "finding": {
+          "column": "education-num",
+          "kind": "dtype",
+          "observed": 0.01291,
+          "expected": "'education-num' holds int values (at most 1.0% of another type)"
+        },
+        "explanation": "The education-num column should contain only integers, but 1.29% of values are another type, exceeding the 1% tolerance. The column is defined as a non-nullable integer with a range of 1 to 16. This suggests an upstream export changed the column's type, possibly writing some records as text with decimal points or thousands separators.",
+        "citations": [
+          {
+            "chunk_id": "p1-t0-r5",
+            "page": 1,
+            "quote": "education-num | numeric | int | level | 1 | 16 | no"
+          },
+          {
+            "chunk_id": "p4-x10",
+            "page": 4,
+            "quote": "Numeric columns must hold numbers. A few legacy records written as text are tolerated, up to one percent of a batch. Above that, or when values appear with thousands separators or decimal points, an upstream export has changed the column's type."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0018-r0-1",
+        "pair": "test0018-r0-race:nulls",
+        "finding": {
+          "column": "race",
+          "kind": "max_null_rate",
+          "observed": 0.02213,
+          "expected": "'race' is at most 2.0% null"
+        },
+        "explanation": "The race column has 2.21% null values, exceeding the 2% limit for non-nullable columns. The column is defined as a non-nullable categorical string. Since more than two percent of records are blank in this batch, it indicates a feed problem rather than isolated record damage.",
+        "citations": [
+          {
+            "chunk_id": "p1-t0-r9",
+            "page": 1,
+            "quote": "race | categorical | str | - | - | - | no"
+          },
+          {
+            "chunk_id": "p4-x11",
+            "page": 4,
+            "quote": "Null rule. Non-nullable columns should be complete. An isolated blank happens when one record is damaged in transit, but more than two percent blank in a batch is a feed problem."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0018-r0-2",
+        "pair": "test0018-r0-capital-gain:range",
+        "finding": {
+          "column": "capital-gain",
+          "kind": "range",
+          "observed": 0.05163,
+          "expected": "'capital-gain' stays within [0.0, 99999.0] (at most 0.5% outside)"
+        },
+        "explanation": "The capital-gain column has 5.16% of values outside the documented range of 0 to 99,999 US dollars, far exceeding the 0.5% tolerance. The column is defined as a non-nullable integer with those bounds. A share this large outside the bounds is considered a defect, not just a stale dictionary.",
+        "citations": [
+          {
+            "chunk_id": "p1-t0-r11",
+            "page": 1,
+            "quote": "capital-gain | numeric | int | US dollars | 0 | 99999 | no"
+          },
+          {
+            "chunk_id": "p4-x12",
+            "page": 4,
+            "quote": "Range rule. Values must stay within the documented minimum and maximum in the column table. One or two values just outside a bound can come from a stale dictionary, so up to half a percent of a batch is tolerated. A larger share outside the bounds is a defect."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0018-r0-3",
+        "pair": "test0018-r0-capital-gain:psi",
+        "finding": {
+          "column": "capital-gain",
+          "kind": "psi_max",
+          "observed": 0.2732,
+          "expected": "'capital-gain' has PSI at most 0.25 against the reference"
+        },
+        "explanation": "The capital-gain column's distribution has shifted significantly from the reference sample, with a Population Stability Index of 0.2732, exceeding the 0.25 threshold. Even though all values may be legally within range, a PSI above 0.25 indicates a large shift that needs explanation.",
+        "citations": [
+          {
+            "chunk_id": "p4-x15",
+            "page": 4,
+            "quote": "Distribution rule. Each column's distribution is compared with the reference sample using the population stability index. A value above 0.25 is a large shift and should be explained even when every value is legal."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      },
+      {
+        "id": "test0019-r0-0",
+        "pair": "test0019-r0-workclass:psi",
+        "finding": {
+          "column": "workclass",
+          "kind": "psi_max",
+          "observed": 0.39328,
+          "expected": "'workclass' has PSI at most 0.25 against the reference"
+        },
+        "explanation": "The workclass column's population stability index (PSI) is 0.393, which exceeds the allowed threshold of 0.25. This indicates a large shift in the distribution of workclass values compared to the reference sample. According to the distribution rule, a PSI above 0.25 signals a significant change that should be investigated even if all values are valid. The likely cause is a change in the underlying population or data collection process for workclass.",
+        "citations": [
+          {
+            "chunk_id": "p4-x15",
+            "page": 4,
+            "quote": "Distribution rule. Each column's distribution is compared with the reference sample using the population stability index. A value above 0.25 is a large shift and should be explained even when every value is legal."
+          }
+        ],
+        "written_by": "nvidia/nemotron-3-ultra-550b-a55b:free"
+      }
+    ]
+  },
+  "llm_calls": {
+    "n": 30,
+    "ok": 29,
+    "by_model": {
+      "nvidia/nemotron-3-ultra-550b-a55b:free": 29,
+      "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free": 1
+    }
+  },
+  "seconds": 1650.7
+}

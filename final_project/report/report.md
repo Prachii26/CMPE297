@@ -213,7 +213,9 @@ Four agents run as a fixed workflow. Each one's output is a plain record that be
 **The offline stand-in is a fair proxy for contract drafting.** Most of this report's agent-layer numbers come from the stand-in, which builds its contract by parsing the dictionary text instead of asking a model. That is defensible only if the stand-in drafts contracts about as well as a real model, and the live run (section 5.4.1) checked this directly.
 - **The live model's contract matches the stand-in's.** A contract drafted by a free 550B model scored precision 0.323 and recall 0.711 on the 4,800 held-out column-batches, against the stand-in's 0.331 and 0.739, with 371 false alarms against 372.
 - **So the offline contract numbers can stand in for live ones.** I treat the stand-in's contract numbers as representative of the live path, not as a best case built by hand.
-- **The sample caveat is the number of drafts.** Each contract is drafted once from the dictionary and then tested on every held-out batch, so the scoring covers the full split. What is small is the number of live drafts behind the comparison. The free tier allows 50 requests a day, so there is one scored draft here, with more noted in section 5.4.1. A free model can draft differently from one run to the next, even at temperature 0.
+- **The sample caveat is the number of drafts.** Each contract is drafted once from the dictionary and then tested on every held-out batch, so the scoring covers the full split. What is small is the number of live drafts behind the comparison, because the free tier allows 50 requests a day. Seven live drafts have now been scored in all: the first good one and the six from the renaming test in section 5.4.1.
+  - **Six were written entirely by the 550B model.** They scored precision 0.321-0.331 and recall 0.703-0.739, against the stand-in's 0.331 and 0.739.
+  - **The seventh is the exception.** Half its columns fell through to a 30B fallback model, and it scored recall 0.570. So the proxy claim holds for the model the client selects, not for whatever a free tier happens to serve on a bad day.
 - **It does not cover explanations.** The live explanation sample was capped at 20 held-out batches by the same quota, and the live and stand-in explanations differ in ways section 5.4.1 sets out, so the stand-in is not claimed as a proxy for explanation quality.
 
 ### 4.5 Evaluation design
@@ -431,7 +433,24 @@ The two contracts agree almost everywhere: the same tolerances for nulls, types,
 - **Missing upper bounds:** the LLM gave capital-gain, capital-loss and hours-per-week a minimum and no maximum.
 - **Split rules:** it split three other columns' bounds into separate min and max rules.
 - **The effect:** range-violation recall falls from 0.84 to 0.58 and unit-change recall from 0.35 to 0.29.
-- **The cause:** not known. One idea is being tested: in my schema `max` means a value bound in range rules and a share in the null and PSI rules. The test drafts three contracts with the range bounds renamed and three with the unchanged schema as a control, with the decision rule fixed in datapact/live_followup.py before any draft was made. Until that result is in, I make no claim about why the bounds went missing.
+- **The cause: tested, and the result is inconclusive.** In my schema `max` means a value bound in range rules and a share in the null and PSI rules. The test (datapact/live_followup.py, results/live_followup.json) drafted three contracts with the range bounds renamed `lower_bound`/`upper_bound` and three with the unchanged schema as a control, alternating between them.
+  - **The decision rule was fixed in code and committed before the first draft:**
+    - every numeric column getting an upper bound in 3/3 variant drafts against 0/3 control drafts would be a finding;
+    - no improvement over the control would reject the idea;
+    - anything else is inconclusive.
+  - **The count was 2/3 against 0/3, which the rule calls inconclusive,** so I report it that way.
+
+  The raw counts, without interpretation:
+
+  | draft | numeric columns with an upper bound | precision | recall |
+  |---|---|---|---|
+  | control 1, 2, 3 | 0/6, 0/6, 0/6 | 0.321 each | 0.703 each |
+  | renamed 1, 2 | 6/6, 6/6 | 0.331 each | 0.739 each |
+  | renamed 3 | 3/6 | 0.372 | 0.570 |
+
+  - **The third renamed draft failed differently.** Its call for the first half of the columns fell through to a smaller model (Nemotron Nano 30B) after the 550B model failed. That model left out tolerance values, so age, fnlwgt and education-num got no range rule at all, not a range rule without a maximum.
+  - **Why the verdict stands anyway.** Treating that draft as a different failure is a reading I arrived at after seeing the result, so it does not change the verdict.
+  - **What would settle it.** A larger run with the serving model pinned would decide it.
 
 **Live explanations against the stand-in.** Both explainers wrote explanations for the same 50 rule failures in the first 20 held-out batches, so the comparison is paired:
 
@@ -444,16 +463,19 @@ The two contracts agree almost everywhere: the same tolerances for nulls, types,
 
 The stand-in's 100% was never a test, because it copies quotes out of the chunks. The live 76% is the first real one, and it is lower than it should be for a reason of my own making.
 - **Where the failures come from:** every rejected citation I recorded (8 of the 16) is a table row copied exactly as my parser presents it, with an added `(Column = ...; Maximum = ...)` gloss. That gloss is not printed on the PDF page, so the existence check is right to reject it. But the prompt told the model to copy word for word from the chunk, and it did.
-- **The other 8:** the run saved only the first eight rejections, so I can't say what they were. live_eval.py now keeps every item.
+- **The other 8 cannot be recovered,** because the first run did not save them. So I reran the live explainer on the same 20 batches and the same 50 findings, saved every item, and classified every rejected citation. The classifier separates invented quotes, paraphrases, edits, wrong pages and gloss copies, and it was checked on the adversarial set first.
+  - **Result:** in the rerun, 54 of 68 citations (79%) exist on their page.
+  - **All 14 failures are the same artefact:** a full table row copied with the parser's gloss, whose row text does appear word for word on the page. I read all 14.
+  - **Nothing else failed.** None is invented, paraphrased, edited or cited to the wrong page.
 - **The judge pass rates:** the keyword judge's drop to 0.66 is almost entirely its "supported" criterion (0.68), which is the same failure. Its number check missed once. The LLM judge passed everything from both explainers, because it is shown the chunk text, gloss included.
 
-So on the automated measures the live explanations are not better than the stand-in. They are 24 points worse on citation existence (32 points per explanation), and most or all of that gap comes from my chunk format, not from fabrication.
+So on the automated measures the live explanations are not better than the stand-in. They are 21-24 points worse on citation existence across the two runs. In the run where every failure was kept, all of that gap comes from my chunk format and none from fabrication. The rerun is a fresh sample of the same model on the same findings, not a recovery of the first run's missing eight, so this is strong evidence about the model's behaviour but not a direct account of those eight.
 
 On a reading, the live explanations are more useful. In the end-to-end demo run, the live explainer quoted the nullable-column rule ("within three percentage points of the reference share") for an occupation null burst. The stand-in quotes the two-percent sentence in that situation, the weakness noted in the judge section above.
 
 Two changes would make the next live run measure what it should:
 - show table rows to the explainer without the gloss;
-- find out why three upper bounds went missing (the experiment above).
+- pin the serving model and repeat the renaming test with more drafts, since three per arm with one fall-through was not enough to decide it.
 
 I made neither before writing this up, so the numbers above describe the system as it ran.
 
