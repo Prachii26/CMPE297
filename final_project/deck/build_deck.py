@@ -360,7 +360,7 @@ text(s, 0.9, 6.0, 11.5, 0.5, f"{REPO}   (folder final_project)", size=22, color=
 notes(s, f"""Hi everyone. We are {PRESENTERS[0]}, {P1} and {P3}, and this is DataPact, our final project for CMPE 297.
 DataPact checks every new batch of a table before it goes downstream. It flags the columns that look broken, and it
 explains each failure in plain words, quoting the line of the data dictionary that the rule came from. Everything is in
-the repository on screen. I'm {P1}, and I'll start with the problem, the data and the features. Then {P2}, who built the system, will walk through the results,
+the repository on screen. I'm {P1}, and I'll start with the problem, the data and the features. Then {P2}, who led the implementation, will walk through the results,
 and {P3} will finish with the agents, the operations side and the demo.""")
 
 # ==========================================================================================================
@@ -482,7 +482,7 @@ and I'll hand over to Prachi, who'll show what the models do with these features
 divider(2, "Results, and what the agents add", P2,
         ["The injector rebuild", "Models", "Six-way comparison", "Where it fails", "Calibration", "The MLP",
          "What the contract adds", "Judging and grounding", "The live run"],
-        f"""Thanks, Yashaswini. I'm {P2}, I built DataPact, and this part is the results, including what didn't hold up.""")
+        f"""Thanks, Yashaswini. I'm {P2}, I led the implementation of DataPact, and this part is the results, including what didn't hold up.""")
 
 # --- rebuild ----------------------------------------------------------------------------------------------
 s = content("Version 1 scored 0.970: our benchmark was too easy", P2)
@@ -815,27 +815,29 @@ shift from ordinary skew.""")
 
 # --- contributions ----------------------------------------------------------------------------------------
 s = content("Who did what", P3)
-contrib = [(P2, "Built DataPact end to end", ["Data, defect injector and features",
-                                                   "Models, training and held-out evaluation",
-                                                   "Agents, retrieval, judge and the live LLM run",
-                                                   "MLOps pipeline, Streamlit app and report",
-                                                   "Presented part 2: the results"]),
-           (P1, "Presented part 1", ["The problem and what DataPact is", "The dataset and the eight defect types",
-                                     "Splits and leakage prevention", "The feature set"]),
-           (P3, "Presented part 3", ["The four agents and the workflow", "The MLOps pipeline and artifacts",
-                                     "The demo", "Limitations, conclusion and future work"])]
+contrib = [(P2, "DataPact implementation lead", ["Defect injector", "Model training and evaluation",
+                                                     "Agentic pipeline", "MLOps pipeline"]),
+           (P1, "", ["Problem framing and data design", "Evaluation review", "Validation of judge label sets",
+                     "Presentation part 1"]),
+           (P3, "", ["Agentic workflow design review", "MLOps artifacts review", "Demo testing",
+                     "Presentation part 3"])]
 for i, (who, role, items) in enumerate(contrib):
     x = 0.5 + i * 4.2
-    box(s, x, 1.55, 3.95, 4.6, fill=PANEL)
+    box(s, x, 1.55, 3.95, 4.15, fill=PANEL)
     text(s, x + 0.2, 1.65, 3.6, 0.55, who, size=24, bold=True, color=ACCENT)
-    text(s, x + 0.2, 2.2, 3.6, 0.45, role, size=18, bold=True, color=INK)
-    bullets(s, x + 0.15, 2.75, 3.7, 3.4, items, size=17, space_after=8)
-text(s, 0.5, 6.3, 12.3, 0.6, f"Thank you  ·  {REPO}", size=26, bold=True, align=PP_ALIGN.CENTER)
-notes(s, f"""To be clear about who did what: {P2} designed and built DataPact end to end, including the data and the injector,
-the models and the evaluation, the agents, the MLOps pipeline, the app and the report, and presented the results in
-part two. {P1} presented part one, the problem, the data, the splits and the features, and I presented part three, the
-agents, the operations side and the demo. Every number in this video comes from the results files in the repository on screen, along with the report,
-the code and the notebook, so you can rerun any of it. Thank you for watching.""")
+    if role:
+        text(s, x + 0.2, 2.2, 3.6, 0.45, role, size=18, bold=True, color=INK)
+    bullets(s, x + 0.15, 2.75 if role else 2.3, 3.7, 3.0, items, size=18, space_after=10)
+text(s, 0.5, 5.8, 12.3, 0.75, "Our team divided three course projects across three members, with each leading one and "
+     "all three contributing to review, validation and presentation.", size=17, color=MUTED, align=PP_ALIGN.CENTER)
+text(s, 0.5, 6.45, 12.3, 0.55, f"Thank you  ·  {REPO}", size=24, bold=True, align=PP_ALIGN.CENTER)
+notes(s, f"""Here's how our team divided the work. {P2} was the implementation lead for DataPact: the defect injector,
+model training and evaluation, the agentic pipeline and the MLOps pipeline. {P1} worked on problem framing and data
+design, reviewed the evaluation, validated the judge label sets, and presented part one. I reviewed the agentic
+workflow design and the MLOps artifacts, tested the demo, and presented part three. Our team divided three course
+projects across three members, with each of us leading one and all three of us contributing to review, validation and
+presentation. Every number in this video comes from the results files in the repository on screen, so you can rerun
+any of it. Thank you for watching.""")
 
 prs.save(OUT)
 print(f"wrote {OUT.relative_to(ROOT)}: {len(prs.slides)} slides")

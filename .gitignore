@@ -45,3 +45,6 @@ token.txt
 .huggingface/
 .cache/huggingface/
 credentials.json
+
+# Claude Code personal settings (not submitted)
+.claude/settings.local.json
