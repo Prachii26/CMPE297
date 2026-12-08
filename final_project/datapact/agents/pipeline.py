@@ -38,7 +38,9 @@ RUNS = ROOT / "runs" / "agents"
 CONTRACTS = ROOT / "results" / "contracts"
 
 
-def contract_for(llm, dictionary, ref, refresh: bool = False) -> Contract:
+def contract_for(llm, dictionary, ref, refresh: bool = False, save: bool = True) -> Contract:
+    """The contract for this dictionary, from results/contracts if already drafted. save=False keeps a new draft
+    in memory only (the app does this for uploaded dictionaries, so running it never adds files to the repo)."""
     digest = hashlib.sha256(dictionary.pdf.read_bytes()).hexdigest()[:12]
     tag = "offline" if llm.offline else "llm"
     path = CONTRACTS / f"contract_{tag}_{digest}.json"
@@ -46,8 +48,9 @@ def contract_for(llm, dictionary, ref, refresh: bool = False) -> Contract:
         return Contract.from_json(path.read_text(encoding="utf-8"))
     contract = Drafter(llm, dictionary, ref).run()
     contract.meta["dictionary_sha256_12"] = digest
-    CONTRACTS.mkdir(parents=True, exist_ok=True)
-    path.write_text(contract.to_json(), encoding="utf-8")
+    if save:
+        CONTRACTS.mkdir(parents=True, exist_ok=True)
+        path.write_text(contract.to_json(), encoding="utf-8")
     return contract
 
 

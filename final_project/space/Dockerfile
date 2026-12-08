@@ -1,5 +1,5 @@
 # Hugging Face Space for the DataPact demo. Hugging Face no longer offers a "streamlit" SDK for new
-# Spaces, so the same Streamlit app runs in Docker: Python 3.11 and the pinned space requirements.
+# Spaces, so the same Streamlit app runs in Docker: Python 3.11 and the pinned app requirements (copied from app/requirements.txt).
 FROM python:3.11-slim
 
 # Spaces run the container as user 1000

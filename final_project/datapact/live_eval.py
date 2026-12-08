@@ -83,7 +83,7 @@ def _score(items, d, llm, tag):
 
 def main(n_batches: int = 20) -> dict:
     t0 = time.time()
-    llm = get_llm()
+    llm = get_llm(record_models=True)
     if llm.offline:
         raise SystemExit(f"no live LLM: {llm.provider}")
     d, ref = index.load(), reference()

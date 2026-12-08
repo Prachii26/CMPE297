@@ -100,7 +100,7 @@ def run_pipeline():
     d = dictionary(s.get("pdf_bytes"))
     if s.get("contract") is None:
         from datapact.agents.profiler import reference
-        s.contract = pipeline.contract_for(llm_client(), d, reference())
+        s.contract = pipeline.contract_for(llm_client(), d, reference(), save=not s.get("pdf_bytes"))
     rep = pipeline.run(s.frame, llm=llm_client(), contract=s.contract, save=False,
                        pdf=str(d.pdf) if s.get("pdf_bytes") else None)
     s.report = rep

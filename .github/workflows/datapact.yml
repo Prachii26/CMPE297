@@ -68,6 +68,7 @@ jobs:
       - name: "3b · Draw figures and run the auto-evaluation"
         run: |
           python -m datapact.metrics
+          python -m datapact.mlops.tensorboard_eval
           python -m datapact.evaluate
           python -m datapact.mlops.monitoring
           python -m datapact.mlops.model_card
@@ -101,6 +102,8 @@ jobs:
             final_project/docs/mlops/drift_report.json
             final_project/docs/mlops/registry.json
             final_project/mlruns/
+            final_project/runs/eval/
+            final_project/runs/mlp/
           if-no-files-found: warn
 
       # 6. Write the headline numbers to the job's summary page.

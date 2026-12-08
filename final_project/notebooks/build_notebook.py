@@ -187,12 +187,13 @@ display(table.sort_values("pr_auc", ascending=False))
 """)
 
 md(r"""
-## 5. Learning curves
+## 5. Learning curves and evaluation dashboards
 
-The MLP logs its training loss, validation loss and validation PR-AUC to TensorBoard every epoch. In Colab the dashboard opens inline below. The same curves are also drawn as a static figure in the next section.
+The MLP logs its training loss, validation loss and validation PR-AUC to TensorBoard every epoch (run `mlp`). The cell below also writes the evaluation side for all six approaches (runs `eval/*`): PR curves on validation and on the held-out split in the **PR Curves** tab, held-out PR-AUC, ROC-AUC, precision, recall and F1 under **Scalars**, HGB's PR-AUC per defect type, and a summary table under **Text**. It reads the scores training already saved, so the held-out split is not loaded again. In Colab the dashboard opens inline below. The learning curves are also drawn as a static figure in the next section.
 """)
 
 code(r"""
+run(f"{PY} -W ignore -m datapact.mlops.tensorboard_eval")   # PR curves and held-out metrics for all six approaches
 if not LOCAL:
     # point the magic at the tensorboard next to this Python, in case its bin folder is not on PATH
     tb = Path(sys.executable).with_name("tensorboard")

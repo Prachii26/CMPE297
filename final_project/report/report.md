@@ -247,17 +247,44 @@ All numbers are on the held-out split unless stated otherwise. The positive rate
 
 Figures 01-03 show the comparison and the PR and ROC curves.
 
+![Figure 01](../results/figures/01_model_comparison.png)
+*Figure 01. Held-out PR-AUC for every approach, with 95% intervals from resampling whole test batches. Look at the gap between the learned models and the hand-written rules: HGB reaches 0.856 (0.817-0.892) against 0.678 for the rules, and the intervals do not overlap.*
+
+![Figure 02](../results/figures/02_pr_curves.png)
+*Figure 02. Precision-recall curves on the held-out split, PR-AUC in the legend. Read the right-hand end: every curve falls off a cliff somewhere between 0.6 and 0.8 recall.*
+
+![Figure 03](../results/figures/03_roc_curves.png)
+*Figure 03. ROC curves for the same scores. They all look strong (HGB 0.961, even the rules 0.911), which is why ROC is the wrong headline here.*
+
 **The second PR-AUC column** drops the 39 duplicate-explosion cases and keeps every clean column-batch. My injector stops harmless retries at 0.6% of rows and starts real duplication at 0.8%, so that type scores a perfect 1.00 for a reason that has nothing to do with the model (section 5.2), and the lower figure is the fairer headline. HGB loses 0.036, much more than the 0.008 fall in the random baseline. KS + PSI goes up, because duplicates were invisible to it and now no longer count against it. The ranking of the six approaches does not change.
 
 **The model over the rules.** HGB beats the hand-written rules by 0.18 PR-AUC, and the intervals don't overlap. At its operating point it raises 6 false alarms on 4,551 clean held-out column-batches, against 232 for the rules, while catching more defects (recall 0.767 vs 0.647).
+
+![Figure 05](../results/figures/05_confusion_matrix.png)
+*Figure 05. Left: the binary decision on 4,800 held-out column-batches. Only 6 false alarms, but 58 missed defects; the validation-chosen threshold favours precision.*
+
+![Figure 04](../results/figures/04_threshold_sweep.png)
+*Figure 04. Precision and recall of HGB on the held-out split as the threshold moves. They pull in opposite directions, as they should.*
 
 **Why PR, not ROC.** Every approach looks respectable on ROC: even the rules score 0.911. With 4,551 clean column-batches, a 1% false-positive rate is already 45 false alarms, about as many as a fifth of all real defects. ROC divides by the huge clean class and hides that cost. Precision does not.
 
 **Drift tests alone fail.** KS and PSI with the best validation cutoffs reach 0.342. They cannot tell a skewed healthy batch from a broken one (figure 14), and they don't see nulls, duplicates or renames at all.
 
+![Figure 14](../results/figures/14_psi_heatmap.png)
+*Figure 14. PSI for every column of the first 40 validation batches. Dark cells are columns that moved away from the reference; red rings are where a defect was actually planted.*
+
+![Figure 13](../results/figures/13_drift_reference_vs_current.png)
+*Figure 13. Every column of one example batch drawn against the reference sample (grey). Four defects were planted at moderate severity; their titles are red.*
+
 **Calibration.** The models over-state risk in the middle of the range (figure 08), the cost of class weighting. The Brier scores are HGB 0.016, MLP 0.055 and LR 0.111. The app therefore shows scores as rankings, not probabilities.
 
+![Figure 08](../results/figures/08_calibration.png)
+*Figure 08. Left: reliability curves. All three learned models sit below the diagonal in the middle range, meaning they over-state the risk: a 0.5 from HGB is right far less than half the time.*
+
 **Which features matter.** Permutation importance (on validation, scored by PR-AUC, figure 09) puts the change in null rate first, then the change in distinct ratio, PSI and type mismatch.
+
+![Figure 09](../results/figures/09_permutation_importance.png)
+*Figure 09. How much validation PR-AUC drops when one feature is shuffled. The top three are d_null, d_distinct_log, psi.*
 
 ### 5.2 Where the 0.856 comes from: easy types and three failure modes
 
@@ -274,6 +301,9 @@ Recall by severity is 0.57 for subtle defects, 0.92 for moderate and 0.98 for ob
 | **unit change** | **0.671** | **0.61** | 31 |
 | **distribution shift** | **0.473** | **0.45** | 29 |
 
+![Figure 06](../results/figures/06_per_type.png)
+*Figure 06. Left: recall per defect type at the single global threshold, split by severity. Moderate and obvious defects are almost all caught; the misses are subtle.*
+
 The top of the table needs a warning. Duplicate explosion's 1.00 is an artefact of my injector: harmless retries stop at 0.6% of rows and real duplication starts at 0.8%, so the key's distinct ratio separates them perfectly. Schema edits are near-perfect for a more legitimate reason. A renamed column cannot match the reference, and the swapped pairs have very different ranges. Neither number should be read as a model achievement.
 
 The three failure modes at the bottom are what the rest of this section is about.
@@ -283,6 +313,12 @@ The three failure modes at the bottom are what the rest of this section is about
 - A naturally skewed clean batch, one where a single category is oversampled, moves the same statistics. Figure 11 shows subtle-shift scores spread across the whole range, many in the same bins as clean batches.
 - The type head calls 16 of the 29 shifts "clean" outright (figure 05).
 - This is the one type where batch size helps. Subtle-shift recall rises from 0.12 in batches under 1,000 rows to 0.22 and then 0.27 in larger ones (figure 12), which fits a sampling-noise explanation: a small tilt is easier to see in 2,500 rows than in 400.
+
+![Figure 11](../results/figures/11_failure_mode_scores.png)
+*Figure 11. Score distributions for the three weak types, by severity, against the clean distribution (grey). Moderate and obvious cases pile up at the right edge.*
+
+![Figure 12](../results/figures/12_subtle_by_batch_size.png)
+*Figure 12. Recall of subtle defects for the three weak types, split by batch size, with validation and test pooled because each cell is small (counts above the bars). Distribution shift rises (0.12 / 0.22 / 0.27); unit change falls (0.40 / 0.31 / 0.25); null burst has no clear trend (0.30 / 0.12 / 0.38).*
 
 **Failure mode 2: subtle unit change (PR-AUC 0.67).**
 - A subtle unit change multiplies 10-30% of a column's rows by 1.1-1.25, which moves the mean by a few percent, inside normal batch-to-batch variation.
@@ -305,12 +341,18 @@ The three failure modes at the bottom are what the rest of this section is about
 
 For HGB, per-type thresholds change nothing. For the MLP they buy 4 points of recall for 52 extra false alarms and a lower F1.
 
+![Figure 15](../results/figures/15_threshold_ablation.png)
+*Figure 15. Per-type thresholds, routed by the type head and tuned on validation, against the single global threshold. For HGB they change nothing: recall 0.767 to 0.767, false alarms 6 to 7.*
+
 The cost curve makes the same point from the other side. I took the threshold that gave 80% recall of each type on validation and applied it on test:
 - for distribution shift it adds 309 false alarms, and precision falls from 0.97 to 0.40;
 - for null burst it adds 724;
 - for unit change it adds 861.
 
 None of the three is threshold-starved. Improving them needs better features or more data, not a different cutoff.
+
+![Figure 07](../results/figures/07_threshold_cost.png)
+*Figure 07. Each curve lowers the HGB threshold and tracks recall for one hard defect type against false alarms on clean data. If these types were only threshold-starved, the curves would shoot up just right of the dashed line.*
 
 ### 5.3 Is the MLP undertrained, or smaller in capacity?
 
@@ -327,6 +369,14 @@ The first MLP reached its best validation PR-AUC at epoch 71 of an 80-epoch cap,
 The first network was undertrained. Allowed to converge, it gained 0.035 on validation and 0.021 on held-out (0.767 to 0.788). More width or depth did not help.
 
 After converging, it still trails HGB by 0.068 PR-AUC on held-out. Validation loss starts rising around epoch 40 while PR-AUC keeps improving (figure 10), so the network is not short of capacity to fit the data. It is short of the right inductive bias. Tree splits on a few threshold-like features (null change above some value, any out-of-bound value) match this task better than smooth functions of quantile-normalised inputs.
+
+![Figure 10](../results/figures/10_mlp_learning_curves.png)
+*Figure 10. Left: training and validation loss for the chosen MLP. Validation loss bottoms out around epoch 32 and then drifts up while training loss keeps falling.*
+
+TensorBoard holds the same learning curves (run `mlp`). It also holds an evaluation view for all six approaches, written by `python -m datapact.mlops.tensorboard_eval` from the scores training already saved: PR curves on validation and on the held-out split, the held-out metrics as scalars, and HGB's PR-AUC per defect type.
+
+![TensorBoard evaluation view](../docs/mlops/tensorboard_eval_pr_curves.png)
+*TensorBoard, PR Curves tab: held-out PR curves for the six approaches, the same curves as figure 02.*
 
 The type heads are a different story. Macro-F1 on defective columns is HGB 0.833, MLP 0.840 and logistic regression 0.897. Once a column is known to be broken, telling the type is easy even for a linear model. The hard part is noticing.
 
@@ -490,6 +540,9 @@ Treating the validation batches as a production stream (figure 16):
 - the score distribution on the held-out split matches validation (PSI 0.004).
 
 This is why the monitoring design pages on the model's output and on the high-precision rule kinds, not on raw drift.
+
+![Figure 16](../results/figures/16_monitoring.png)
+*Figure 16. The monitoring signals computed over the validation stream. Top: a plain PSI alarm (any column above 0.25) fires on 17% of clean batches, because skewed but healthy batches move PSI too.*
 
 ### 5.6 Cost and reproducibility
 

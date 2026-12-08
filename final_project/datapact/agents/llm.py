@@ -70,7 +70,9 @@ def _size(m: dict) -> float:
     return (m.get("context_length") or 0) / 1e5
 
 
-def pick_models(key: str | None = None, limit: int = 6) -> list[dict]:
+def pick_models(key: str | None = None, limit: int = 6, record: bool = False) -> list[dict]:
+    """Rank the free tool-calling models. With record=True (the live evaluations), also save the ranking to
+    results/llm_models.json. The app and ad-hoc runs leave that committed record alone."""
     data = _get(f"{API}/models", key).get("data", [])
     free = []
     for m in data:
@@ -81,10 +83,11 @@ def pick_models(key: str | None = None, limit: int = 6) -> list[dict]:
     free.sort(key=lambda m: (-_size(m), -(m.get("context_length") or 0)))
     picked = [{"id": m["id"], "size_hint": _size(m), "context_length": m.get("context_length"),
                "tool_choice": "tool_choice" in (m.get("supported_parameters") or [])} for m in free[:limit]]
-    out = ROOT / "results" / "llm_models.json"
-    out.parent.mkdir(exist_ok=True)
-    out.write_text(json.dumps({"checked": time.strftime("%Y-%m-%dT%H:%M:%S"), "free_tool_models": len(free),
-                               "ranked": picked}, indent=2), encoding="utf-8")
+    if record:
+        out = ROOT / "results" / "llm_models.json"
+        out.parent.mkdir(exist_ok=True)
+        out.write_text(json.dumps({"checked": time.strftime("%Y-%m-%dT%H:%M:%S"), "free_tool_models": len(free),
+                                   "ranked": picked}, indent=2), encoding="utf-8")
     return picked
 
 
@@ -92,9 +95,9 @@ class OpenRouterLLM:
     offline = False
     provider = "openrouter"
 
-    def __init__(self, key: str, model: str | None = None):
+    def __init__(self, key: str, model: str | None = None, record_models: bool = False):
         self.key = key
-        self.candidates = [{"id": model, "tool_choice": True}] if model else pick_models(key)
+        self.candidates = [{"id": model, "tool_choice": True}] if model else pick_models(key, record=record_models)
         if not self.candidates:
             raise RuntimeError("no free tool-calling model is listed on OpenRouter right now")
         self.model = self.candidates[0]["id"]
@@ -185,7 +188,7 @@ def check_key(key: str) -> str:
         return f"{type(e).__name__}: {e}"
 
 
-def get_llm(prefer_online: bool = True):
+def get_llm(prefer_online: bool = True, record_models: bool = False):
     """OpenRouter when a key is set, accepted, and DATAPACT_OFFLINE is not 1; otherwise the offline stand-in.
 
     A refused key (expired, revoked) falls back to offline and the reason is kept in `provider`,
@@ -199,7 +202,7 @@ def get_llm(prefer_online: bool = True):
         llm.provider = f"offline (OpenRouter key refused: {problem})"
         return llm
     try:
-        return OpenRouterLLM(key)
+        return OpenRouterLLM(key, record_models=record_models)
     except Exception as e:  # listing failed: stay usable offline, and say so
         llm = OfflineLLM()
         llm.provider = f"offline (OpenRouter unavailable: {type(e).__name__})"

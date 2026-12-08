@@ -43,6 +43,8 @@ def main() -> int:
     from datapact import evaluate, metrics, train
     step("train", train.main)
     step("figures", metrics.main)
+    from datapact.mlops import tensorboard_eval
+    step("tensorboard eval", tensorboard_eval.main)
     step("auto-eval", evaluate.main)
     from datapact.mlops import gate, model_card, monitoring, tracking
     step("monitoring", monitoring.compute)

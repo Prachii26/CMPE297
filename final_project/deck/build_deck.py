@@ -359,7 +359,8 @@ text(s, 0.9, 5.4, 11.5, 0.5, "CMPE 297  ·  Final project  ·  December 2026", s
 text(s, 0.9, 6.0, 11.5, 0.5, f"{REPO}   (folder final_project)", size=22, color=ACCENT, bold=True)
 notes(s, f"""Hi everyone. We are {PRESENTERS[0]}, {P1} and {P3}, and this is DataPact, our final project for CMPE 297.
 DataPact checks every new batch of a table before it goes downstream, flags the columns that look broken, and explains
-each failure by quoting the data dictionary. I'm {P1}, and I'll cover the problem, the data and the model setup. Then
+each failure by quoting the data dictionary. I'm {P1}. I worked on the problem framing and data design, reviewed the
+evaluation and validated the judge label sets, and I'll cover the problem, the data and the model setup. Then
 {P2}, who led the implementation, presents the model results, and {P3} covers the agent layer, operations and the
 demo.""")
 
@@ -369,8 +370,7 @@ demo.""")
 divider(1, "The problem, the data and the setup", P1,
         ["The problem", "What DataPact is", "Data and eight defect types", "Splits and leakage", "Features",
          "The injector rebuild", "Models", "Training choices"],
-        f"""This is part one: what DataPact is trying to catch, how it's put together, the data, how the test set
-stays honest, and how the models were set up.""")
+        f"""This is part one: the problem, the data, an honest test set, and the model setup.""")
 
 # --- problem + architecture -------------------------------------------------------------------------------
 s = content("Bad data fails silently, so we check every column twice", P1)
@@ -532,8 +532,9 @@ only about thirty positives. That's the setup. Over to Prachi for the results.""
 divider(2, "Model results", P2,
         ["Six-way comparison", "The headline", "PR against ROC", "The threshold", "Where it fails",
          "The cost of recall", "Calibration", "The MLP"],
-        f"""Thanks, Yashaswini. I'm {P2}. I led the implementation of DataPact, and I'll take you through the model
-results, including the parts that didn't hold up.""")
+        f"""Thanks, Yashaswini. I'm {P2}. I led the implementation: I built the defect injector, trained and
+evaluated the models, and built the agent and MLOps pipelines. Now the model results, including what didn't hold
+up.""")
 
 # --- six-way comparison -----------------------------------------------------------------------------------
 s = content(f"Held-out PR-AUC: boosting {N['hgb']}, rules {N['rules']}, random {N['random']}", P2)
@@ -545,8 +546,8 @@ notes(s, f"""Here are all six approaches on the held-out split. Boosting reaches
 {N['hgb_ci'].replace('-', ' to ')}. The MLP comes second at {N['mlp']}, then the fixed rules at {N['rules']},
 logistic regression at {N['logreg']}, IsolationForest at {N['iforest']}, and drift tests alone at {N['stats']}. A
 random scorer gets {N['random']}, which is about the share of defective column-batches. The intervals for boosting
-and the rules don't overlap, so the gap over hand-written rules isn't noise. Drift tests come last among the real
-approaches, which fits the problem: skew on its own isn't a defect.""")
+and the rules don't overlap, so the gap over hand-written rules isn't noise. Drift tests come last: skew on its own
+isn't a defect.""")
 
 # --- headline without duplicates --------------------------------------------------------------------------
 s = content(f"{N['hgb']} with duplicate explosion, {N['hgb_nodup']} without it", P2)

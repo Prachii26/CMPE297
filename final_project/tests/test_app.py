@@ -31,3 +31,33 @@ def test_break_it_catches_an_obvious_unit_change(at):
     assert metrics["Model verdict"] == "flagged"
     assert int(metrics["Contract rules failed"]) >= 1
     assert any("Caught by" in s.value for s in at.success)
+
+
+def test_app_import_chain_needs_no_torch():
+    """Streamlit Cloud installs app/requirements.txt, which leaves torch out. The app's imports must not need it."""
+    import subprocess
+    import sys
+    code = (
+        "import importlib.abc, sys\n"
+        "class NoTorch(importlib.abc.MetaPathFinder):\n"
+        "    def find_spec(self, name, path, target=None):\n"
+        "        if name == 'torch' or name.startswith('torch.'):\n"
+        "            raise ModuleNotFoundError(name)\n"
+        "sys.meta_path.insert(0, NoTorch())\n"
+        "from datapact.agents import pipeline, profiler\n"
+        "profiler.trained()\n"
+        "assert 'torch' not in sys.modules\n"
+    )
+    root = Path(__file__).resolve().parent.parent
+    r = subprocess.run([sys.executable, "-c", code], cwd=root, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-2000:]
+
+
+def test_app_requirements_leave_torch_out_and_match_sklearn():
+    root = Path(__file__).resolve().parent.parent
+    pins = {line.split("==")[0].lower(): line.split("==")[1].strip()
+            for line in (root / "app" / "requirements.txt").read_text().splitlines() if "==" in line}
+    main = {line.split("==")[0].lower(): line.split("==")[1].strip()
+            for line in (root / "requirements.txt").read_text().splitlines() if "==" in line}
+    assert "torch" not in pins
+    assert pins["scikit-learn"] == main["scikit-learn"]

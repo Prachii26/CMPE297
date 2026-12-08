@@ -2,9 +2,9 @@
 
 DataPact ingests a tabular dataset and its documentation, then runs a multi-agent pipeline that profiles the data, drafts a contract of quality rules, tests them, and explains failures in plain language using RAG over the data dictionary. It is evaluated by injecting known defects and measuring detection rate against false positives, so the pipeline is scored the way a model would be.
 
-- **Video walkthrough:** YOUTUBE_VIDEO_LINK
-- **Live demo (Hugging Face Space):** HUGGINGFACE_SPACE_LINK
-- **Colab notebook (retrain + infer):** COLAB_LINK
+- **Video walkthrough:** TODO_YOUTUBE_VIDEO_URL
+- **Live demo (Streamlit Community Cloud):** TODO_LIVE_APP_URL
+- **Colab notebook (retrain + infer):** [https://colab.research.google.com/github/Prachii26/CMPE297/blob/main/final_project/notebooks/DataPact_Colab.ipynb](https://colab.research.google.com/github/Prachii26/CMPE297/blob/main/final_project/notebooks/DataPact_Colab.ipynb)
 - **Report:** [report/report.md](report/report.md)
 
 ## Results at a glance
@@ -59,7 +59,7 @@ Details and caveats are in the report, section 5.4.1.
 ## PARTIAL items
 
 - **Fresh-Colab run (pre-verified, not yet run on Colab itself).** On 2026-12-06 every cell ran without error in a Colab stand-in: WSL Ubuntu, Python 3.12 (Colab's version), a fresh venv with only the notebook runner installed, and `DATAPACT_NOTEBOOK_LOCAL` unset. So the notebook's own clone-from-GitHub and `pip install -r requirements-lite.txt` cells did all the setup. The full run took 862 seconds on 8 CPU cores, and training is the longest cell (357 s). Expect longer on Colab's free 2-core runtime. The one problem found was the TensorBoard cell, which could not find the `tensorboard` binary when the interpreter's bin folder was not on PATH. It now points the magic at the binary next to the interpreter, and that was re-checked. Three things can only be tested on Colab: pip resolving the pins against Colab's preinstalled packages (which may ask for a runtime restart), the inline TensorBoard frame through Colab's proxy, and loading the key from Colab secrets.
-- **Hugging Face Space (blocked by a paywall, not by the code).** `tools\make_space.ps1` builds the folder and `space/Dockerfile` runs the app. Publishing failed on 2026-12-06 for two reasons. First, Hugging Face no longer accepts `sdk: streamlit` for new Spaces (`400: Invalid option: expected one of "gradio"|"docker"|"static"`). Second, the Docker fallback was refused with `402: Static Spaces are free for everyone, but hosting Gradio and Docker Spaces on free cpu-basic requires a PRO subscription.` The project must not use paid services, so the link above stays a placeholder. A free alternative is Streamlit Community Cloud: sign in with GitHub at share.streamlit.io, choose this repository, branch `main`, main file `final_project/app/streamlit_app.py`, Python 3.11. Streamlit Cloud installs only `final_project/app/requirements.txt`. The app loads the three committed model files in `final_project/models` and never trains on startup. If one is missing or was saved by a different scikit-learn, the app stops with an error and does not fall back to another model.
+- **Hugging Face Space (blocked by a paywall, not by the code).** `tools\make_space.ps1` builds the folder and `space/Dockerfile` runs the app. Publishing failed on 2026-12-06 for two reasons. First, Hugging Face no longer accepts `sdk: streamlit` for new Spaces (`400: Invalid option: expected one of "gradio"|"docker"|"static"`). Second, the Docker fallback was refused with `402: Static Spaces are free for everyone, but hosting Gradio and Docker Spaces on free cpu-basic requires a PRO subscription.` The project must not use paid services, so the live demo goes on Streamlit Community Cloud instead, which is free: sign in with GitHub at share.streamlit.io, choose this repository, branch `main`, main file `final_project/app/streamlit_app.py`, Python 3.11. Streamlit Cloud installs only `final_project/app/requirements.txt`. The app loads the three committed model files in `final_project/models` and never trains on startup. If one is missing or was saved by a different scikit-learn, the app stops with an error and does not fall back to another model.
 
 ## Architecture
 
@@ -113,6 +113,7 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m datapact.tune_mlp          # optional: the MLP tuning round, validation only
 .\.venv\Scripts\python.exe -m datapact.train             # six approaches, held-out read once (~2 min)
 .\.venv\Scripts\python.exe -m datapact.metrics           # 15 figures + captions
+.\.venv\Scripts\python.exe -m datapact.mlops.tensorboard_eval   # PR curves + held-out metrics for TensorBoard
 .\.venv\Scripts\python.exe -m datapact.evaluate          # contract + explanation evaluation
 .\.venv\Scripts\python.exe -m datapact.mlops.tracking    # MLflow runs, registry, promotion
 
@@ -140,6 +141,7 @@ The first run downloads `adult.zip` from UCI if it is missing. The committed cop
 | 2 | Six approaches, training, MLP tuning | [datapact/models.py](datapact/models.py), [train.py](datapact/train.py), [tune_mlp.py](datapact/tune_mlp.py) |
 | 3 | Metrics and figures, with captions | [datapact/metrics.py](datapact/metrics.py), [results/figures/FIGURES.md](results/figures/FIGURES.md) |
 | 3 | Dashboard | [app/dashboard.py](app/dashboard.py) |
+| 3 | TensorBoard: MLP learning curves (`runs/mlp`) and evaluation PR curves for all six approaches (`runs/eval`) | [datapact/models.py](datapact/models.py), [datapact/mlops/tensorboard_eval.py](datapact/mlops/tensorboard_eval.py), [screenshot](docs/mlops/tensorboard_eval_pr_curves.png) |
 | 3 | Numbers I checked before reporting | [results/INVESTIGATIONS.md](results/INVESTIGATIONS.md) |
 | 4 | Data dictionary PDF and its generator | [docs/data_dictionary/adult_data_dictionary.pdf](docs/data_dictionary/adult_data_dictionary.pdf), [datapact/rag/make_dictionary.py](datapact/rag/make_dictionary.py) |
 | 4 | PDF parsing (text + tables), retrieval, groundedness | [datapact/rag/index.py](datapact/rag/index.py) |

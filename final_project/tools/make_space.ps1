@@ -29,7 +29,7 @@ foreach ($i in $items) {
     }
 }
 Copy-Item (Join-Path $root "space\README.md") (Join-Path $out "README.md")
-Copy-Item (Join-Path $root "space\requirements.txt") (Join-Path $out "requirements.txt")
+Copy-Item (Join-Path $root "app\requirements.txt") (Join-Path $out "requirements.txt")   # the same pins Streamlit Cloud installs
 Copy-Item (Join-Path $root "space\Dockerfile") (Join-Path $out "Dockerfile")
 Get-ChildItem -Recurse -Directory -Filter "__pycache__" $out | Remove-Item -Recurse -Force
 $size = (Get-ChildItem -Recurse -File $out | Measure-Object -Property Length -Sum).Sum / 1MB

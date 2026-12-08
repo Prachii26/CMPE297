@@ -21,7 +21,12 @@ import math
 from pathlib import Path
 
 import numpy as np
-import torch
+
+try:
+    import torch
+except ImportError:  # the Streamlit app scores with the boosted model only, so it ships without torch
+    torch = None
+
 from sklearn.base import BaseEstimator, ClassifierMixin
 from sklearn.ensemble import HistGradientBoostingClassifier, IsolationForest
 from sklearn.impute import SimpleImputer
@@ -69,20 +74,26 @@ def logreg_type() -> Pipeline:
     return Pipeline(preprocess() + [("model", LogisticRegression(C=1.0, class_weight="balanced", max_iter=3000))])
 
 
-class TwoHeadMLP(torch.nn.Module):
-    def __init__(self, n_in: int, n_types: int, hidden=(128, 64), dropout: float = 0.2):
-        super().__init__()
-        layers, d = [], n_in
-        for h in hidden:
-            layers += [torch.nn.Linear(d, h), torch.nn.LayerNorm(h), torch.nn.ReLU(), torch.nn.Dropout(dropout)]
-            d = h
-        self.trunk = torch.nn.Sequential(*layers)
-        self.binary = torch.nn.Linear(d, 1)
-        self.types = torch.nn.Linear(d, n_types)
+def _require_torch() -> None:
+    if torch is None:
+        raise ImportError("the MLP needs PyTorch: install requirements.txt (the app's requirements leave it out)")
 
-    def forward(self, x):
-        z = self.trunk(x)
-        return self.binary(z).squeeze(-1), self.types(z)
+
+if torch is not None:  # defined only where PyTorch is installed; the pickled MLP refers to it by this name
+    class TwoHeadMLP(torch.nn.Module):
+        def __init__(self, n_in: int, n_types: int, hidden=(128, 64), dropout: float = 0.2):
+            super().__init__()
+            layers, d = [], n_in
+            for h in hidden:
+                layers += [torch.nn.Linear(d, h), torch.nn.LayerNorm(h), torch.nn.ReLU(), torch.nn.Dropout(dropout)]
+                d = h
+            self.trunk = torch.nn.Sequential(*layers)
+            self.binary = torch.nn.Linear(d, 1)
+            self.types = torch.nn.Linear(d, n_types)
+
+        def forward(self, x):
+            z = self.trunk(x)
+            return self.binary(z).squeeze(-1), self.types(z)
 
 
 class TorchMLP(BaseEstimator, ClassifierMixin):
@@ -101,6 +112,7 @@ class TorchMLP(BaseEstimator, ClassifierMixin):
         self.log_dir = log_dir
 
     def fit(self, X, y, X_val=None, y_val=None):
+        _require_torch()
         torch.manual_seed(SEED)
         np.random.seed(SEED)
         X = torch.tensor(np.asarray(X, dtype=np.float32))
@@ -165,6 +177,7 @@ class TorchMLP(BaseEstimator, ClassifierMixin):
         return self
 
     def _logits(self, X):
+        _require_torch()
         self.net_.eval()
         with torch.no_grad():
             return self.net_(torch.tensor(np.asarray(X, dtype=np.float32)))
