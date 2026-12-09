@@ -800,13 +800,13 @@ bullets(s, 0.5, 1.5, 4.8, 5.4, [
     "Monitoring: a PSI alarm fires on 17% of clean batches. The model alerts on 2% of clean and 77% of defective batches",
 ], size=19, space_after=12)
 image(s, SHOT, 5.45, 1.35, 7.5, 5.3)
-text(s, 5.45, 6.7, 7.5, 0.3, "Streamlit app, 'Break it' page: inject a defect, then the pipeline re-runs",
+text(s, 5.45, 6.7, 7.5, 0.3, "Live app (datapact-cmpe297.streamlit.app), 'Break it' page: caught by both checks",
      size=13, color=MUTED, align=PP_ALIGN.CENTER)
 notes(s, f"""GitHub Actions reruns everything on every push, ending in a regression gate that fails if held-out PR-AUC drops
 more than 0.005 below the champion, and every run keeps its results as artifacts. MLflow
 tracks runs, with a registry. Replaying validation as a production stream, a plain PSI alarm fires on 17 percent of
-clean batches; the model alerts on 2 percent of clean and 77 percent of defective ones. For deployment, the app is
-built for Streamlit Community Cloud: it loads the committed model files and never trains on startup. On the right,
+clean batches; the model alerts on 2 percent of clean and 77 percent of defective ones. For deployment, the app
+runs on Streamlit Community Cloud: it loads the committed model files and never trains on startup. On the right,
 the Break it page: a moderate unit change on fnlwgt, caught by both the model and the contract.""")
 
 # --- limitations, conclusion, future work -----------------------------------------------------------------

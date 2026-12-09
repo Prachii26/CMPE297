@@ -3,9 +3,22 @@
 DataPact ingests a tabular dataset and its documentation, then runs a four-step agent pipeline that profiles the data, drafts a contract of quality rules, tests them, and explains failures in plain language using RAG over the data dictionary. It is evaluated by injecting known defects and measuring detection rate against false positives, so the pipeline is scored the way a model would be.
 
 - **Video walkthrough:** TODO_YOUTUBE_VIDEO_URL
-- **Live demo (Streamlit Community Cloud):** TODO_LIVE_APP_URL
+- **Live demo (Streamlit Community Cloud):** [https://datapact-cmpe297.streamlit.app/](https://datapact-cmpe297.streamlit.app/)
 - **Colab notebook (retrain + infer):** [https://colab.research.google.com/github/Prachii26/CMPE297/blob/main/final_project/notebooks/DataPact_Colab.ipynb](https://colab.research.google.com/github/Prachii26/CMPE297/blob/main/final_project/notebooks/DataPact_Colab.ipynb)
 - **Report:** [report/report.md](report/report.md)
+
+## Live demo
+
+The app runs on Streamlit Community Cloud at [https://datapact-cmpe297.streamlit.app/](https://datapact-cmpe297.streamlit.app/). It needs no login or key: with no key set on the server it uses the offline stand-in, as the sidebar shows. These screenshots were taken from the live app on 2026-12-08.
+
+![Live app, Data page](docs/screenshots/live_01_landing.png)
+*The landing page: a 2,852-row batch, the bundled data dictionary parsed into 56 chunks, and the seven pages in the sidebar.*
+
+![Live app, Break it page](docs/screenshots/live_02_break_it.png)
+*Break it: a moderate unit change on fnlwgt is caught by the model (score 1.00, type "unit change") and by three contract rules, and each failure is explained with a cited dictionary passage.*
+
+![Live app, Metrics page](docs/screenshots/live_05_metrics.png)
+*Metrics: the held-out numbers for all six approaches, the per-type table, and the first two of the 16 figures.*
 
 ## Results at a glance
 

@@ -617,6 +617,11 @@ This is why the monitoring design pages on the model's output and on the high-pr
 
 This follows the pipeline Wilson describes for production ML [18]: every stage leaves an artifact, and a model reaches the registry only by passing a gate. A passing run on this repository, with its artifacts attached: https://github.com/Prachii26/CMPE297/actions/runs/48199450192.
 
+**Deployment.** The Streamlit app is deployed on Streamlit Community Cloud at https://datapact-cmpe297.streamlit.app/. Cloud installs only `app/requirements.txt`, and the app loads the three committed model files, so it never trains on startup. If a model file is missing or was saved by a different scikit-learn version, the app stops with an error instead of falling back. With no API key set on the server, it runs the offline stand-in, and the sidebar says so. Figure 17 shows the live app catching a moderate unit change.
+
+![Figure 17](../docs/screenshots/live_02_break_it.png)
+*Figure 17. The 'Break it' page, captured from the live app at datapact-cmpe297.streamlit.app on 8 December 2026. A moderate unit change on fnlwgt is caught by both the model (score 1.00, type unit change) and the contract (3 rules failed), and each failure is explained with a quote from the dictionary.*
+
 ---
 
 ## 6. Conclusion (5%)
