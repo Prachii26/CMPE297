@@ -113,7 +113,9 @@ def fig_model_comparison(test, m, cap):
         ax.plot([lo, hi], [i, i], color=INK, lw=1.2)
         ax.text(min(hi + 0.015, 0.97), i, f"{v:.3f}", va="center", fontsize=8.5, color=INK)
     ax.axvline(base, color=INK2, ls="--", lw=1)
-    ax.text(base + 0.01, len(rows) - 0.45, f"random scorer = positive rate {base:.3f}", fontsize=8, color=INK2)
+    # the baseline label sits in its own strip below the lowest bar, clear of the title and the bars
+    ax.text(base + 0.01, -0.8, f"random scorer = positive rate {base:.3f}", va="center", fontsize=8, color=INK2)
+    ax.set_ylim(-1.15, len(rows) - 0.5)
     ax.set_yticks(range(len(rows)), [APPROACH_LABEL[r[0]] for r in rows])
     ax.set_xlim(0, 1)
     ax.set_xlabel("Held-out PR-AUC (bars), 95% batch-bootstrap interval (lines)")
