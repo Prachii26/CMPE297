@@ -4,8 +4,9 @@ Parsing uses pdfplumber. Each page gives two kinds of chunk:
   text       a paragraph of running prose, outside any table
   table_row  one row of a table, kept with its header so "Maximum = 90" stays attached to "age"
 
-That is the multimodal part of the project, and it is a modest one: a PDF
-with prose and tables, both parsed into retrievable chunks. There are no images.
+This is the retrieval half of the project's RAG: a PDF with prose and
+tables, both parsed into retrievable chunks. There are no images, and the
+project does not claim to be multimodal.
 
 Retrieval is TF-IDF with cosine similarity, plus a boost for chunks that name
 the column exactly. It is offline, deterministic and fast, which matters more

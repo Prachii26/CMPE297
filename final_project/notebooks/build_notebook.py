@@ -266,7 +266,7 @@ Four agents run as a fixed multi-step workflow (`datapact/agents/pipeline.py`):
 3. **Tester.** Runs every rule against the batch.
 4. **Explainer.** Writes a plain-language explanation of each failure, and of each column the model flagged that no rule caught. It quotes the dictionary passage it relied on, with the page number.
 
-**RAG and the "multimodal" part, stated plainly.** The dictionary is a PDF with running text and two tables. pdfplumber parses both into chunks, and table rows keep their headers. Retrieval is TF-IDF with a column-name boost. There are no images: the multimodality is text plus tables, nothing more.
+**RAG, stated plainly.** The dictionary is a PDF with running text and two tables. pdfplumber parses both into chunks, and table rows keep their headers. Retrieval is TF-IDF with a column-name boost. There are no images, and the project is not multimodal.
 
 **Live LLM (optional).** Add `OPENROUTER_API_KEY` in Colab's Secrets panel (the key icon on the left) and run the next cell. The model is chosen from OpenRouter's live list of free models that support tool calling, and every output records which model served it. Without a key, or with a key OpenRouter rejects, everything runs on the offline stand-in, and the outputs say so.
 """)

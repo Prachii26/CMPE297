@@ -1,14 +1,16 @@
 # DataPact: Catching Broken Columns Before They Reach Anyone, and Saying Why
 
-**Author:** Prachi Gupta
+**Authors:** Prachi Gupta, Yashaswini Dinesh, Keerthana Murlidharan
 **Course:** CMPE 297, final project, December 2026
 **Code, figures and artifacts:** the `final_project` folder of the course repository
+
+The first person in this report is Prachi Gupta, who led the implementation. Who did what is set out on the contributions slide of the presentation.
 
 ---
 
 ## Abstract
 
-Data feeds break quietly. A column changes units, a join starts dropping values, a category list collapses, and nobody notices until a dashboard or a model goes wrong. DataPact is a data-quality system with a trained defect detector at its core and a multi-agent layer on top. For each column of an incoming batch it predicts whether the column is defective and how. It then drafts a data contract from the feed's PDF dictionary using retrieval, tests it, and explains each failure in plain language with a cited passage.
+Data feeds break quietly. A column changes units, a join starts dropping values, a category list collapses, and nobody notices until a dashboard or a model goes wrong. DataPact is a data-quality system with a trained defect detector at its core and an LLM agent layer on top. For each column of an incoming batch it predicts whether the column is defective and how. It then drafts a data contract from the feed's PDF dictionary using retrieval, tests it, and explains each failure in plain language with a cited passage.
 
 To score the system like a model, I built a defect injector that plants eight labelled defect types at three severities into batches of the UCI Adult census table. The first version was too easy (0.970 PR-AUC), so I rebuilt it until subtle defects overlapped with harmless noise. On a held-out split that is guarded in code, gradient boosting reaches 0.856 PR-AUC (95% interval 0.817-0.892), or 0.820 without one defect type that my injector makes trivially separable. A PyTorch MLP reaches 0.788, hand-written rules 0.678, and drift tests 0.342, against a random baseline of 0.052.
 
@@ -18,20 +20,22 @@ The headline hides three failure modes: subtle distribution shift (per-type PR-A
 
 ## 1. Introduction (10%)
 
-Most of the data that machine-learning systems eat comes from somewhere else: another team's export, a vendor's API, a nightly join. When that upstream source changes, the downstream system usually keeps running. A unit conversion from dollars to cents still gives numbers, a broken join still gives rows (with blanks), and a renamed column is just "missing" to code that reads by name. The failure shows up much later as a strange metric or a slow decline in model accuracy, and by then the bad data has spread.
+Most of the data that machine-learning systems eat comes from somewhere else: another team's export, a vendor's API, a nightly join. When that upstream source changes, the downstream system usually keeps running. A unit conversion from dollars to cents still gives numbers, a broken join still gives rows (with blanks), and a renamed column is just "missing" to code that reads by name. The failure shows up much later as a strange metric or a slow decline in model accuracy, and by then the bad data has spread. Sculley et al. count these hidden data dependencies among the costliest kinds of technical debt in ML systems [4].
 
 The common defences each fail in a predictable way:
 
-- **Hand-written checks** ("age between 17 and 90") are precise when they fire, but someone has to think of them in advance. They go stale, and they miss whatever wasn't imagined.
-- **Drift statistics** such as PSI or the KS test catch anything that moves, which is the problem. A batch that happens to come from one region or one week moves too, and an alarm that fires on healthy batches gets ignored.
+- **Hand-written checks** ("age between 17 and 90") are precise when they fire, but someone has to think of them in advance. They go stale, and they miss whatever wasn't imagined. Production validation systems spend much of their design on keeping such checks cheap to maintain for exactly this reason [1][2].
+- **Drift statistics** such as PSI or the KS test catch anything that moves [5], which is the problem. A batch that happens to come from one region or one week moves too, and an alarm that fires on healthy batches gets ignored.
 - **A learned detector** can weigh many signals at once, but it is only as good as its labels, and it can't explain itself to the person who owns the data.
 
-DataPact combines the three and treats the whole thing as a model to be evaluated, not as a set of rules to be trusted. Its core is a supervised classifier over column profiles. Around it, four agents form a pipeline:
+DataPact combines the three and treats the whole thing as a model to be evaluated, not as a set of rules to be trusted. Its core is a supervised classifier over column profiles. Around it, a four-step pipeline runs in a fixed order:
 
 1. a Profiler that computes profiles and runs the classifier;
-2. a Rule drafter that writes a data contract using retrieval over the feed's PDF data dictionary;
+2. a Rule drafter that writes a data contract using retrieval over the feed's PDF data dictionary. This is the agent: an LLM that decides which rules to propose and submits them through a tool call;
 3. a Tester that runs the contract;
 4. an Explainer that turns each failure into a short explanation citing the dictionary passage it relied on.
+
+The steps do not negotiate or hand work to each other at run time, so this is one agent inside a workflow, not a multi-agent system.
 
 Because real labelled data-quality incidents are scarce, labels come from a defect injector, and the system is scored on detection against false alarms on a held-out split.
 
@@ -92,7 +96,7 @@ The table has some real quirks that make it a fair test:
 
 The archive is committed with its SHA-256. The loader refuses a file that doesn't match, so everything after the first download runs offline against a pinned copy.
 
-The **data dictionary** is a four-page PDF I generated from the facts in the original `adult.names` file. All of its prose is my own. It contains an overview, a column table (type, unit, bounds, nullability), a description of each column, a table of allowed levels, and a section of quality expectations with stated tolerances, for example "up to half a percent of a batch is tolerated". UCI ships only a text file, and a real team's dictionary is more often a PDF with tables, which is what the retrieval layer has to handle.
+The **data dictionary** is a four-page PDF I generated from the facts in the original `adult.names` file [19]. All of its prose is my own. It contains an overview, a column table (type, unit, bounds, nullability), a description of each column, a table of allowed levels, and a section of quality expectations with stated tolerances, for example "up to half a percent of a batch is tolerated". UCI ships only a text file, and a real team's dictionary is more often a PDF with tables, which is what the retrieval layer has to handle.
 
 ### 3.2 Splits
 
@@ -106,14 +110,21 @@ The reference profile that every feature is measured against is a 6,000-row samp
 | validation | 200 | 3,200 | 5.6% |
 | held-out test | 300 | 4,800 | 5.2% (249) |
 
-The held-out split is protected in code, not by convention:
-- `load_split("test")` raises an error unless it is called with `purpose="final_evaluation"`;
-- every read is appended to an access ledger with time and caller;
-- a unit test checks that only the final-evaluation code makes that call, and only after every threshold has been saved.
+**How the split is enforced.** The held-out split is protected in code, not by convention:
+- `load_split("test")` in `datapact/dataset.py` raises `HeldOutAccessError` unless it is called with `purpose="final_evaluation"`;
+- every read is appended to an access ledger (`docs/heldout_access.jsonl`) with time and caller;
+- `tests/test_heldout_guard.py` checks that only four files make that call (model scoring, contract and explanation scoring, and the two live LLM evaluations), and that `train.py` reads the test split only after every threshold and model file has been saved.
+
+**Why it is enforced this way.** Every choice in this project that looks at labels is made on validation: decision thresholds, MLP early stopping and its tuning round, the KS/PSI cutoffs, and the decision to stop iterating on the injector. The held-out number is only an estimate of performance on unseen batches if none of those choices could have seen it, and a rule that lives in a comment is easy to break by accident. Splitting rows before forming batches closes a second leak: batches drawn from one shared pool would overlap, and a test batch could then contain rows the model had already been trained on.
 
 ### 3.3 The defect injector
 
-The injector is both the labelling mechanism and the augmentation. Per batch it plants 0, 1, 2 or 3 defects (probabilities 0.40/0.35/0.18/0.07), one per column, each at a severity drawn from subtle 50%, moderate 30% and obvious 20%:
+The injector is both the labelling mechanism and the **data augmentation strategy**. Real labelled data-quality incidents are too rare to train on, so every positive example is synthesised from clean rows, and the same clean rows are reused to make more of them:
+- **Defect count per batch:** 0, 1, 2 or 3 defects with probabilities 0.40/0.35/0.18/0.07, at most one per column.
+- **Severity mix:** subtle 50%, moderate 30%, obvious 20%. The mix leans toward subtle on purpose, because subtle defects are where the model has to learn something.
+- **Training batches are injected twice** with different seeds (`AUGMENT_ROUNDS` in `datapact/dataset.py`). The same 500 clean batches therefore yield 16,000 column-batches with different defect placements, types and severities. Validation and test batches are injected once and never augmented, so every evaluated batch is seen exactly once.
+
+The defects themselves:
 
 | defect | subtle | obvious |
 |---|---|---|
@@ -167,8 +178,8 @@ Three learned model families, each with a binary head (defective or clean) and a
 Three non-learned baselines, which are the "alternatives explored":
 
 - **Fixed threshold rules.** Hand-set once and never tuned: a 5-point null jump, 1% type mismatch, any out-of-bound value, KS 0.2, PSI 0.25, 30% of common levels missing, 2% unseen values, 2% duplicate rows on the key, an unknown column name. The score is how far the most-violated rule is past its threshold.
-- **Statistical tests only.** KS and PSI, with the two cutoffs grid-searched for F1 on validation.
-- **IsolationForest.** 300 trees, fitted on training features without labels.
+- **Statistical tests only.** KS and PSI, with the two cutoffs grid-searched for F1 on validation. Univariate two-sample tests like these are hard to beat for detecting shift [5], so they are the fair version of the drift-only approach.
+- **IsolationForest** [10]. 300 trees, fitted on training features without labels.
 
 ### 4.3 Why these choices
 
@@ -187,15 +198,15 @@ I chose weighting over resampling because resampling copies whole column-batches
 - Inside the MLP I used LayerNorm rather than BatchNorm. A mini-batch of 512 contains only about 30 positives, and batch statistics on that are unstable.
 - HGB gets raw features, since trees are invariant to monotone rescaling.
 
-**Augmentation.** The injector is the augmentation. Each training batch is injected twice with different seeds, so the same clean rows produce new defect placements, types and severities. The benign noise and the skewed clean batches are augmentation too: they show the model what not to flag.
+**Augmentation.** The injector is the augmentation (section 3.3). Each training batch is injected twice with different seeds, so the same clean rows produce new defect placements, types and severities. The benign noise and the skewed clean batches are augmentation too: they show the model what not to flag.
 
-**Splits.** Rows are split before batches so no row crosses splits, and batches are never cut. Thresholds, early stopping and the KS/PSI cutoffs use validation only. The held-out split is read through the guard after everything is saved.
+**Splits.** Rows are split before batches so no row crosses splits, and batches are never cut (section 3.2). Thresholds, early stopping and the KS/PSI cutoffs use validation only. The held-out split is read through the guard after everything is saved.
 
 **Thresholds.** Every learned model's decision threshold maximises F1 on validation. HGB's is 0.842.
 
 ### 4.4 The agent layer
 
-Four agents run as a fixed workflow. Each one's output is a plain record that becomes the next one's input, and every run is traced with timings and the LLM that served each step.
+Four steps run as a fixed workflow. Each one's output is a plain record that becomes the next one's input, and every run is traced with timings and the LLM that served each step.
 
 1. **Profiler.** Computes the 34 features for every column and runs both HGB heads.
 2. **Rule drafter.** Retrieves passages from the dictionary and drafts a typed contract.
@@ -206,7 +217,12 @@ Four agents run as a fixed workflow. Each one's output is a plain record that be
 3. **Tester.** Runs every rule against the batch. A rename is attributed to the unexpected column found at the missing column's position.
 4. **Explainer.** Writes two to four plain sentences for each failed rule: what failed, the measured value, the likely cause, and a word-for-word quote with its page. It also explains columns the model flagged but no rule caught, labelled as a statistical warning rather than a rule breach.
 
-**Retrieval and the multimodal element.** pdfplumber parses the PDF into 56 chunks: paragraphs of prose, plus one chunk per table row with its header names attached, so that "Maximum = 90" stays tied to "age". Retrieval is TF-IDF with cosine similarity and a boost for chunks that name the column. The multimodal part is exactly this, a document with text and tables, and nothing more; there are no images.
+**Retrieval over the dictionary.** pdfplumber parses the PDF into 56 chunks: paragraphs of prose, plus one chunk per table row with its header names attached, so that "Maximum = 90" stays tied to "age". Retrieval is TF-IDF with cosine similarity and a boost for chunks that name the column. The input is a single document of text and tables with no images, and I don't describe the system as multimodal.
+
+**The three techniques, by name.**
+- **RAG (retrieval-augmented generation [12]).** The drafter and the explainer never work from the model's memory of what a census table should look like. They are given the dictionary chunks retrieved for each column, every rule and explanation must cite the chunk ids it used, and the citations are checked against the PDF.
+- **Auto evaluation (LLM-as-judge [14][15]).** Explanations are scored automatically against a written five-part rubric, by an LLM judge when a key works and by a keyword encoding of the same rubric otherwise. Following Shankar et al. [16], neither judge's verdicts count until the judge has been scored against hand labels (section 4.5).
+- **Frontier model (the live run).** The live path calls a large hosted model through OpenRouter. On the scored run the client chose `nvidia/nemotron-3-ultra-550b-a55b:free`, a 550B-parameter model, which ranked first of the 14 free tool-calling models listed that day by the parameter count in its id (section 5.4.1). That is the strongest model the project could reach without paying, not a claim about the strongest model available anywhere.
 
 **LLM access.** The client asks OpenRouter's live model list for free models that support tool calling, and ranks them by the parameter count in the model id, which is a rough proxy for strength. It checks the key first. A refused key drops to a deterministic offline stand-in, and the reason is written into every output that records the LLM.
 
@@ -220,12 +236,52 @@ Four agents run as a fixed workflow. Each one's output is a plain record that be
 
 ### 4.5 Evaluation design
 
-- **Layer 1: the model.** PR-AUC is the headline. ROC-AUC is reported beside it, along with precision, recall and F1 at the validation threshold, calibration, per-type and per-severity results, and 95% intervals from resampling whole test batches.
+- **Layer 1: the model.** PR-AUC is the headline (section 4.6 argues why). ROC-AUC is reported beside it, along with precision, recall and F1 at the validation threshold, calibration, per-type and per-severity results, and 95% intervals from resampling whole test batches.
 - **Layer 2: the contract.** Every rule runs on every held-out batch. A column-batch counts as flagged when any rule attributed to it fails, and the flags are scored against the injected labels. The contract contains nothing fitted to any split, so scoring it on held-out batches is a fair final test.
-- **Layer 3: the explanations.** Every citation is checked to exist word for word on its cited page of the parsed PDF. A judge then applies a five-part written rubric: right finding, right number, plausible cause, supported by the dictionary, plain language. The judge is the LLM when a working key is available, and otherwise a deterministic encoding of the same rubric, labelled as such. Either way it is scored against explanations I labelled by hand, in two sets with different jobs:
+- **Layer 3: the explanations.** Every citation is checked to exist word for word on its cited page of the parsed PDF, a strict form of the faithfulness checks RAGAS proposes for retrieval-augmented output [13]. A judge then applies a five-part written rubric: right finding, right number, plausible cause, supported by the dictionary, plain language. The judge is the LLM when a working key is available, and otherwise a deterministic encoding of the same rubric, labelled as such. Either way it is scored against explanations I labelled by hand, as Shankar et al. recommend [16], in two sets with different jobs:
   - **Development set (27 items):** 13 unedited explainer outputs and 14 written by hand, most with one deliberate flaw, some of them subtle (an invented fact, a direction error, an overclaim). I corrected the judge after reading its mistakes here, so its score on this set is not a fair measure.
   - **Held-out set (28 items):** 13 explainer outputs from validation batches the first set did not use, and 15 written by hand with flaws the first set does not contain (a near-miss column name, a share off by ten times, a stitched quote, a run-on sentence, a claim that contradicts the dictionary). I labelled it and recorded its hash before the judge saw it, and did not change the judge afterwards. This is the judge's reported accuracy.
 - **Testing the grounding check itself.** On real explanations the grounding check can only pass, because the offline explainer copies its quotes from the PDF. So I built 34 citations meant to fool it: five each of fabricated sentences, real quotes from an irrelevant section, real quotes with one number changed, real quotes cut off part-way through a number, and paraphrases presented as quotes, plus nine genuine quotes as controls.
+
+Layers 2 and 3 are the AgentOps half of the evaluation, and the agent's own failure handling (the validator, the fallback, tracing and the empty-parameters failure of section 5.4.1) is collected in docs/mlops/AGENTOPS.md.
+
+### 4.6 Inputs, outputs and key metrics
+
+**Inputs.**
+- **At run time** the system takes one batch of rows with the Adult columns plus the `row_id` key. Batches are 300 to 3,000 rows in the evaluation, and any size in the app. It also takes the feed's PDF data dictionary.
+- **The detector's input** is one column-batch at a time: the 34-number profile of section 4.1, measured against the fixed 6,000-row reference sample. The detector never sees raw rows, which is why one model serves every column.
+- **The drafter's input** is the dictionary chunks retrieved for each column and the reference statistics for that column. It never sees the batch being tested, so a contract cannot be fitted to the data it judges.
+
+**Outputs.**
+- **Per column-batch, from the detector:**
+  - a defect score in [0, 1], used as a ranking rather than a probability (section 5.1, calibration);
+  - a flag at the validation-chosen threshold (0.842 for HGB);
+  - the type head's most likely defect, one of eight types or "clean".
+- **Per batch, from the agent layer:**
+  - a typed contract in JSON, each rule citing its chunk ids;
+  - pass or fail for every rule, attributed to a column;
+  - two to four sentences of explanation for each failure, with a quote and its page;
+  - a trace of every step's timing and the LLM that served it.
+
+**Key metrics, and why each was chosen.**
+
+| metric | what it answers | why this one |
+|---|---|---|
+| PR-AUC (average precision), held-out | How well does the score rank broken column-batches above clean ones? | It does not depend on a threshold, and it stays honest when positives are rare (argued below). |
+| Precision, recall and F1 at the validation threshold, plus false alarms as a count | What would the on-call person actually see? | A count of false alarms is easier to judge than a rate: 6 is a quiet week and 232 is an ignored alert. |
+| PR-AUC and recall per defect type and per severity | Where does the model fail? | A pooled number averages easy types with hard ones; section 5.2 shows it hides three failure modes. |
+| 95% intervals from resampling whole batches | Is a gap between two approaches real? | The 16 columns of one batch share rows and are not independent, so the batch is the unit to resample. |
+| Brier score and reliability curve | Can a score be read as a probability? | Class weighting distorts probabilities, so this decides how the app shows scores. |
+| Macro-F1 of the type head on defective columns | Once a column is flagged, is the named type right? | Macro averaging stops the common types from hiding the rare ones. |
+| Contract precision and recall | Do the drafted rules catch injected defects without flooding? | The same scoring as the model, so the two can be combined and compared (section 5.4). |
+| Citation existence rate; judge accuracy and Cohen's kappa against hand labels | Are the quotes real, and can the automatic judge be believed? | Kappa corrects for chance agreement; with 17 passes and 11 fails in the held-out labels, a judge that always says "pass" would still score 0.61 accuracy. |
+
+**Why PR-AUC and not ROC-AUC, for this class balance.** The held-out split has 249 defective column-batches and 4,551 clean ones, a positive rate of 0.052. Plain accuracy is ruled out at once, because a detector that always says "clean" scores 0.948. The case against ROC is less obvious, so here it is in numbers:
+1. **ROC's x-axis divides by the clean class.** The false-positive rate is false alarms over 4,551. HGB's 6 false alarms are an FPR of 0.13%. A model with an FPR of 1%, which still looks excellent on a ROC plot, would raise 45 false alarms. At HGB's recall of 0.767 (191 defects caught), that drops precision from 0.970 to 0.81. On the ROC plot, the two points sit about a hundredth of the axis apart.
+2. **Precision divides by what was flagged,** so it counts every false alarm against the defects found. That is the cost a data owner pays, and it grows with the size of the clean class, which ROC is built to ignore.
+3. **The floors differ.** A random scorer gets 0.5 ROC-AUC but only 0.052 PR-AUC. On ROC the rules (0.911) and HGB (0.961) look 0.05 apart. On PR they are 0.678 and 0.856, and that gap matches what happens at their operating points: 232 false alarms against 6.
+
+Davis and Goadrich show that one curve dominates another in ROC space exactly when it dominates in PR space, so the two never disagree about a clear winner. The PR view is the one that shows how large the differences are when positives are rare [8]. Saito and Rehmsmeier reach the same conclusion on imbalanced data in general [9]. ROC-AUC is still reported, in table 5.1 and figure 03, so the gap between the two views can be seen.
 
 ---
 
@@ -266,9 +322,9 @@ Figures 01-03 show the comparison and the PR and ROC curves.
 ![Figure 04](../results/figures/04_threshold_sweep.png)
 *Figure 04. Precision and recall of HGB on the held-out split as the threshold moves. They pull in opposite directions, as they should.*
 
-**Why PR, not ROC.** Every approach looks respectable on ROC: even the rules score 0.911. With 4,551 clean column-batches, a 1% false-positive rate is already 45 false alarms, about as many as a fifth of all real defects. ROC divides by the huge clean class and hides that cost. Precision does not.
+**Why PR, not ROC.** Every approach looks respectable on ROC: even the rules score 0.911. With 4,551 clean column-batches, a 1% false-positive rate is already 45 false alarms, about as many as a fifth of all real defects. ROC divides by the huge clean class and hides that cost; precision does not [8][9]. Section 4.6 works through the numbers.
 
-**Drift tests alone fail.** KS and PSI with the best validation cutoffs reach 0.342. They cannot tell a skewed healthy batch from a broken one (figure 14), and they don't see nulls, duplicates or renames at all.
+**Drift tests alone fail.** KS and PSI with the best validation cutoffs reach 0.342. Tests like these are good at noticing that a distribution moved [5], but here they answer the wrong question. They cannot tell a skewed healthy batch from a broken one (figure 14), and they don't see nulls, duplicates or renames at all.
 
 ![Figure 14](../results/figures/14_psi_heatmap.png)
 *Figure 14. PSI for every column of the first 40 validation batches. Dark cells are columns that moved away from the reference; red rings are where a defect was actually planted.*
@@ -421,7 +477,7 @@ The second number is guaranteed by construction for the offline explainer, which
 
 It also failed 3 of 17 correct explanations for surface reasons: "half" instead of 50%, "Male and Female" instead of the column name, and a renamed column, `marital_status`, read as jargon.
 
-This undercuts one of the project's own claims. Section 4.5 sets out a three-layer auto-evaluation, and the third layer was supposed to score explanation quality. As built, that layer does not stand up. The 100% judge pass rate on the offline explanations comes from a judge that misses almost half of bad explanations, so I do not quote it as evidence of quality. What the auto-evaluation can support are its component checks: the citation existence check (tested against adversarial quotes below) and the number check. "Is this explanation right?" stays a question for a person or for a better-validated judge.
+This undercuts one of the project's own claims. Section 4.5 sets out a three-layer auto-evaluation, and the third layer was supposed to score explanation quality. As built, that layer does not stand up. The 100% judge pass rate on the offline explanations comes from a judge that misses almost half of bad explanations, so I do not quote it as evidence of quality. What the auto-evaluation can support are its component checks: the citation existence check (tested against adversarial quotes below) and the number check. "Is this explanation right?" stays a question for a person or for a better-validated judge [16].
 
 The failure is a familiar one. An evaluator that matches surface features passes text that has the right words and the wrong meaning. My short story on agentic security made a similar point about defenses that read only the surface of an input, such as a regex table that rates shell commands by their text and misses aliases and quoting tricks. The analogy stops there: nothing in DataPact is adversarial, and the bad explanations here are honest mistakes, not attacks built to slip past the judge.
 
@@ -436,7 +492,7 @@ How the 0.381 was measured, and why the earlier numbers are not used:
 
 - **Why the first set can't be used.** I corrected the judge after reading its mistakes on the first set, so its 1.000 there shows only that the fixes work on the examples that prompted them.
 - **How the second set was kept clean.** It was labelled and its hash recorded before the judge saw it, and the judge has not changed since. These numbers are frozen in results/judge_validation_locked.json.
-- **What the LLM judge row adds.** It comes from the live run below: the same rubric given to an LLM.
+- **What the LLM judge row adds.** It comes from the live run below: the same rubric given to an LLM, in the LLM-as-judge style of [14] and [15].
   - **It was scored once on the held-out set, untuned.** Its prompt was written before the run and not changed afterwards.
   - **The labels it was scored against were frozen and hashed beforehand,** the same 28 labels, with the same sha256, that the keyword judge was scored on.
   - **The held-out set is now spent for both judges.** Any later change to either judge needs a fresh labelled set before its accuracy can be reported again.
@@ -539,16 +595,27 @@ Treating the validation batches as a production stream (figure 16):
 - the model's rolling alert rate stays inside its control band for all 200 batches;
 - the score distribution on the held-out split matches validation (PSI 0.004).
 
-This is why the monitoring design pages on the model's output and on the high-precision rule kinds, not on raw drift.
+This is why the monitoring design pages on the model's output and on the high-precision rule kinds, not on raw drift. The full design, in the form Wilson recommends (signals, thresholds, responses and a retraining trigger) [18], is in docs/mlops/MONITORING.md.
 
 ![Figure 16](../results/figures/16_monitoring.png)
 *Figure 16. The monitoring signals computed over the validation stream. Top: a plain PSI alarm (any column above 0.25) fires on 17% of clean batches, because skewed but healthy batches move PSI too.*
 
-### 5.6 Cost and reproducibility
+### 5.6 Cost, reproducibility and the MLOps pipeline
 
 - Training all six approaches takes 107 seconds on a laptop CPU.
-- The whole pipeline (validation gate, training, figures, auto-evaluation, monitoring, model card, MLflow logging and the regression gate) runs in about six minutes with one command, and reproduced every number exactly on a second run.
-- The same steps run in GitHub Actions on every push. The build fails if held-out PR-AUC falls below the registered champion's.
+- The whole pipeline runs in about six minutes with one command (`python -m datapact.run_all --rebuild`), and reproduced every number exactly on a second run.
+
+**The pipeline in CI.** The same pipeline runs end to end on GitHub Actions' hosted runners on every push that touches the project (`.github/workflows/datapact.yml`), with the agents in offline mode so the run is deterministic and needs no key. The stages, in order:
+1. **Data validation gate.** The pinned archive is hash-checked and the raw table is validated against the schema. Any failed check stops the job.
+2. **Dataset build.** Row pools, batches and injection are rebuilt from scratch.
+3. **Training and held-out evaluation.** All six approaches are retrained, thresholds are set on validation, and the held-out split is read once through the guard.
+4. **Figures, TensorBoard evaluation logs, auto-evaluation** (contract and explanation layers), **monitoring report and model card** [17].
+5. **Unit tests**, including the held-out guard tests.
+6. **Regression gate.** The build fails if held-out PR-AUC falls more than 0.005 below the registered champion in `docs/mlops/registry.json`.
+7. **MLflow tracking and registry.** The run, its parameters, metrics and artifacts are logged, and the promotion rule is applied.
+8. **Artifact upload and job summary.** Metrics, figures, the model card, the validation and drift reports, the registry, the MLflow store and the TensorBoard logs are kept as a downloadable artifact of every run, even a failed one.
+
+This follows the pipeline Wilson describes for production ML [18]: every stage leaves an artifact, and a model reaches the registry only by passing a gate. A passing run on this repository, with its artifacts attached: https://github.com/Prachii26/CMPE297/actions/runs/48189543333.
 
 ---
 
@@ -569,7 +636,7 @@ The adversarial citations (section 5.4) show that the two grounding checks fail 
 
 Run in series, the two caught all 25 bad citations and rejected 2 of 9 good ones (22%), and both of those false rejections came from the relevance test. I recommend that combination with the roles split by precision:
 - **Existence** as a hard gate that blocks;
-- **Relevance** as a soft flag that sends the explanation to a person instead of discarding it, until a better relevance test (an LLM or an entailment model, validated on the held-out labels) brings its false-rejection rate down.
+- **Relevance** as a soft flag that sends the explanation to a person instead of discarding it, until a better relevance test (an LLM or an entailment model, validated on the held-out labels, along the lines of RAGAS's faithfulness scoring [13]) brings its false-rejection rate down.
 
 Each category has only five examples, so these are rates on a small, hand-built set, not population estimates.
 
@@ -579,7 +646,7 @@ The main limitations are that the defects are injected rather than observed, tha
 - build an explanation judge that earns a reported number. The LLM judge's kappa of 0.69 on the held-out labels is a start; pairing it with the existence check would cover its blind spot for stitched quotes. It then needs a fresh labelled set, because this one is now spent for both judges;
 - rerun the live layer with table rows shown without the parser's gloss, over more than 20 batches;
 - close the duplicate gap in the injector;
-- add features aimed at the three failure modes, such as comparing a batch with recent accepted batches rather than one fixed reference, which should help tell a real shift from ordinary skew.
+- add features aimed at the three failure modes, such as comparing a batch with recent accepted batches rather than one fixed reference, the sliding-window idea from the concept-drift literature [6][7], which should help tell a real shift from ordinary skew.
 
 ---
 

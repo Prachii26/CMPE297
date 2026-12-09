@@ -133,3 +133,17 @@ def test_judge_sets_are_disjoint_and_labelled():
     assert not {it["explanation"] for it in dev} & {it["explanation"] for it in held}
     assert {it["label"] for it in held} == {"pass", "fail"}
     assert len({it["id"] for it in dev + held}) == len(dev) + len(held)
+
+
+def test_tool_schema_gives_every_rule_parameter_a_slot():
+    """Regression test for the live run's empty-params failure: with no properties under `params`,
+    constrained tool-calling could only send {}, and 97 then 95 proposed rules came back unusable."""
+    from datapact.agents.contract import KINDS, RANGE_BOUND_ALIASES, tool_schema
+    for distinct in (False, True):
+        item = tool_schema(distinct_bounds=distinct)["parameters"]["properties"]["rules"]["items"]
+        props = item["properties"]["params"]["properties"]
+        alias = {v: k for k, v in RANGE_BOUND_ALIASES.items()}
+        for kind, params in KINDS.items():
+            for name in params:
+                shown = alias[name] if distinct and kind == "range" and name in alias else name
+                assert shown in props, (distinct, kind, name)

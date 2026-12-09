@@ -1,6 +1,6 @@
 # DataPact
 
-DataPact ingests a tabular dataset and its documentation, then runs a multi-agent pipeline that profiles the data, drafts a contract of quality rules, tests them, and explains failures in plain language using RAG over the data dictionary. It is evaluated by injecting known defects and measuring detection rate against false positives, so the pipeline is scored the way a model would be.
+DataPact ingests a tabular dataset and its documentation, then runs a four-step agent pipeline that profiles the data, drafts a contract of quality rules, tests them, and explains failures in plain language using RAG over the data dictionary. It is evaluated by injecting known defects and measuring detection rate against false positives, so the pipeline is scored the way a model would be.
 
 - **Video walkthrough:** TODO_YOUTUBE_VIDEO_URL
 - **Live demo (Streamlit Community Cloud):** TODO_LIVE_APP_URL
@@ -55,6 +55,39 @@ A single run against OpenRouter's free tier on 2026-12-05 ([datapact/live_eval.p
 - **The LLM judge** scores kappa 0.691 on the held-out labels, against 0.381 for the keyword judge.
 
 Details and caveats are in the report, section 5.4.1.
+
+## Inputs, outputs and metrics
+
+- **Input:** one incoming batch of rows (UCI Adult columns plus a `row_id` key) and the feed's PDF data dictionary. The detector sees each column as a 34-number profile against a fixed reference sample; the rule drafter sees the dictionary chunks retrieved for that column.
+- **Output, per column:** a defect score (a ranking, not a probability), a flag at the validation-chosen threshold (0.842), and the most likely of eight defect types. **Per batch:** a typed contract with cited rules, pass or fail for each rule, and a plain-language explanation of each failure with a quoted passage and its page.
+- **Headline metric: PR-AUC on the held-out split.** With 249 defective and 4,551 clean column-batches, an always-"clean" detector scores 0.948 accuracy, and a 1% false-positive rate, which looks excellent on ROC, would still mean 45 false alarms. Precision counts every false alarm, so PR-AUC shows the gap between HGB (6 false alarms) and the rules (232) that ROC-AUC (0.961 vs 0.911) hides. A random scorer gets 0.052 PR-AUC against 0.5 ROC-AUC.
+- **Also reported:** precision, recall, F1 and false alarms as a count at the threshold; per-type and per-severity results; 95% intervals from resampling whole batches; calibration; type-head macro-F1; contract precision and recall; citation existence; and the judge's accuracy and Cohen's kappa against hand labels.
+
+Report section 4.6 explains why each metric was chosen.
+
+## RAG, auto evaluation and the frontier model
+
+- **RAG.** The rule drafter and the explainer work from data-dictionary chunks retrieved per column (pdfplumber parses text and table rows; TF-IDF retrieval with a column-name boost). Every rule and explanation cites the chunk ids it used, and every quote is checked against the PDF page. The dictionary is text and tables only, and the project is not multimodal.
+- **Auto evaluation (LLM-as-judge).** Explanations are scored against a five-part rubric by an LLM judge, or by a keyword version of the same rubric offline. Both judges were scored against 28 held-out hand labels before any verdict was used: keyword judge kappa 0.381, LLM judge 0.691. Neither is good enough for its pass rate to be reported as explanation quality.
+- **Frontier model.** The live run used `nvidia/nemotron-3-ultra-550b-a55b:free`, a 550B-parameter model that the client ranked first of 14 free tool-calling models on OpenRouter. It drafted every live contract rule.
+
+There is one agent, the rule drafter, inside a fixed four-step workflow. The project is not a multi-agent system.
+
+## MLOps and AgentOps pipeline
+
+The whole pipeline runs on GitHub Actions' hosted runners on every push ([workflow](../.github/workflows/datapact.yml)). The stages:
+1. data validation gate;
+2. dataset build with the injector;
+3. retraining all six approaches, with the held-out split read once;
+4. figures, TensorBoard evaluation logs, the auto-evaluation, the monitoring report and the model card;
+5. unit tests;
+6. regression gate against the registered champion;
+7. MLflow tracking and registry;
+8. artifact upload and job summary.
+
+The uploaded artifacts are the metrics, figures, model card, validation and drift reports, registry, MLflow store and TensorBoard logs. Latest passing run: [actions/runs/48189543333](https://github.com/Prachii26/CMPE297/actions/runs/48189543333).
+
+The AgentOps side (agent evaluation layers, the judge holdout, the grounding checks and a caught schema failure) is in [docs/mlops/AGENTOPS.md](docs/mlops/AGENTOPS.md).
 
 ## PARTIAL items
 

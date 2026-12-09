@@ -130,25 +130,36 @@ def fig_model_comparison(test, m, cap):
 
 
 def fig_pr_roc(test, m, cap):
+    fig_pr(test, m, cap)
+    fig_roc(test, m, cap)
+
+
+def fig_pr(test, m, cap):
     y = test["label"].to_numpy()
     base = y.mean()
-    fig, ax = plt.subplots(figsize=(5.6, 4.4))
+    fig, ax = plt.subplots(figsize=(5.6, 5.4))
     for a in APPROACHES:
         p, r, _ = precision_recall_curve(y, test[a])
         ax.plot(r, p, color=APPROACH_COLOR[a], label=f"{APPROACH_LABEL[a]} ({m['held_out'][a]['pr_auc']:.3f})")
     ax.axhline(base, color=INK2, ls="--", lw=1, label=f"majority / random ({base:.3f})")
+    # direct label on the baseline, clear of the legend (which sits below the axes)
+    ax.text(0.01, base + 0.015, f"random scorer = positive rate {base:.3f}", ha="left", va="bottom",
+            fontsize=8, color=INK2)
     ax.set_xlabel("Recall")
     ax.set_ylabel("Precision")
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1.02)
     ax.set_title("Precision-recall, held-out")
-    ax.legend(loc="lower left")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=2)
     _save(fig, "02_pr_curves.png")
     cap["02_pr_curves.png"] = (
         "Precision-recall curves on the held-out split, PR-AUC in the legend. Read the right-hand end: every "
         "curve falls off a cliff somewhere between 0.6 and 0.8 recall. That cliff is the subtle defects, which "
         f"score inside the clean distribution. A model that always says 'clean' would sit on the dashed line at {base:.3f}.")
 
+
+def fig_roc(test, m, cap):
+    y = test["label"].to_numpy()
     fig, ax = plt.subplots(figsize=(5.6, 4.4))
     for a in APPROACHES:
         f, t, _ = roc_curve(y, test[a])

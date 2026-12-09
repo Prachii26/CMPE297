@@ -12,5 +12,7 @@ The artifacts from *Machine Learning Engineering in Action* that this project ke
 | Monitoring and drift design, with computed drift metrics | [MONITORING.md](MONITORING.md), [drift_report.json](drift_report.json), figure 16 | `python -m datapact.mlops.monitoring` |
 | Reproducibility statement | [REPRODUCIBILITY.md](REPRODUCIBILITY.md) | written |
 | Regression gate against the champion | — | `python -m datapact.mlops.gate` |
+| AgentOps: the agent, its four evaluation layers, the judge holdout, the caught schema failure, tracing and cost | [AGENTOPS.md](AGENTOPS.md) | written from the committed results files |
+| The full pipeline in CI, with every artifact uploaded per run | [../../../.github/workflows/datapact.yml](../../../.github/workflows/datapact.yml); passing run [48189543333](https://github.com/Prachii26/CMPE297/actions/runs/48189543333) | GitHub Actions on every push |
 
 To browse the MLflow runs locally: `.\.venv\Scripts\mlflow.exe ui --backend-store-uri sqlite:///mlruns/mlflow.db`
