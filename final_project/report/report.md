@@ -615,7 +615,7 @@ This is why the monitoring design pages on the model's output and on the high-pr
 7. **MLflow tracking and registry.** The run, its parameters, metrics and artifacts are logged, and the promotion rule is applied.
 8. **Artifact upload and job summary.** Metrics, figures, the model card, the validation and drift reports, the registry, the MLflow store and the TensorBoard logs are kept as a downloadable artifact of every run, even a failed one.
 
-This follows the pipeline Wilson describes for production ML [18]: every stage leaves an artifact, and a model reaches the registry only by passing a gate. A passing run on this repository, with its artifacts attached: https://github.com/Prachii26/CMPE297/actions/runs/48189543333.
+This follows the pipeline Wilson describes for production ML [18]: every stage leaves an artifact, and a model reaches the registry only by passing a gate. A passing run on this repository, with its artifacts attached: https://github.com/Prachii26/CMPE297/actions/runs/48199450192.
 
 ---
 

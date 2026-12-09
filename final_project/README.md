@@ -85,7 +85,7 @@ The whole pipeline runs on GitHub Actions' hosted runners on every push ([workfl
 7. MLflow tracking and registry;
 8. artifact upload and job summary.
 
-The uploaded artifacts are the metrics, figures, model card, validation and drift reports, registry, MLflow store and TensorBoard logs. Latest passing run: [actions/runs/48189543333](https://github.com/Prachii26/CMPE297/actions/runs/48189543333).
+The uploaded artifacts are the metrics, figures, model card, validation and drift reports, registry, MLflow store and TensorBoard logs. Latest passing run: [actions/runs/48199450192](https://github.com/Prachii26/CMPE297/actions/runs/48199450192).
 
 The AgentOps side (agent evaluation layers, the judge holdout, the grounding checks and a caught schema failure) is in [docs/mlops/AGENTOPS.md](docs/mlops/AGENTOPS.md).
 
