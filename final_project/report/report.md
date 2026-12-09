@@ -4,7 +4,7 @@
 **Course:** CMPE 297, final project, December 2026
 **Code, figures and artifacts:** the `final_project` folder of the course repository
 
-The first person in this report is Prachi Gupta, who led the implementation. Who did what is set out on the contributions slide of the presentation.
+Who did what is set out on the contributions slide of the presentation.
 
 ---
 
@@ -12,7 +12,7 @@ The first person in this report is Prachi Gupta, who led the implementation. Who
 
 Data feeds break quietly. A column changes units, a join starts dropping values, a category list collapses, and nobody notices until a dashboard or a model goes wrong. DataPact is a data-quality system with a trained defect detector at its core and an LLM agent layer on top. For each column of an incoming batch it predicts whether the column is defective and how. It then drafts a data contract from the feed's PDF dictionary using retrieval, tests it, and explains each failure in plain language with a cited passage.
 
-To score the system like a model, I built a defect injector that plants eight labelled defect types at three severities into batches of the UCI Adult census table. The first version was too easy (0.970 PR-AUC), so I rebuilt it until subtle defects overlapped with harmless noise. On a held-out split that is guarded in code, gradient boosting reaches 0.856 PR-AUC (95% interval 0.817-0.892), or 0.820 without one defect type that my injector makes trivially separable. A PyTorch MLP reaches 0.788, hand-written rules 0.678, and drift tests 0.342, against a random baseline of 0.052.
+To score the system like a model, we built a defect injector that plants eight labelled defect types at three severities into batches of the UCI Adult census table. The first version was too easy (0.970 PR-AUC), so we rebuilt it until subtle defects overlapped with harmless noise. On a held-out split that is guarded in code, gradient boosting reaches 0.856 PR-AUC (95% interval 0.817-0.892), or 0.820 without one defect type that our injector makes trivially separable. A PyTorch MLP reaches 0.788, hand-written rules 0.678, and drift tests 0.342, against a random baseline of 0.052.
 
 The headline hides three failure modes: subtle distribution shift (per-type PR-AUC 0.47), subtle unit change (0.67) and small null bursts (0.69). Per-type PR-AUC matches recall for each, so these are ranking failures rather than threshold failures. Per-type thresholds recover nothing. The drafted contract is noisy on its own (precision 0.33) but catches defects the model misses. Taking either signal lifts recall from 0.767 to 0.831, and requiring both raises precision to 0.982. On held-out labels the keyword judge of explanations reaches only kappa 0.38, so explanation quality is not claimed. A live free-tier LLM drafted a contract nearly as good as the offline one (recall 0.711 vs 0.739).
 
@@ -77,7 +77,7 @@ These works ask "has the distribution moved?". DataPact asks a narrower question
 - Retrieval-augmented generation [12] grounds a model's output in retrieved documents.
 - RAGAS [13] proposes automatic checks of whether generated text is faithful to the retrieved passages, which is the idea behind DataPact's groundedness check.
 - Zheng et al. [14] and Liu et al. [15] study language models as judges and report useful but imperfect agreement with humans, with biases such as favouring longer answers.
-- Shankar et al. [16] argue that the judge itself has to be validated against human labels, and that the criteria often shift once people see real outputs. DataPact follows that advice: its judge is scored against hand labels before its verdicts are reported. Because I revised the judge after reading its mistakes on the first labelled set, I labelled a second set to measure it on, and both numbers are reported with their roles.
+- Shankar et al. [16] argue that the judge itself has to be validated against human labels, and that the criteria often shift once people see real outputs. DataPact follows that advice: its judge is scored against hand labels before its verdicts are reported. Because we revised the judge after reading its mistakes on the first labelled set, we labelled a second set to measure it on, and both numbers are reported with their roles.
 
 **Documentation.** The model card follows Mitchell et al. [17]. The MLOps artifacts (scoping, tracking, registry, validation gate, monitoring) follow Wilson's *Machine Learning Engineering in Action* [18].
 
@@ -87,7 +87,7 @@ These works ask "has the distribution moved?". DataPact asks a narrower question
 
 ### 3.1 Source
 
-The base table is UCI Adult [19]: 48,842 rows from the 1994 US Current Population Survey after joining the two published files. It has six numeric columns (age, fnlwgt, education-num, capital-gain, capital-loss, hours-per-week) and nine categorical ones, including the income label. I added a `row_id` key, because Adult has none and "duplicate explosion" needs a key to be visible on.
+The base table is UCI Adult [19]: 48,842 rows from the 1994 US Current Population Survey after joining the two published files. It has six numeric columns (age, fnlwgt, education-num, capital-gain, capital-loss, hours-per-week) and nine categorical ones, including the income label. We added a `row_id` key, because Adult has none and "duplicate explosion" needs a key to be visible on.
 
 The table has some real quirks that make it a fair test:
 - three columns have natural missing values (workclass 5.7%, occupation 5.8%, native-country 1.8%);
@@ -96,7 +96,7 @@ The table has some real quirks that make it a fair test:
 
 The archive is committed with its SHA-256. The loader refuses a file that doesn't match, so everything after the first download runs offline against a pinned copy.
 
-The **data dictionary** is a four-page PDF I generated from the facts in the original `adult.names` file [19]. All of its prose is my own. It contains an overview, a column table (type, unit, bounds, nullability), a description of each column, a table of allowed levels, and a section of quality expectations with stated tolerances, for example "up to half a percent of a batch is tolerated". UCI ships only a text file, and a real team's dictionary is more often a PDF with tables, which is what the retrieval layer has to handle.
+The **data dictionary** is a four-page PDF we generated from the facts in the original `adult.names` file [19]. All of its prose is our own. It contains an overview, a column table (type, unit, bounds, nullability), a description of each column, a table of allowed levels, and a section of quality expectations with stated tolerances, for example "up to half a percent of a batch is tolerated". UCI ships only a text file, and a real team's dictionary is more often a PDF with tables, which is what the retrieval layer has to handle.
 
 ### 3.2 Splits
 
@@ -145,7 +145,7 @@ Two things keep the task from being a lookup:
 
 These are the hard negatives. Without them, "any type mismatch" or "any null in a non-nullable column" would be a perfect detector, which no real feed allows.
 
-**Iteration.** The first injector gave HGB a held-out PR-AUC of 0.970. Per-type recall showed five defect types caught 97-100% of the time even at subtle severity, because their subtle forms never overlapped with anything a clean batch did. Iteration 2 shifted the severity mix toward subtle, shrank the subtle sizes, and widened the benign noise until the two overlapped. I made the decision to stop on validation (HGB 0.906 to 0.848). All three splits were regenerated with new seeds, so the iteration-1 test batches were retired, not reused.
+**Iteration.** The first injector gave HGB a held-out PR-AUC of 0.970. Per-type recall showed five defect types caught 97-100% of the time even at subtle severity, because their subtle forms never overlapped with anything a clean batch did. Iteration 2 shifted the severity mix toward subtle, shrank the subtle sizes, and widened the benign noise until the two overlapped. We made the decision to stop on validation (HGB 0.906 to 0.848). All three splits were regenerated with new seeds, so the iteration-1 test batches were retired, not reused.
 
 ---
 
@@ -171,7 +171,7 @@ A column whose name is unknown, such as a rename, is profiled against the refere
 
 Three learned model families, each with a binary head (defective or clean) and a type head (which of the eight defects):
 
-- **HistGradientBoosting (HGB).** 300 trees, learning rate 0.06, 31 leaves, L2 1.0, `class_weight="balanced"`, raw features. I chose scikit-learn's HistGradientBoosting over LightGBM because it is already in scikit-learn, which leaves one fewer dependency to pin on Windows, and on tabular data of this size the two behave alike [11]. The two heads are separate models.
+- **HistGradientBoosting (HGB).** 300 trees, learning rate 0.06, 31 leaves, L2 1.0, `class_weight="balanced"`, raw features. We chose scikit-learn's HistGradientBoosting over LightGBM because it is already in scikit-learn, which leaves one fewer dependency to pin on Windows, and on tabular data of this size the two behave alike [11]. The two heads are separate models.
 - **PyTorch MLP.** One network with a shared trunk (34 → 128 → 64, each layer Linear, LayerNorm, ReLU, dropout 0.2) and two linear heads. It is trained with AdamW (learning rate 1e-3, weight decay 1e-4, batch 512), with early stopping on validation PR-AUC (patience 30, cap 400 epochs). Training loss, validation loss and validation PR-AUC are logged to TensorBoard every epoch.
 - **Logistic regression.** C = 1, `class_weight="balanced"`, as the linear floor.
 
@@ -189,13 +189,13 @@ Three non-learned baselines, which are the "alternatives explored":
 - The MLP's type head uses cross-entropy with inverse-square-root class weights; full inverse weights let the rarest types swamp the clean class.
 - The total loss is the binary loss plus 0.5 times the type loss, since the binary decision is what gets reported.
 
-I chose weighting over resampling because resampling copies whole column-batches and made early stopping noisier.
+We chose weighting over resampling because resampling copies whole column-batches and made early stopping noisier.
 
 **Activation.** ReLU. The inputs are quantile-normalised and the network is two layers deep, so vanishing gradients and dead units are not real risks, and the simplest well-behaved choice is enough.
 
 **Normalisation.** The features are heavy-tailed; PSI runs from 0.001 to above 10.
 - For the MLP, logistic regression and IsolationForest, inputs go through median imputation and a QuantileTransformer to a normal shape, inside a scikit-learn `Pipeline` fitted on training rows only. A standard scaler would let a few extreme rows set the scale.
-- Inside the MLP I used LayerNorm rather than BatchNorm. A mini-batch of 512 contains only about 30 positives, and batch statistics on that are unstable.
+- Inside the MLP we used LayerNorm rather than BatchNorm. A mini-batch of 512 contains only about 30 positives, and batch statistics on that are unstable.
 - HGB gets raw features, since trees are invariant to monotone rescaling.
 
 **Augmentation.** The injector is the augmentation (section 3.3). Each training batch is injected twice with different seeds, so the same clean rows produce new defect placements, types and severities. The benign noise and the skewed clean batches are augmentation too: they show the model what not to flag.
@@ -217,7 +217,7 @@ Four steps run as a fixed workflow. Each one's output is a plain record that bec
 3. **Tester.** Runs every rule against the batch. A rename is attributed to the unexpected column found at the missing column's position.
 4. **Explainer.** Writes two to four plain sentences for each failed rule: what failed, the measured value, the likely cause, and a word-for-word quote with its page. It also explains columns the model flagged but no rule caught, labelled as a statistical warning rather than a rule breach.
 
-**Retrieval over the dictionary.** pdfplumber parses the PDF into 56 chunks: paragraphs of prose, plus one chunk per table row with its header names attached, so that "Maximum = 90" stays tied to "age". Retrieval is TF-IDF with cosine similarity and a boost for chunks that name the column. The input is a single document of text and tables with no images, and I don't describe the system as multimodal.
+**Retrieval over the dictionary.** pdfplumber parses the PDF into 56 chunks: paragraphs of prose, plus one chunk per table row with its header names attached, so that "Maximum = 90" stays tied to "age". Retrieval is TF-IDF with cosine similarity and a boost for chunks that name the column. The input is a single document of text and tables with no images, and we don't describe the system as multimodal.
 
 **The three techniques, by name.**
 - **RAG (retrieval-augmented generation [12]).** The drafter and the explainer never work from the model's memory of what a census table should look like. They are given the dictionary chunks retrieved for each column, every rule and explanation must cite the chunk ids it used, and the citations are checked against the PDF.
@@ -228,7 +228,7 @@ Four steps run as a fixed workflow. Each one's output is a plain record that bec
 
 **The offline stand-in is a fair proxy for contract drafting.** Most of this report's agent-layer numbers come from the stand-in, which builds its contract by parsing the dictionary text instead of asking a model. That is defensible only if the stand-in drafts contracts about as well as a real model, and the live run (section 5.4.1) checked this directly.
 - **The live model's contract matches the stand-in's.** A contract drafted by a free 550B model scored precision 0.323 and recall 0.711 on the 4,800 held-out column-batches, against the stand-in's 0.331 and 0.739, with 371 false alarms against 372.
-- **So the offline contract numbers can stand in for live ones.** I treat the stand-in's contract numbers as representative of the live path, not as a best case built by hand.
+- **So the offline contract numbers can stand in for live ones.** We treat the stand-in's contract numbers as representative of the live path, not as a best case built by hand.
 - **The sample caveat is the number of drafts.** Each contract is drafted once from the dictionary and then tested on every held-out batch, so the scoring covers the full split. What is small is the number of live drafts behind the comparison, because the free tier allows 50 requests a day. Seven live drafts have now been scored in all: the first good one and the six from the renaming test in section 5.4.1.
   - **Six were written entirely by the 550B model.** They scored precision 0.321-0.331 and recall 0.703-0.739, against the stand-in's 0.331 and 0.739.
   - **The seventh is the exception.** Half its columns fell through to a 30B fallback model, and it scored recall 0.570. So the proxy claim holds for the model the client selects, not for whatever a free tier happens to serve on a bad day.
@@ -238,10 +238,10 @@ Four steps run as a fixed workflow. Each one's output is a plain record that bec
 
 - **Layer 1: the model.** PR-AUC is the headline (section 4.6 argues why). ROC-AUC is reported beside it, along with precision, recall and F1 at the validation threshold, calibration, per-type and per-severity results, and 95% intervals from resampling whole test batches.
 - **Layer 2: the contract.** Every rule runs on every held-out batch. A column-batch counts as flagged when any rule attributed to it fails, and the flags are scored against the injected labels. The contract contains nothing fitted to any split, so scoring it on held-out batches is a fair final test.
-- **Layer 3: the explanations.** Every citation is checked to exist word for word on its cited page of the parsed PDF, a strict form of the faithfulness checks RAGAS proposes for retrieval-augmented output [13]. A judge then applies a five-part written rubric: right finding, right number, plausible cause, supported by the dictionary, plain language. The judge is the LLM when a working key is available, and otherwise a deterministic encoding of the same rubric, labelled as such. Either way it is scored against explanations I labelled by hand, as Shankar et al. recommend [16], in two sets with different jobs:
-  - **Development set (27 items):** 13 unedited explainer outputs and 14 written by hand, most with one deliberate flaw, some of them subtle (an invented fact, a direction error, an overclaim). I corrected the judge after reading its mistakes here, so its score on this set is not a fair measure.
-  - **Held-out set (28 items):** 13 explainer outputs from validation batches the first set did not use, and 15 written by hand with flaws the first set does not contain (a near-miss column name, a share off by ten times, a stitched quote, a run-on sentence, a claim that contradicts the dictionary). I labelled it and recorded its hash before the judge saw it, and did not change the judge afterwards. This is the judge's reported accuracy.
-- **Testing the grounding check itself.** On real explanations the grounding check can only pass, because the offline explainer copies its quotes from the PDF. So I built 34 citations meant to fool it: five each of fabricated sentences, real quotes from an irrelevant section, real quotes with one number changed, real quotes cut off part-way through a number, and paraphrases presented as quotes, plus nine genuine quotes as controls.
+- **Layer 3: the explanations.** Every citation is checked to exist word for word on its cited page of the parsed PDF, a strict form of the faithfulness checks RAGAS proposes for retrieval-augmented output [13]. A judge then applies a five-part written rubric: right finding, right number, plausible cause, supported by the dictionary, plain language. The judge is the LLM when a working key is available, and otherwise a deterministic encoding of the same rubric, labelled as such. Either way it is scored against explanations we labelled by hand, as Shankar et al. recommend [16], in two sets with different jobs:
+  - **Development set (27 items):** 13 unedited explainer outputs and 14 written by hand, most with one deliberate flaw, some of them subtle (an invented fact, a direction error, an overclaim). We corrected the judge after reading its mistakes here, so its score on this set is not a fair measure.
+  - **Held-out set (28 items):** 13 explainer outputs from validation batches the first set did not use, and 15 written by hand with flaws the first set does not contain (a near-miss column name, a share off by ten times, a stitched quote, a run-on sentence, a claim that contradicts the dictionary). We labelled it and recorded its hash before the judge saw it, and did not change the judge afterwards. This is the judge's reported accuracy.
+- **Testing the grounding check itself.** On real explanations the grounding check can only pass, because the offline explainer copies its quotes from the PDF. So we built 34 citations meant to fool it: five each of fabricated sentences, real quotes from an irrelevant section, real quotes with one number changed, real quotes cut off part-way through a number, and paraphrases presented as quotes, plus nine genuine quotes as controls.
 
 Layers 2 and 3 are the AgentOps half of the evaluation, and the agent's own failure handling (the validator, the fallback, tracing and the empty-parameters failure of section 5.4.1) is collected in docs/mlops/AGENTOPS.md.
 
@@ -312,7 +312,7 @@ Figures 01-03 show the comparison and the PR and ROC curves.
 ![Figure 03](../results/figures/03_roc_curves.png)
 *Figure 03. ROC curves for the same scores. They all look strong (HGB 0.961, even the rules 0.911), which is why ROC is the wrong headline here.*
 
-**The second PR-AUC column** drops the 39 duplicate-explosion cases and keeps every clean column-batch. My injector stops harmless retries at 0.6% of rows and starts real duplication at 0.8%, so that type scores a perfect 1.00 for a reason that has nothing to do with the model (section 5.2), and the lower figure is the fairer headline. HGB loses 0.036, much more than the 0.008 fall in the random baseline. KS + PSI goes up, because duplicates were invisible to it and now no longer count against it. The ranking of the six approaches does not change.
+**The second PR-AUC column** drops the 39 duplicate-explosion cases and keeps every clean column-batch. Our injector stops harmless retries at 0.6% of rows and starts real duplication at 0.8%, so that type scores a perfect 1.00 for a reason that has nothing to do with the model (section 5.2), and the lower figure is the fairer headline. HGB loses 0.036, much more than the 0.008 fall in the random baseline. KS + PSI goes up, because duplicates were invisible to it and now no longer count against it. The ranking of the six approaches does not change.
 
 **The model over the rules.** HGB beats the hand-written rules by 0.18 PR-AUC, and the intervals don't overlap. At its operating point it raises 6 false alarms on 4,551 clean held-out column-batches, against 232 for the rules, while catching more defects (recall 0.767 vs 0.647).
 
@@ -360,7 +360,7 @@ Recall by severity is 0.57 for subtle defects, 0.92 for moderate and 0.98 for ob
 ![Figure 06](../results/figures/06_per_type.png)
 *Figure 06. Left: recall per defect type at the single global threshold, split by severity. Moderate and obvious defects are almost all caught; the misses are subtle.*
 
-The top of the table needs a warning. Duplicate explosion's 1.00 is an artefact of my injector: harmless retries stop at 0.6% of rows and real duplication starts at 0.8%, so the key's distinct ratio separates them perfectly. Schema edits are near-perfect for a more legitimate reason. A renamed column cannot match the reference, and the swapped pairs have very different ranges. Neither number should be read as a model achievement.
+The top of the table needs a warning. Duplicate explosion's 1.00 is an artefact of our injector: harmless retries stop at 0.6% of rows and real duplication starts at 0.8%, so the key's distinct ratio separates them perfectly. Schema edits are near-perfect for a more legitimate reason. A renamed column cannot match the reference, and the swapped pairs have very different ranges. Neither number should be read as a model achievement.
 
 The three failure modes at the bottom are what the rest of this section is about.
 
@@ -379,14 +379,14 @@ The three failure modes at the bottom are what the rest of this section is about
 **Failure mode 2: subtle unit change (PR-AUC 0.67).**
 - A subtle unit change multiplies 10-30% of a column's rows by 1.1-1.25, which moves the mean by a few percent, inside normal batch-to-batch variation.
 - Recall is 0.40 on subtle cases and 1.00 on moderate and obvious.
-- Batch size does not help here. Subtle recall goes 0.40, 0.31, 0.25 across the size bins, but each cell holds about ten cases, and I don't read a trend into it.
+- Batch size does not help here. Subtle recall goes 0.40, 0.31, 0.25 across the size bins, but each cell holds about ten cases, and we don't read a trend into it.
 
 **Failure mode 3: small null bursts (PR-AUC 0.69).**
 - A subtle burst adds 1.2-3.5 points of nulls, and the benign noise adds blips of up to 2.5 points, so the two overlap by design. Recall is 0.25 on subtle cases.
 
 **Ranking or threshold?** A type whose scores cluster below a single global threshold could look undetectable even if the model ranks it well. Per-type PR-AUC separates the two cases. For all three types it matches recall at the global threshold almost exactly (0.47 vs 0.45, 0.67 vs 0.61, 0.69 vs 0.65), on test and on validation (0.45, 0.50, 0.73). The model is not ranking these defects well and then cutting them off; it cannot separate them from clean batches.
 
-**Ablation: global vs per-type thresholds.** I tested this directly (figures 07 and 15). Per-type thresholds were set on validation by routing each column through the type head's most likely defect, then applied once on test.
+**Ablation: global vs per-type thresholds.** We tested this directly (figures 07 and 15). Per-type thresholds were set on validation by routing each column through the type head's most likely defect, then applied once on test.
 
 | setting | recall | false alarms | F1 |
 |---|---|---|---|
@@ -400,7 +400,7 @@ For HGB, per-type thresholds change nothing. For the MLP they buy 4 points of re
 ![Figure 15](../results/figures/15_threshold_ablation.png)
 *Figure 15. Per-type thresholds, routed by the type head and tuned on validation, against the single global threshold. For HGB they change nothing: recall 0.767 to 0.767, false alarms 6 to 7.*
 
-The cost curve makes the same point from the other side. I took the threshold that gave 80% recall of each type on validation and applied it on test:
+The cost curve makes the same point from the other side. We took the threshold that gave 80% recall of each type on validation and applied it on test:
 - for distribution shift it adds 309 false alarms, and precision falls from 0.97 to 0.40;
 - for null burst it adds 724;
 - for unit change it adds 861.
@@ -412,7 +412,7 @@ None of the three is threshold-starved. Improving them needs better features or 
 
 ### 5.3 Is the MLP undertrained, or smaller in capacity?
 
-The first MLP reached its best validation PR-AUC at epoch 71 of an 80-epoch cap, which suggested it had simply stopped too early. I gave it one tuning round on validation only: a 400-epoch cap, early stopping on validation PR-AUC with patience 30, and five configurations.
+The first MLP reached its best validation PR-AUC at epoch 71 of an 80-epoch cap, which suggested it had simply stopped too early. We gave it one tuning round on validation only: a 400-epoch cap, early stopping on validation PR-AUC with patience 30, and five configurations.
 
 | configuration | validation PR-AUC | best epoch |
 |---|---|---|
@@ -477,9 +477,9 @@ The second number is guaranteed by construction for the offline explainer, which
 
 It also failed 3 of 17 correct explanations for surface reasons: "half" instead of 50%, "Male and Female" instead of the column name, and a renamed column, `marital_status`, read as jargon.
 
-This undercuts one of the project's own claims. Section 4.5 sets out a three-layer auto-evaluation, and the third layer was supposed to score explanation quality. As built, that layer does not stand up. The 100% judge pass rate on the offline explanations comes from a judge that misses almost half of bad explanations, so I do not quote it as evidence of quality. What the auto-evaluation can support are its component checks: the citation existence check (tested against adversarial quotes below) and the number check. "Is this explanation right?" stays a question for a person or for a better-validated judge [16].
+This undercuts one of the project's own claims. Section 4.5 sets out a three-layer auto-evaluation, and the third layer was supposed to score explanation quality. As built, that layer does not stand up. The 100% judge pass rate on the offline explanations comes from a judge that misses almost half of bad explanations, so we do not quote it as evidence of quality. What the auto-evaluation can support are its component checks: the citation existence check (tested against adversarial quotes below) and the number check. "Is this explanation right?" stays a question for a person or for a better-validated judge [16].
 
-The failure is a familiar one. An evaluator that matches surface features passes text that has the right words and the wrong meaning. My short story on agentic security made a similar point about defenses that read only the surface of an input, such as a regex table that rates shell commands by their text and misses aliases and quoting tricks. The analogy stops there: nothing in DataPact is adversarial, and the bad explanations here are honest mistakes, not attacks built to slip past the judge.
+The failure is a familiar one. An evaluator that matches surface features passes text that has the right words and the wrong meaning. Prachi Gupta's short story on agentic security made a similar point about defenses that read only the surface of an input, such as a regex table that rates shell commands by their text and misses aliases and quoting tricks. The analogy stops there: nothing in DataPact is adversarial, and the bad explanations here are honest mistakes, not attacks built to slip past the judge.
 
 How the 0.381 was measured, and why the earlier numbers are not used:
 
@@ -490,7 +490,7 @@ How the 0.381 was measured, and why the earlier numbers are not used:
 | **held-out, current judge** | **reported** | **28** | **0.714** | **0.381** |
 | held-out, LLM judge (live run, section 5.4.1) | scored once, untuned | 28 | 0.857 | 0.691 |
 
-- **Why the first set can't be used.** I corrected the judge after reading its mistakes on the first set, so its 1.000 there shows only that the fixes work on the examples that prompted them.
+- **Why the first set can't be used.** We corrected the judge after reading its mistakes on the first set, so its 1.000 there shows only that the fixes work on the examples that prompted them.
 - **How the second set was kept clean.** It was labelled and its hash recorded before the judge saw it, and the judge has not changed since. These numbers are frozen in results/judge_validation_locked.json.
 - **What the LLM judge row adds.** It comes from the live run below: the same rubric given to an LLM, in the LLM-as-judge style of [14] and [15].
   - **It was scored once on the held-out set, untuned.** Its prompt was written before the run and not changed afterwards.
@@ -499,9 +499,9 @@ How the 0.381 was measured, and why the earlier numbers are not used:
   - It caught all five semantic errors the keyword judge missed.
   - It let through three that the keyword judge caught: a "roughly doubled" for a 7.7-fold change, a quote stitched together from two sentences, and an 80-word run-on.
   - It also failed one correct explanation.
-  - Kappa 0.69 is better, but still not a judge whose pass rate I would report as quality.
+  - Kappa 0.69 is better, but still not a judge whose pass rate we would report as quality.
 
-**A fix that postdates the evaluation.** While labelling the held-out set I found the reversed cause sentence above in one of the 13 real explainer outputs. I have since fixed the template, so a text column that receives numbers now gets a cause that fits. The fix came after the judge was scored. Every judge number in this section describes the explainer before the fix, and none was re-run on the fixed outputs, because the held-out set is spent for this judge.
+**A fix that postdates the evaluation.** While labelling the held-out set we found the reversed cause sentence above in one of the 13 real explainer outputs. We have since fixed the template, so a text column that receives numbers now gets a cause that fits. The fix came after the judge was scored. Every judge number in this section describes the explainer before the fix, and none was re-run on the fixed outputs, because the held-out set is spent for this judge.
 
 **Testing the grounding check.** On the 34 adversarial citations:
 
@@ -524,7 +524,7 @@ The grounding check proves a quote exists. It does not prove the quote supports 
 
 #### 5.4.1 The live LLM run
 
-On 5 December 2026, with a fresh key, I ran the agent layer once against OpenRouter's free tier (`python -m datapact.live_eval`, results in results/live_eval.json). The client ranked 14 free tool-calling models and picked `nvidia/nemotron-3-ultra-550b-a55b:free`. That model served every drafting call and most of the rest. Some explainer and judge calls fell through to three other free models after errors (Nemotron Nano 30B, Particle-1, Tinsel Alpha). The run used 49 requests by OpenRouter's count and cost $0. The free tier allows 50 requests a day, which is why the explanation sample is 20 batches and not 60.
+On 5 December 2026, with a fresh key, we ran the agent layer once against OpenRouter's free tier (`python -m datapact.live_eval`, results in results/live_eval.json). The client ranked 14 free tool-calling models and picked `nvidia/nemotron-3-ultra-550b-a55b:free`. That model served every drafting call and most of the rest. Some explainer and judge calls fell through to three other free models after errors (Nemotron Nano 30B, Particle-1, Tinsel Alpha). The run used 49 requests by OpenRouter's count and cost $0. The free tier allows 50 requests a day, which is why the explanation sample is 20 batches and not 60.
 
 **A tool schema with no slot for a value fails silently.** A capable model proposed 97 and then 95 rules, and every one had empty parameters, because the tool schema declared `params` as an object with no properties and so gave the values nowhere to go. Its rationales show it knew them ("position 0", "more than 2% blank"). Once the schema listed every parameter, 100 of 100 proposed rules were usable, with no fallback. The schema gap produced confident, well-formed, useless output rather than an error. Only the validator downstream showed that nothing usable had come back.
 
@@ -539,12 +539,12 @@ The two contracts agree almost everywhere: the same tolerances for nulls, types,
 - **Missing upper bounds:** the LLM gave capital-gain, capital-loss and hours-per-week a minimum and no maximum.
 - **Split rules:** it split three other columns' bounds into separate min and max rules.
 - **The effect:** range-violation recall falls from 0.84 to 0.58 and unit-change recall from 0.35 to 0.29.
-- **The cause: tested, and the result is inconclusive.** In my schema `max` means a value bound in range rules and a share in the null and PSI rules. The test (datapact/live_followup.py, results/live_followup.json) drafted three contracts with the range bounds renamed `lower_bound`/`upper_bound` and three with the unchanged schema as a control, alternating between them.
+- **The cause: tested, and the result is inconclusive.** In our schema `max` means a value bound in range rules and a share in the null and PSI rules. The test (datapact/live_followup.py, results/live_followup.json) drafted three contracts with the range bounds renamed `lower_bound`/`upper_bound` and three with the unchanged schema as a control, alternating between them.
   - **The decision rule was fixed in code and committed before the first draft:**
     - every numeric column getting an upper bound in 3/3 variant drafts against 0/3 control drafts would be a finding;
     - no improvement over the control would reject the idea;
     - anything else is inconclusive.
-  - **The count was 2/3 against 0/3, which the rule calls inconclusive,** so I report it that way.
+  - **The count was 2/3 against 0/3, which the rule calls inconclusive,** so we report it that way.
 
   The raw counts, without interpretation:
 
@@ -555,7 +555,7 @@ The two contracts agree almost everywhere: the same tolerances for nulls, types,
   | renamed 3 | 3/6 | 0.372 | 0.570 |
 
   - **The third renamed draft failed differently.** Its call for the first half of the columns fell through to a smaller model (Nemotron Nano 30B) after the 550B model failed. That model left out tolerance values, so age, fnlwgt and education-num got no range rule at all, not a range rule without a maximum.
-  - **Why the verdict stands anyway.** Treating that draft as a different failure is a reading I arrived at after seeing the result, so it does not change the verdict.
+  - **Why the verdict stands anyway.** Treating that draft as a different failure is a reading we arrived at after seeing the result, so it does not change the verdict.
   - **What would settle it.** A larger run with the serving model pinned would decide it.
 
 **Live explanations against the stand-in.** Both explainers wrote explanations for the same 50 rule failures in the first 20 held-out batches, so the comparison is paired:
@@ -567,15 +567,15 @@ The two contracts agree almost everywhere: the same tolerances for nulls, types,
 | keyword judge pass rate | 1.00 | 0.66 |
 | LLM judge pass rate | 50/50 | 38/38 (12 verdicts lost to failed calls) |
 
-The stand-in's 100% was never a test, because it copies quotes out of the chunks. The live 76% is the first real one, and it is lower than it should be for a reason of my own making.
-- **Where the failures come from:** every rejected citation I recorded (8 of the 16) is a table row copied exactly as my parser presents it, with an added `(Column = ...; Maximum = ...)` gloss. That gloss is not printed on the PDF page, so the existence check is right to reject it. But the prompt told the model to copy word for word from the chunk, and it did.
-- **The other 8 cannot be recovered,** because the first run did not save them. So I reran the live explainer on the same 20 batches and the same 50 findings, saved every item, and classified every rejected citation. The classifier separates invented quotes, paraphrases, edits, wrong pages and gloss copies, and it was checked on the adversarial set first.
+The stand-in's 100% was never a test, because it copies quotes out of the chunks. The live 76% is the first real one, and it is lower than it should be for a reason of our own making.
+- **Where the failures come from:** every rejected citation we recorded (8 of the 16) is a table row copied exactly as our parser presents it, with an added `(Column = ...; Maximum = ...)` gloss. That gloss is not printed on the PDF page, so the existence check is right to reject it. But the prompt told the model to copy word for word from the chunk, and it did.
+- **The other 8 cannot be recovered,** because the first run did not save them. So we reran the live explainer on the same 20 batches and the same 50 findings, saved every item, and classified every rejected citation. The classifier separates invented quotes, paraphrases, edits, wrong pages and gloss copies, and it was checked on the adversarial set first.
   - **Result:** in the rerun, 54 of 68 citations (79%) exist on their page.
-  - **All 14 failures are the same artefact:** a full table row copied with the parser's gloss, whose row text does appear word for word on the page. I read all 14.
+  - **All 14 failures are the same artefact:** a full table row copied with the parser's gloss, whose row text does appear word for word on the page. We read all 14.
   - **Nothing else failed.** None is invented, paraphrased, edited or cited to the wrong page.
 - **The judge pass rates:** the keyword judge's drop to 0.66 is almost entirely its "supported" criterion (0.68), which is the same failure. Its number check missed once. The LLM judge passed everything from both explainers, because it is shown the chunk text, gloss included.
 
-So on the automated measures the live explanations are not better than the stand-in. They are 21-24 points worse on citation existence across the two runs. In the run where every failure was kept, all of that gap comes from my chunk format and none from fabrication. The rerun is a fresh sample of the same model on the same findings, not a recovery of the first run's missing eight, so this is strong evidence about the model's behaviour but not a direct account of those eight.
+So on the automated measures the live explanations are not better than the stand-in. They are 21-24 points worse on citation existence across the two runs. In the run where every failure was kept, all of that gap comes from our chunk format and none from fabrication. The rerun is a fresh sample of the same model on the same findings, not a recovery of the first run's missing eight, so this is strong evidence about the model's behaviour but not a direct account of those eight.
 
 On a reading, the live explanations are more useful. In the end-to-end demo run, the live explainer quoted the nullable-column rule ("within three percentage points of the reference share") for an occupation null burst. The stand-in quotes the two-percent sentence in that situation, the weakness noted in the judge section above.
 
@@ -583,7 +583,7 @@ Two changes would make the next live run measure what it should:
 - show table rows to the explainer without the gloss;
 - pin the serving model and repeat the renaming test with more drafts, since three per arm with one fall-through was not enough to decide it.
 
-I made neither before writing this up, so the numbers above describe the system as it ran.
+We made neither before writing this up, so the numbers above describe the system as it ran.
 
 **End to end.** One full run of the live pipeline on the demo batch, with an obvious unit change on age, a moderate null burst on occupation and a subtle shift on hours-per-week. The LLM-drafted contract failed on age and occupation, the model flagged the same two columns, and the live explainer wrote four explanations. The subtle hours-per-week shift was missed by both, the first failure mode of section 5.2.
 
@@ -634,7 +634,7 @@ The adversarial citations (section 5.4) show that the two grounding checks fail 
 - **It is structurally blind to relevance.** It asks only whether the words appear on the page, so a real sentence about the wrong rule passes every time: 0 of 5 irrelevant quotes were caught. No tuning fixes this, because the check never looks at the claim.
 - **The judge's relevance test covers that blind spot, at a cost.** It caught all 5 irrelevant quotes but rejected 2 of the 9 genuine ones, because it matches keywords and a relevant quote can use different words.
 
-Run in series, the two caught all 25 bad citations and rejected 2 of 9 good ones (22%), and both of those false rejections came from the relevance test. I recommend that combination with the roles split by precision:
+Run in series, the two caught all 25 bad citations and rejected 2 of 9 good ones (22%), and both of those false rejections came from the relevance test. We recommend that combination with the roles split by precision:
 - **Existence** as a hard gate that blocks;
 - **Relevance** as a soft flag that sends the explanation to a person instead of discarding it, until a better relevance test (an LLM or an entailment model, validated on the held-out labels, along the lines of RAGAS's faithfulness scoring [13]) brings its false-rejection rate down.
 
