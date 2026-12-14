@@ -6,6 +6,7 @@ DataPact ingests a tabular dataset and its documentation, then runs a four-step 
 - **Live demo (Streamlit Community Cloud):** [https://datapact-cmpe297.streamlit.app/](https://datapact-cmpe297.streamlit.app/)
 - **Colab notebook (retrain + infer):** [https://colab.research.google.com/github/Prachii26/CMPE297/blob/main/final_project/notebooks/DataPact_Colab.ipynb](https://colab.research.google.com/github/Prachii26/CMPE297/blob/main/final_project/notebooks/DataPact_Colab.ipynb)
 - **Report:** [report/report.md](report/report.md)
+- **Slides:** [deck/slides.pdf](deck/slides.pdf) ([PowerPoint](deck/slides.pptx))
 
 ## Live demo
 
