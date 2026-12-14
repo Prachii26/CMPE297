@@ -2,7 +2,7 @@
 
 DataPact ingests a tabular dataset and its documentation, then runs a four-step agent pipeline that profiles the data, drafts a contract of quality rules, tests them, and explains failures in plain language using RAG over the data dictionary. It is evaluated by injecting known defects and measuring detection rate against false positives, so the pipeline is scored the way a model would be.
 
-- **Video walkthrough:** TODO_YOUTUBE_VIDEO_URL
+- **Video walkthrough:** [https://drive.google.com/file/d/1P8RHN3bKXZdlai_ECmJvhhROndKKc-hx/view?usp=sharing](https://drive.google.com/file/d/1P8RHN3bKXZdlai_ECmJvhhROndKKc-hx/view?usp=sharing)
 - **Live demo (Streamlit Community Cloud):** [https://datapact-cmpe297.streamlit.app/](https://datapact-cmpe297.streamlit.app/)
 - **Colab notebook (retrain + infer):** [https://colab.research.google.com/github/Prachii26/CMPE297/blob/main/final_project/notebooks/DataPact_Colab.ipynb](https://colab.research.google.com/github/Prachii26/CMPE297/blob/main/final_project/notebooks/DataPact_Colab.ipynb)
 - **Report:** [report/report.md](report/report.md)

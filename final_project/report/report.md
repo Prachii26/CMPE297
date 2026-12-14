@@ -3,6 +3,7 @@
 **Authors:** Prachi Gupta, Yashaswini Dinesh, Keerthana Murlidharan
 **Course:** CMPE 297, final project, December 2026
 **Code, figures and artifacts:** the `final_project` folder of the course repository
+**Demo video:** https://drive.google.com/file/d/1P8RHN3bKXZdlai_ECmJvhhROndKKc-hx/view?usp=sharing
 
 Who did what is set out on the contributions slide of the presentation.
 
